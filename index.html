@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Datananalyses — Markdown Reader</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASISSTIJLEN (Identiek aan Datananalyses index.html)
+       ========================================================================== */
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --surface-alt: #f4f4f6;
+      --text: #111111;
+      --muted: #555555;
+      --accent: #A31C1C;
+      --accent-hover: #7d1414;
+      --accent-soft: #fdf2f2;
+      --accent-border: #e5b4b4;
+      --border: #dcdcdc;
+      --radius: 6px;
+      --base-font: 19px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    /* ==========================================================================
+       2. KOPBALK & BEDIENING
+       ========================================================================== */
+    header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    header p {
+      margin: 0.35rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    button, .btn-link {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.38rem 0.7rem;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:hover,
+    button:focus-visible,
+    .btn-link:hover,
+    .btn-link:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      outline: none;
+    }
+
+    button[aria-pressed="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button[aria-pressed="true"]:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       3. BRONBALK (GITHUB REPO + LOKAAL BESTAND SLEPEN/KIEZEN)
+       ========================================================================== */
+    .source-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .select-input,
+    .search-input {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.48rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .select-input {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .search-input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .select-input:focus,
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      background-color: var(--bg);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone.drag-active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .dropzone-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-meta-badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+    }
+
+    .badge-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .badge-muted {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+       4. OPTIONELE INHOUDSOPGAVE (STANDAARD UIT)
+       ========================================================================== */
+    .toc-box {
+      display: none;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    .toc-box.visible {
+      display: block;
+    }
+
+    .toc-title {
+      font-weight: 700;
+      margin: 0 0 0.5rem 0;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .toc-list a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .toc-list a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .toc-l2 { padding-left: 0.9rem; }
+    .toc-l3 { padding-left: 1.8rem; font-size: 0.8rem; color: var(--muted); }
+
+    /* ==========================================================================
+       5. MARKDOWN-WEERGAVE (ARTIKELTYPOGRAFIE)
+       ========================================================================== */
+    .md-article {
+      min-height: 220px;
+      word-wrap: break-word;
+    }
+
+    .md-article h1,
+    .md-article h2,
+    .md-article h3,
+    .md-article h4,
+    .md-article h5,
+    .md-article h6 {
+      color: var(--text);
+      line-height: 1.3;
+      margin-top: 1.8rem;
+      margin-bottom: 0.7rem;
+      font-weight: 700;
+    }
+
+    .md-article h1 {
+      font-size: 1.55rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--border);
+      margin-top: 0.2rem;
+    }
+
+    .md-article h2 {
+      font-size: 1.28rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .md-article h3 { font-size: 1.1rem; }
+    .md-article h4 { font-size: 0.98rem; }
+
+    .md-article p {
+      margin: 0 0 1rem 0;
+    }
+
+    .md-article a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .md-article a:hover {
+      color: var(--accent-hover);
+    }
+
+    .md-article ul,
+    .md-article ol {
+      margin: 0 0 1rem 0;
+      padding-left: 1.5rem;
+    }
+
+    .md-article li {
+      margin-bottom: 0.35rem;
+    }
+
+    .md-article blockquote {
+      margin: 1.1rem 0;
+      padding: 0.65rem 1rem;
+      border-left: 4px solid var(--accent);
+      background-color: var(--surface);
+      color: var(--muted);
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .md-article blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .md-article hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.75rem 0;
+    }
+
+    .md-article code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background-color: var(--surface-alt);
+      border: 1px solid #e6e6ea;
+      padding: 0.1rem 0.32rem;
+      border-radius: 4px;
+    }
+
+    .code-block-wrap {
+      position: relative;
+      margin: 1.1rem 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background-color: var(--surface);
+      overflow: hidden;
+    }
+
+    .code-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.32rem 0.75rem;
+      background-color: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .copy-code-btn {
+      font-size: 0.68rem;
+      padding: 0.18rem 0.5rem;
+    }
+
+    .md-article pre {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      background-color: var(--surface);
+    }
+
+    .md-article pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      margin: 1.2rem 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .md-article table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background-color: var(--bg);
+    }
+
+    .md-article th,
+    .md-article td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #ececef;
+      text-align: left;
+    }
+
+    .md-article th:last-child,
+    .md-article td:last-child {
+      border-right: none;
+    }
+
+    .md-article th {
+      background-color: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .md-article tr:last-child td {
+      border-bottom: none;
+    }
+
+    .md-article img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .task-check {
+      accent-color: var(--accent);
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+
+    /* Ruwe bronweergave */
+    .raw-view {
+      display: none;
+      margin: 0;
+      padding: 1rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    .raw-view.visible {
+      display: block;
+    }
+
+    /* Zoekmarkering */
+    mark.md-hl {
+      background-color: #fde68a;
+      color: #111111;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .error-box {
+      padding: 1rem;
+      border-left: 4px solid var(--accent);
+      background-color: var(--accent-soft);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Printvriendelijke weergave */
+    @media print {
+      .source-panel, .controls, .toolbar, footer {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      header {
+        border-bottom-width: 2px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 1.1rem 0.9rem 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ======================================================================
+         KOPBALK (Zelfde stijl als Datananalyses index.html)
+         ====================================================================== -->
+    <header>
+      <div>
+        <h1>Markdown Reader</h1>
+        <p>Lees <strong>.md</strong>-documenten uit <strong>goija/datananalyses</strong> of direct vanaf uw eigen computer</p>
+      </div>
+      <div class="controls" aria-label="Tekstgrootte en navigatie">
+        <a href="./index.html" class="btn-link" title="Terug naar het overzicht">&larr; Overzicht</a>
+        <button type="button" id="font-dec" aria-label="Kleiner lettertype">A-</button>
+        <button type="button" id="font-reset" aria-label="Standaard lettertype (19px)">A</button>
+        <button type="button" id="font-inc" aria-label="Groter lettertype">A+</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         BRONSELECTIE: GITHUB REPOSITORY + LOKAAL BESTAND (DRAG & DROP)
+         ====================================================================== -->
+    <section class="source-panel" aria-label="Document kiezen">
+      <div class="toolbar">
+        <select id="repo-md-select" class="select-input" aria-label="Kies een Markdown-document uit GitHub">
+          <option value="">Markdown-bestanden uit GitHub laden...</option>
+        </select>
+        <button type="button" id="refresh-repo-btn">Ververs GitHub</button>
+      </div>
+
+      <div class="dropzone" id="dropzone" role="region" aria-label="Lokaal Markdown-bestand slepen">
+        <span>Sleep een lokaal <strong>.md</strong>-bestand hierheen (100% offline in uw browser)</span>
+        <div class="dropzone-actions">
+          <button type="button" id="pick-file-btn">Kies lokaal .md-bestand</button>
+          <button type="button" id="load-demo-btn">Voorbeeld laden</button>
+        </div>
+        <input type="file" id="file-input" class="file-input-hidden" accept=".md,.markdown,.txt,text/markdown,text/plain">
+      </div>
+
+      <div class="toolbar">
+        <input
+          type="search"
+          id="doc-search"
+          class="search-input"
+          placeholder="Zoek binnen dit document..."
+          aria-label="Zoek binnen dit document"
+        >
+        <button type="button" id="toggle-toc" aria-pressed="false">Inhoudsopgave</button>
+        <button type="button" id="toggle-raw" aria-pressed="false">Ruwe Markdown</button>
+        <button type="button" id="print-btn">Afdrukken</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         STATUSBALK & DOCUMENTMETA
+         ====================================================================== -->
+    <div class="status-bar" aria-live="polite">
+      <span id="doc-status">Klaar om een Markdown-document te openen.</span>
+      <div class="doc-meta-badges">
+        <span id="search-count" class="badge badge-muted" style="display:none;">0 treffers</span>
+        <span id="doc-words" class="badge badge-muted" style="display:none;">0 woorden</span>
+        <span id="doc-source-badge" class="badge badge-accent">MD</span>
+      </div>
+    </div>
+
+    <!-- Optionele Inhoudsopgave (standaard UIT) -->
+    <nav id="toc-box" class="toc-box" aria-label="Inhoudsopgave van het document">
+      <p class="toc-title">Inhoudsopgave</p>
+      <ul id="toc-list" class="toc-list"></ul>
+    </nav>
+
+    <!-- ======================================================================
+         HOOFDWEERGAVE: GERENDERDE MARKDOWN OF RUWE BRON
+         ====================================================================== -->
+    <main>
+      <article id="md-content" class="md-article"></article>
+      <pre id="raw-content" class="raw-view" aria-label="Ruwe Markdown-broncode"></pre>
+    </main>
+
+    <footer>
+      <span>Bron: <a href="https://github.com/goija/datananalyses" target="_blank" rel="noopener noreferrer">github.com/goija/datananalyses</a></span>
+      <span id="footer-info">Zelfstandige MD Reader (zonder externe bibliotheken)</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         1. CONFIGURATIE & DOM-REFERENTIES
+         ====================================================================== */
+      const OWNER = "goija";
+      const REPO = "datananalyses";
+      const CACHE_KEY = `gh_md_files_${OWNER}_${REPO}`;
+      const CACHE_TTL = 5 * 60 * 1000; // 5 minuten
+
+      const repoSelect = document.getElementById("repo-md-select");
+      const refreshRepoBtn = document.getElementById("refresh-repo-btn");
+      const dropzone = document.getElementById("dropzone");
+      const pickFileBtn = document.getElementById("pick-file-btn");
+      const fileInput = document.getElementById("file-input");
+      const loadDemoBtn = document.getElementById("load-demo-btn");
+      const docSearchInput = document.getElementById("doc-search");
+      const toggleTocBtn = document.getElementById("toggle-toc");
+      const toggleRawBtn = document.getElementById("toggle-raw");
+      const printBtn = document.getElementById("print-btn");
+
+      const docStatusEl = document.getElementById("doc-status");
+      const searchCountEl = document.getElementById("search-count");
+      const docWordsEl = document.getElementById("doc-words");
+      const docSourceBadge = document.getElementById("doc-source-badge");
+      const tocBox = document.getElementById("toc-box");
+      const tocList = document.getElementById("toc-list");
+      const mdContentEl = document.getElementById("md-content");
+      const rawContentEl = document.getElementById("raw-content");
+
+      const state = {
+        repoFiles: [],
+        currentTitle: "",
+        currentRaw: "",
+        currentSource: "Lokaal",
+        showToc: false,
+        showRaw: false
+      };
+
+      /* ======================================================================
+         2. LETTERGROOTTE-REGELING (Standaard 19px, identiek aan index.html)
+         ====================================================================== */
+      let currentFont = 19;
+      const setFont = (px) => {
+        currentFont = Math.min(26, Math.max(15, px));
+        document.documentElement.style.setProperty("--base-font", `${currentFont}px`);
+      };
+      document.getElementById("font-dec").addEventListener("click", () => setFont(currentFont - 2));
+      document.getElementById("font-reset").addEventListener("click", () => setFont(19));
+      document.getElementById("font-inc").addEventListener("click", () => setFont(currentFont + 2));
+
+      /* ======================================================================
+         3. HULPFUNCTIES (ESCAPING, SLUG, KOPIËREN)
+         ====================================================================== */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function slugify(text) {
+        return text
+          .toLowerCase()
+          .replace(/<[^>]+>/g, "")
+          .replace(/[^\w\s-]/g, "")
+          .trim()
+          .replace(/\s+/g, "-") || "sectie";
+      }
+
+      function copyTextSafe(text, btn) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          if (btn) {
+            const prev = btn.textContent;
+            btn.textContent = "Gekopieerd";
+            setTimeout(() => { btn.textContent = prev; }, 1200);
+          }
+        } catch (err) {
+          console.error("Kopiëren mislukt:", err);
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* ======================================================================
+         4. ZELFSTANDIGE MARKDOWN-PARSER (GEEN EXTERNE BIBLIOTHEKEN)
+         ====================================================================== */
+      function parseInline(raw) {
+        // Bescherm inline code eerst tegen verdere opmaakvervanging
+        const codeTokens = [];
+        let text = escapeHtml(raw).replace(/`([^`]+)`/g, (_, code) => {
+          const idx = codeTokens.length;
+          codeTokens.push(`<code>${code}</code>`);
+          return `\u0000CODE${idx}\u0000`;
+        });
+
+        // Afbeeldingen ![alt](url)
+        text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => {
+          const safeUrl = /^(https?:|\/|\.\/|\.\.\/)/i.test(url) ? url : "#";
+          return `<img src="${safeUrl}" alt="${alt}" loading="lazy">`;
+        });
+
+        // Links [tekst](url)
+        text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+          const safeUrl = /^(https?:|mailto:|#|\/|\.\/|\.\.\/)/i.test(url) ? url : "#";
+          const ext = /^https?:/i.test(safeUrl) ? ' target="_blank" rel="noopener noreferrer"' : "";
+          return `<a href="${safeUrl}"${ext}>${label}</a>`;
+        });
+
+        // Vet + cursief, vet, cursief, doorgehaald
+        text = text.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+        text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        text = text.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+        text = text.replace(/(^|[^\w])\*([^*\n]+)\*(?=[^\w]|$)/g, "$1<em>$2</em>");
+        text = text.replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, "$1<em>$2</em>");
+        text = text.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+
+        // Zet beschermde inline code terug
+        text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeTokens[Number(i)]);
+        return text;
+      }
+
+      function parseTableCells(line) {
+        let trimmed = line.trim();
+        if (trimmed.startsWith("|")) trimmed = trimmed.slice(1);
+        if (trimmed.endsWith("|")) trimmed = trimmed.slice(0, -1);
+        return trimmed.split("|").map((c) => c.trim());
+      }
+
+      function isTableSeparator(line) {
+        return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+      }
+
+      function renderMarkdownToHtml(mdText) {
+        const lines = String(mdText || "").replace(/\r\n?/g, "\n").split("\n");
+        const out = [];
+        const headings = [];
+        const usedSlugs = new Map();
+
+        let i = 0;
+        while (i < lines.length) {
+          const line = lines[i];
+
+          // 1. Lege regel overslaan
+          if (/^\s*$/.test(line)) {
+            i++;
+            continue;
+          }
+
+          // 2. Codeblokken (```lang)
+          const fenceMatch = line.match(/^```([\w+-]*)\s*$/);
+          if (fenceMatch) {
+            const lang = fenceMatch[1] || "code";
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !/^```\s*$/.test(lines[i])) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            i++; // sluitende ``` overslaan
+            const rawCode = codeLines.join("\n");
+            out.push(
+              `<div class="code-block-wrap">` +
+                `<div class="code-block-header">` +
+                  `<span>${escapeHtml(lang)}</span>` +
+                  `<button type="button" class="copy-code-btn">Kopieer</button>` +
+                `</div>` +
+                `<pre><code>${escapeHtml(rawCode)}</code></pre>` +
+              `</div>`
+            );
+            continue;
+          }
+
+          // 3. Koppen (# t/m ######)
+          const headingMatch = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+          if (headingMatch) {
+            const level = headingMatch[1].length;
+            const rawHeading = headingMatch[2];
+            const innerHtml = parseInline(rawHeading);
+            let slug = slugify(rawHeading);
+            const count = usedSlugs.get(slug) || 0;
+            usedSlugs.set(slug, count + 1);
+            if (count > 0) slug = `${slug}-${count + 1}`;
+
+            if (level <= 3) {
+              headings.push({ level, text: rawHeading.replace(/[*_`~]/g, ""), slug });
+            }
+            out.push(`<h${level} id="${slug}">${innerHtml}</h${level}>`);
+            i++;
+            continue;
+          }
+
+          // 4. Horizontale lijn (---, ***, ___)
+          if (/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(line)) {
+            out.push("<hr>");
+            i++;
+            continue;
+          }
+
+          // 5. Tabellen
+          if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+            const headers = parseTableCells(line);
+            const aligns = parseTableCells(lines[i + 1]).map((cell) => {
+              if (cell.startsWith(":") && cell.endsWith(":")) return "center";
+              if (cell.endsWith(":")) return "right";
+              return "left";
+            });
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].includes("|") && !/^\s*$/.test(lines[i])) {
+              rows.push(parseTableCells(lines[i]));
+              i++;
+            }
+            let tbl = '<div class="table-scroll"><table><thead><tr>';
+            headers.forEach((h, idx) => {
+              const al = aligns[idx] || "left";
+              tbl += `<th style="text-align:${al}">${parseInline(h)}</th>`;
+            });
+            tbl += "</tr></thead><tbody>";
+            rows.forEach((row) => {
+              tbl += "<tr>";
+              headers.forEach((_, idx) => {
+                const al = aligns[idx] || "left";
+                tbl += `<td style="text-align:${al}">${parseInline(row[idx] || "")}</td>`;
+              });
+              tbl += "</tr>";
+            });
+            tbl += "</tbody></table></div>";
+            out.push(tbl);
+            continue;
+          }
+
+          // 6. Blockquotes (> ...)
+          if (/^\s*>\s?/.test(line)) {
+            const quoteLines = [];
+            while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+              quoteLines.push(lines[i].replace(/^\s*>\s?/, ""));
+              i++;
+            }
+            out.push(`<blockquote><p>${parseInline(quoteLines.join("<br>"))}</p></blockquote>`);
+            continue;
+          }
+
+          // 7. Ongeordende lijsten (-, *, +) inclusief takenlijst [ ] / [x]
+          if (/^\s*[-*+]\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+              let itemText = lines[i].replace(/^\s*[-*+]\s+/, "");
+              const taskMatch = itemText.match(/^\[([ xX])\]\s+(.*)$/);
+              if (taskMatch) {
+                const checked = taskMatch[1].toLowerCase() === "x" ? " checked" : "";
+                items.push(
+                  `<li style="list-style:none;margin-left:-1.2rem;">` +
+                  `<input type="checkbox" class="task-check" disabled${checked}>${parseInline(taskMatch[2])}</li>`
+                );
+              } else {
+                items.push(`<li>${parseInline(itemText)}</li>`);
+              }
+              i++;
+            }
+            out.push(`<ul>${items.join("")}</ul>`);
+            continue;
+          }
+
+          // 8. Geordende lijsten (1. ...)
+          if (/^\s*\d+\.\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+              const itemText = lines[i].replace(/^\s*\d+\.\s+/, "");
+              items.push(`<li>${parseInline(itemText)}</li>`);
+              i++;
+            }
+            out.push(`<ol>${items.join("")}</ol>`);
+            continue;
+          }
+
+          // 9. Gewone alinea
+          const paraLines = [];
+          while (
+            i < lines.length &&
+            !/^\s*$/.test(lines[i]) &&
+            !/^```/.test(lines[i]) &&
+            !/^#{1,6}\s+/.test(lines[i]) &&
+            !/^\s*>\s?/.test(lines[i]) &&
+            !/^\s*[-*+]\s+/.test(lines[i]) &&
+            !/^\s*\d+\.\s+/.test(lines[i]) &&
+            !/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(lines[i])
+          ) {
+            paraLines.push(lines[i]);
+            i++;
+          }
+          out.push(`<p>${parseInline(paraLines.join(" "))}</p>`);
+        }
+
+        return { html: out.join("\n"), headings };
+      }
+
+      /* ======================================================================
+         5. WEERGAVE, INHOUDSOPGAVE & VEILIGE ZOEKMARKERING (DOM-TEKSTKNOPEN)
+         ====================================================================== */
+      function renderToc(headings) {
+        tocList.innerHTML = "";
+        if (!headings.length) {
+          tocList.innerHTML = '<li style="color:var(--muted);">Geen koppen gevonden in dit document.</li>';
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        headings.forEach((h) => {
+          const li = document.createElement("li");
+          li.className = `toc-l${h.level}`;
+          const a = document.createElement("a");
+          a.href = `#${h.slug}`;
+          a.textContent = h.text;
+          li.appendChild(a);
+          frag.appendChild(li);
+        });
+        tocList.appendChild(frag);
+      }
+
+      /**
+       * Markeer zoektermen uitsluitend in DOM-tekstknopen zodat HTML-tags nooit corrupt raken.
+       */
+      function applySearchHighlight(query) {
+        // Herstel eerst de schone gerenderde DOM
+        const { html, headings } = renderMarkdownToHtml(state.currentRaw);
+        mdContentEl.innerHTML = html;
+        renderToc(headings);
+
+        const q = query.trim();
+        if (!q) {
+          searchCountEl.style.display = "none";
+          return;
+        }
+
+        const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(escaped, "gi");
+        let totalHits = 0;
+
+        const walker = document.createTreeWalker(mdContentEl, NodeFilter.SHOW_TEXT, null);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement && node.parentElement.tagName !== "BUTTON") {
+            textNodes.push(node);
+          }
+        }
+
+        textNodes.forEach((textNode) => {
+          const val = textNode.nodeValue;
+          if (!re.test(val)) return;
+          re.lastIndex = 0;
+
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0;
+          let match;
+          while ((match = re.exec(val)) !== null) {
+            if (match.index > lastIdx) {
+              frag.appendChild(document.createTextNode(val.slice(lastIdx, match.index)));
+            }
+            const mark = document.createElement("mark");
+            mark.className = "md-hl";
+            mark.textContent = match[0];
+            frag.appendChild(mark);
+            totalHits++;
+            lastIdx = match.index + match[0].length;
+          }
+          if (lastIdx < val.length) {
+            frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+          }
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
+
+        searchCountEl.textContent = `${totalHits} ${totalHits === 1 ? "treffer" : "treffers"}`;
+        searchCountEl.style.display = "inline-block";
+      }
+
+      function displayDocument(title, rawText, sourceLabel) {
+        state.currentTitle = title;
+        state.currentRaw = rawText;
+        state.currentSource = sourceLabel;
+
+        rawContentEl.textContent = rawText;
+        applySearchHighlight(docSearchInput.value);
+
+        const wordCount = rawText.trim() ? rawText.trim().split(/\s+/).length : 0;
+        docStatusEl.textContent = `Geopend: ${title}`;
+        docWordsEl.textContent = `${wordCount} woorden`;
+        docWordsEl.style.display = "inline-block";
+        docSourceBadge.textContent = sourceLabel;
+        document.title = `${title} — Markdown Reader`;
+      }
+
+      /* ======================================================================
+         6. GITHUB REPOSITORY INTEGRATIE (goija/datananalyses)
+         ====================================================================== */
+      async function fetchRepoMdList(forceRefresh = false) {
+        repoSelect.innerHTML = '<option value="">Markdown-bestanden ophalen uit GitHub...</option>';
+        try {
+          let files = null;
+          if (!forceRefresh) {
+            const cached = sessionStorage.getItem(CACHE_KEY);
+            if (cached) {
+              const { ts, data } = JSON.parse(cached);
+              if (Date.now() - ts < CACHE_TTL) files = data;
+            }
+          }
+
+          if (!files) {
+            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
+            if (!res.ok) throw new Error(`GitHub API status ${res.status}`);
+            const items = await res.json();
+            files = items
+              .filter((item) => item.type === "file" && /\.md$/i.test(item.name))
+              .sort((a, b) => a.name.localeCompare(b.name, "nl"));
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: files }));
+          }
+
+          state.repoFiles = files;
+          repoSelect.innerHTML = "";
+
+          if (!files.length) {
+            repoSelect.innerHTML = '<option value="">Geen .md-bestanden gevonden in repository</option>';
+            return;
+          }
+
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = `— Kies uit ${files.length} Markdown-document(en) in ${OWNER}/${REPO} —`;
+          repoSelect.appendChild(placeholder);
+
+          files.forEach((f) => {
+            const opt = document.createElement("option");
+            opt.value = f.name;
+            opt.textContent = f.name;
+            repoSelect.appendChild(opt);
+          });
+
+          // Controleer of er een ?file=... parameter in de URL staat
+          const params = new URLSearchParams(window.location.search);
+          const requestedFile = params.get("file");
+          if (requestedFile) {
+            const match = files.find((f) => f.name.toLowerCase() === requestedFile.toLowerCase());
+            if (match) {
+              repoSelect.value = match.name;
+              await loadRepoFile(match);
+              return;
+            }
+          }
+        } catch (err) {
+          repoSelect.innerHTML = `<option value="">GitHub niet bereikbaar (${err.message}) — gebruik lokaal bestand</option>`;
+        }
+      }
+
+      async function loadRepoFile(fileObj) {
+        if (!fileObj) return;
+        docStatusEl.textContent = `Laden: ${fileObj.name}...`;
+        try {
+          const url = fileObj.download_url || `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${encodeURIComponent(fileObj.name)}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`Status ${res.status}`);
+          const text = await res.text();
+          displayDocument(fileObj.name, text, "GitHub");
+        } catch (err) {
+          mdContentEl.innerHTML =
+            `<div class="error-box">Kon <strong>${escapeHtml(fileObj.name)}</strong> niet laden (${escapeHtml(err.message)}).</div>`;
+          docStatusEl.textContent = "Fout bij laden uit GitHub.";
+        }
+      }
+
+      /* ======================================================================
+         7. LOKALE BESTANDEN (FILEREADER) & VOORBEELDDOCUMENT
+         ====================================================================== */
+      function loadLocalFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          displayDocument(file.name, String(ev.target.result || ""), "Lokaal");
+          repoSelect.value = "";
+        };
+        reader.onerror = () => {
+          mdContentEl.innerHTML = '<div class="error-box">Het lokale bestand kon niet worden gelezen.</div>';
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+
+      function loadDemoDocument() {
+        const demoMd = [
+          "# Welkom bij de Datananalyses Markdown Reader",
+          "",
+          "Deze zelfstandige reader sluit qua vormgeving en typografie aan op **goija/datananalyses** (`index.html`).",
+          "",
+          "## Mogelijkheden",
+          "",
+          "- **GitHub-koppeling:** Kies direct een `.md`-bestand uit `goija/datananalyses` of open via `?file=bestandsnaam.md`.",
+          "- **100% Lokaal & Offline:** Sleep een lokaal `.md`-bestand (zoals `analyse_riemann_werkstation.md`) in het vak hierboven.",
+          "- **Veilig zoeken:** Zoekwoorden worden live gemarkeerd zonder HTML-opmaak te beschadigen.",
+          "- **Inhoudsopgave & Ruwe bron:** Beide schakelbaar met één klik (standaard uit voor rustig lezen).",
+          "",
+          "## Voorbeeld van een tabel",
+          "",
+          "| Functie | Symbool | Betekenis |",
+          "| :--- | :---: | :--- |",
+          "| Möbiusfunctie | `μ(n)` | Waarden uit `{-1, 0, 1}` op basis van priemfactoren |",
+          "| Mertensfunctie | `M(x)` | Cumulatieve som van `μ(n)` voor `n ≤ x` |",
+          "| Redheffer-matrix | `R_n` | Binaire matrix met `det(R_n) = M(n)` |",
+          "",
+          "## Koppelen vanuit index.html",
+          "",
+          "> Tip: In je bestaande `index.html` kun je `.md`-links desgewenst direct naar deze reader laten wijzen:",
+          "",
+          "```javascript",
+          "a.href = isHtml",
+          "  ? `./${encodeURIComponent(file.name)}`",
+          "  : `./md_reader.html?file=${encodeURIComponent(file.name)}`;",
+          "```",
+          "",
+          "---",
+          "",
+          "- [x] Zelfstandige HTML5-weergave zonder externe bibliotheken",
+          "- [x] Instelbare tekstgrootte (`19px` standaard) en printvriendelijke lay-out"
+        ].join("\n");
+
+        displayDocument("Voorbeeld — Datananalyses MD Reader", demoMd, "Voorbeeld");
+        repoSelect.value = "";
+      }
+
+      /* ======================================================================
+         8. EVENT LISTENERS & INITIALISATIE
+         ====================================================================== */
+      repoSelect.addEventListener("change", () => {
+        const name = repoSelect.value;
+        if (!name) return;
+        const found = state.repoFiles.find((f) => f.name === name);
+        if (found) loadRepoFile(found);
+      });
+
+      refreshRepoBtn.addEventListener("click", () => fetchRepoMdList(true));
+      pickFileBtn.addEventListener("click", () => fileInput.click());
+      loadDemoBtn.addEventListener("click", loadDemoDocument);
+      printBtn.addEventListener("click", () => window.print());
+
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadLocalFile(e.target.files[0]);
+          fileInput.value = "";
+        }
+      });
+
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("drag-active");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-active"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("drag-active");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadLocalFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      docSearchInput.addEventListener("input", () => {
+        if (state.currentRaw) applySearchHighlight(docSearchInput.value);
+      });
+
+      toggleTocBtn.addEventListener("click", () => {
+        state.showToc = !state.showToc;
+        toggleTocBtn.setAttribute("aria-pressed", String(state.showToc));
+        tocBox.classList.toggle("visible", state.showToc);
+      });
+
+      toggleRawBtn.addEventListener("click", () => {
+        state.showRaw = !state.showRaw;
+        toggleRawBtn.setAttribute("aria-pressed", String(state.showRaw));
+        rawContentEl.classList.toggle("visible", state.showRaw);
+        mdContentEl.style.display = state.showRaw ? "none" : "block";
+      });
+
+      // Kopieerknop op codeblokken via event delegation
+      mdContentEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".copy-code-btn");
+        if (!btn) return;
+        const pre = btn.closest(".code-block-wrap").querySelector("pre code");
+        if (pre) copyTextSafe(pre.textContent || "", btn);
+      });
+
+      // Start: laad voorbeeld als directe preview en haal tegelijk GitHub-lijst op
+      loadDemoDocument();
+      fetchRepoMdList(false);
+    })();
+  </script>
+</body>
+</html>
