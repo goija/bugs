@@ -1519,9 +1519,6 @@
           ? `Alle ${count} .md-bestand(en) verwijderd uit de werkruimte.`
           : "Er waren geen .md-bestanden om te verwijderen.";
       }
-        state.docs.sort((a, b) => a.name.localeCompare(b.name, "nl"));
-        return entry;
-      }
 
       /**
        * Zoekt op alle losse zoekwoorden (AND-logica) in zowel titel als volledige tekst
@@ -1703,6 +1700,24 @@
           while ((match = re.exec(val)) !== null) {
             if (match.index > lastIdx) {
               frag.appendChild(document.createTextNode(val.slice(lastIdx, match.index)));
+            }
+            const mark = document.createElement("mark");
+            mark.className = "md-hl";
+            mark.textContent = match[0];
+            frag.appendChild(mark);
+            totalHits++;
+            lastIdx = match.index + match[0].length;
+          }
+          if (lastIdx < val.length) {
+            frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+          }
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
+
+        activeDocHitsEl.textContent = `${totalHits} ${totalHits === 1 ? "treffer" : "treffers"}`;
+        activeDocHitsEl.style.display = totalHits > 0 ? "inline-block" : "none";
+      }
+
       function applyViewMode() {
         const isLatex = state.viewMode === "latex";
         const isRaw = state.viewMode === "raw";
@@ -1749,6 +1764,69 @@
           if (firstMark) {
             firstMark.scrollIntoView({ behavior: "smooth", block: "center" });
           }
+        }
+      }
+
+      /* ======================================================================
+         7. GITHUB REPOSITORY INDEXEREN (goija/datananalyses)
+         ====================================================================== */
+      async function indexGithubRepository(forceRefresh = false) {
+        indexStatusEl.textContent = `Markdown-bestanden ophalen uit ${OWNER}/${REPO}...`;
+        indexGithubBtn.disabled = true;
+
+        try {
+          let mdItems = null;
+          if (!forceRefresh) {
+            const cached = sessionStorage.getItem(CACHE_KEY);
+            if (cached) {
+              const { ts, items } = JSON.parse(cached);
+              if (Date.now() - ts < CACHE_TTL && Array.isArray(items)) {
+                mdItems = items;
+              }
+            }
+          }
+
+          if (!mdItems) {
+            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
+            if (!res.ok) throw new Error(`GitHub API status ${res.status}`);
+            const list = await res.json();
+            const mdFiles = list.filter((f) => f.type === "file" && /\.md$/i.test(f.name));
+
+            mdItems = [];
+            for (const file of mdFiles) {
+              const rawRes = await fetch(file.download_url);
+              if (rawRes.ok) {
+                mdItems.push({ name: file.name, raw: await rawRes.text() });
+              }
+            }
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: mdItems }));
+          }
+
+          mdItems.forEach((item) => upsertDoc(item.name, item.raw, "GitHub"));
+
+          indexStatusEl.textContent = mdItems.length
+            ? `${mdItems.length} GitHub .md-bestand(en) geïndexeerd uit ${OWNER}/${REPO}.`
+            : `Geen .md-bestanden gevonden in ${OWNER}/${REPO}.`;
+
+          const urlFile = new URLSearchParams(window.location.search).get("file");
+          if (urlFile) {
+            const match = state.docs.find((d) => d.name.toLowerCase() === urlFile.toLowerCase());
+            if (match) {
+              openDocument(match.id);
+              return;
+            }
+          }
+
+          if (!state.activeDocId && state.docs.length > 0) {
+            openDocument(state.docs[0].id);
+          } else {
+            renderSidebar();
+          }
+        } catch (err) {
+          indexStatusEl.textContent = `Kon GitHub niet indexeren (${err.message}). Sleep lokale .md-bestanden om te starten.`;
+          renderSidebar();
+        } finally {
+          indexGithubBtn.disabled = false;
         }
       }
 
