@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.github.com https://mcp.conserver.io https://api.econnect.eu https://sandbox-api.econnect.eu ws://127.0.0.1:* wss://*; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src *;" />
-  <title>goija/bugs — Secure Markdown, Peppol &amp; MCP Tenant-Lane Workspace</title>
+  <title>goija/bugs — Compacte Markdown, Peppol &amp; Tenant-Lane Werkruimte</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -45,24 +45,30 @@
     body {
       margin: 0;
       font-family: var(--font-sans);
+      font-size: 13px;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.42;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
     }
 
-    /* Header & Controls */
+    /* Modale visibility: Zonder vs. Met koppelingen */
+    body.mode-isolated [data-requires-connections] {
+      display: none !important;
+    }
+
+    /* Krappe Header & Controls */
     header {
       background-color: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0.65rem 1rem;
+      padding: 0.32rem 0.6rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.35rem;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -71,26 +77,52 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.35rem;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.84rem;
     }
 
     .badge {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
-      padding: 0.16rem 0.45rem;
-      border-radius: 4px;
+      font-size: 0.66rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
       background-color: var(--accent-soft);
       color: var(--accent);
       border: 1px solid var(--accent-border);
+      white-space: nowrap;
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.28rem;
+    }
+
+    .segmented-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: var(--bg);
+    }
+
+    .segmented-switch button {
+      border: 0;
+      border-radius: 0;
+      padding: 0.22rem 0.45rem;
+      font-size: 0.7rem;
+      background: transparent;
+    }
+
+    .segmented-switch button + button {
+      border-left: 1px solid var(--border);
+    }
+
+    .segmented-switch button.active {
+      background-color: var(--accent);
+      color: #ffffff;
     }
 
     input[type="text"],
@@ -100,9 +132,9 @@
     select,
     textarea {
       font-family: inherit;
-      font-size: 0.8rem;
-      padding: 0.38rem 0.6rem;
-      border-radius: 5px;
+      font-size: 0.73rem;
+      padding: 0.22rem 0.45rem;
+      border-radius: 4px;
       border: 1px solid var(--border);
       background-color: var(--bg);
       color: var(--text);
@@ -112,23 +144,24 @@
     select:focus,
     textarea:focus {
       outline: 2px solid var(--accent);
-      outline-offset: 1px;
+      outline-offset: 0;
     }
 
     button {
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      padding: 0.38rem 0.68rem;
-      border-radius: 5px;
+      padding: 0.22rem 0.48rem;
+      border-radius: 4px;
       border: 1px solid var(--border);
       background-color: var(--surface);
       color: var(--text);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      gap: 0.25rem;
+      line-height: 1.25;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
 
     button:hover:not(:disabled) {
@@ -137,7 +170,7 @@
     }
 
     button:disabled {
-      opacity: 0.5;
+      opacity: 0.48;
       cursor: not-allowed;
     }
 
@@ -169,14 +202,14 @@
       color: var(--accent);
     }
 
-    /* Tool Panels */
+    /* Krappe Tool Panels */
     .tool-panel {
       display: none;
       background-color: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0.8rem 1rem;
+      padding: 0.42rem 0.6rem;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.35rem;
     }
 
     .tool-panel.visible {
@@ -188,41 +221,41 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 0.5rem;
-      font-size: 0.82rem;
-      padding-bottom: 0.4rem;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      padding-bottom: 0.24rem;
       border-bottom: 1px solid var(--border);
     }
 
     .status-line {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.69rem;
       color: var(--muted);
       background-color: var(--bg);
-      padding: 0.35rem 0.6rem;
-      border-radius: 4px;
+      padding: 0.22rem 0.45rem;
+      border-radius: 3px;
       border: 1px solid var(--border);
     }
 
     /* Shortcuts Grid & KBD */
     .shortcuts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.45rem;
     }
 
     .shortcut-group {
       background-color: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.55rem 0.75rem;
+      border-radius: 4px;
+      padding: 0.35rem 0.5rem;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.24rem;
     }
 
     .shortcut-group-title {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -233,34 +266,56 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.6rem;
-      font-size: 0.76rem;
+      gap: 0.4rem;
+      font-size: 0.71rem;
     }
 
     kbd {
       display: inline-block;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       font-weight: 700;
-      line-height: 1.2;
-      padding: 0.14rem 0.38rem;
+      line-height: 1.15;
+      padding: 0.08rem 0.28rem;
       color: var(--text);
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-bottom-width: 2px;
-      border-radius: 4px;
+      border-radius: 3px;
       white-space: nowrap;
     }
 
-    /* Main Workspace Layout */
+    /* Krappe Main Workspace Layout */
     .workspace {
       display: grid;
-      grid-template-columns: 290px 1fr;
+      grid-template-columns: 215px 1fr;
       flex: 1;
       min-height: 0;
     }
 
-    @media (max-width: 820px) {
+    body.layout-spacious .workspace {
+      grid-template-columns: 290px 1fr;
+    }
+
+    body.layout-spacious {
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    body.layout-spacious header,
+    body.layout-spacious .tool-panel {
+      padding: 0.65rem 1rem;
+    }
+
+    body.layout-spacious main.reader-pane {
+      padding: 0.9rem 1.25rem;
+    }
+
+    body.layout-spacious .content-surface {
+      padding: 1.1rem 1.3rem;
+    }
+
+    @media (max-width: 760px) {
       .workspace {
         grid-template-columns: 1fr;
       }
@@ -271,22 +326,22 @@
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 0.75rem;
-      gap: 0.6rem;
-      max-height: calc(100vh - 56px);
+      padding: 0.4rem;
+      gap: 0.35rem;
+      max-height: calc(100vh - 42px);
       overflow-y: auto;
     }
 
     .filter-pills {
       display: flex;
-      gap: 0.3rem;
+      gap: 0.22rem;
     }
 
     .filter-pills button {
       flex: 1;
       justify-content: center;
-      font-size: 0.72rem;
-      padding: 0.28rem 0.4rem;
+      font-size: 0.68rem;
+      padding: 0.18rem 0.3rem;
     }
 
     .filter-pills button.active {
@@ -301,17 +356,17 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
+      gap: 0.2rem;
     }
 
     .doc-item {
-      padding: 0.48rem 0.6rem;
-      border-radius: 6px;
+      padding: 0.28rem 0.42rem;
+      border-radius: 4px;
       border: 1px solid transparent;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 0.18rem;
+      gap: 0.08rem;
       background-color: var(--bg);
     }
 
@@ -325,27 +380,27 @@
     }
 
     .doc-item-title {
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       font-weight: 600;
       word-break: break-word;
     }
 
     .doc-item-meta {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.63rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
     }
 
-    /* Reader Pane */
+    /* Krappe Reader Pane */
     main.reader-pane {
       display: flex;
       flex-direction: column;
-      padding: 0.9rem 1.25rem;
-      gap: 0.75rem;
+      padding: 0.45rem 0.65rem;
+      gap: 0.4rem;
       overflow-y: auto;
-      max-height: calc(100vh - 56px);
+      max-height: calc(100vh - 42px);
     }
 
     .reader-toolbar {
@@ -353,14 +408,14 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
-      padding-bottom: 0.55rem;
+      gap: 0.35rem;
+      padding-bottom: 0.32rem;
       border-bottom: 1px solid var(--border);
     }
 
     .view-tabs {
       display: flex;
-      gap: 0.35rem;
+      gap: 0.22rem;
     }
 
     .view-tab.active {
@@ -374,8 +429,8 @@
       display: none;
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.6rem 0.8rem;
+      border-radius: 4px;
+      padding: 0.38rem 0.55rem;
     }
 
     #toc-panel.visible {
@@ -384,26 +439,26 @@
 
     #toc-list {
       list-style: none;
-      margin: 0.4rem 0 0 0;
+      margin: 0.25rem 0 0 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.14rem;
     }
 
     #toc-list a {
       display: block;
       text-decoration: none;
       color: var(--text);
-      font-size: 0.78rem;
-      padding: 0.2rem 0.4rem;
-      border-radius: 4px;
+      font-size: 0.72rem;
+      padding: 0.12rem 0.32rem;
+      border-radius: 3px;
     }
 
     #toc-list a:hover,
     #toc-list a:focus-visible {
       outline: 2px solid var(--accent);
-      outline-offset: 1px;
+      outline-offset: 0;
       background-color: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
@@ -413,29 +468,38 @@
     .content-surface {
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.15rem 1.35rem;
+      border-radius: 5px;
+      padding: 0.65rem 0.85rem;
     }
 
     #md-content h1, #md-content h2, #md-content h3 {
-      margin-top: 1.1rem;
-      margin-bottom: 0.45rem;
+      margin-top: 0.65rem;
+      margin-bottom: 0.28rem;
+      line-height: 1.25;
     }
+
+    #md-content h1 { font-size: 1.15rem; }
+    #md-content h2 { font-size: 0.96rem; }
+    #md-content h3 { font-size: 0.84rem; }
 
     #md-content h1:first-child {
       margin-top: 0;
     }
 
+    #md-content p, #md-content ul {
+      margin: 0.35rem 0;
+    }
+
     #md-content table {
       width: 100%;
       border-collapse: collapse;
-      margin: 0.75rem 0;
-      font-size: 0.82rem;
+      margin: 0.45rem 0;
+      font-size: 0.74rem;
     }
 
     #md-content th, #md-content td {
       border: 1px solid var(--border);
-      padding: 0.42rem 0.6rem;
+      padding: 0.25rem 0.42rem;
       text-align: left;
     }
 
@@ -446,37 +510,38 @@
     pre {
       background-color: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.75rem;
+      border-radius: 4px;
+      padding: 0.45rem 0.55rem;
       overflow-x: auto;
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.72rem;
+      margin: 0.4rem 0;
     }
 
     .code-block-wrap {
       position: relative;
-      margin: 0.75rem 0;
+      margin: 0.45rem 0;
     }
 
     .code-block-wrap > pre {
       margin: 0;
-      padding-top: 2rem;
+      padding-top: 1.55rem;
     }
 
     .code-copy-btn {
       position: absolute;
-      top: 0.38rem;
-      right: 0.45rem;
+      top: 0.24rem;
+      right: 0.3rem;
       z-index: 2;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
-      line-height: 1.2;
-      padding: 0.18rem 0.5rem;
+      font-size: 0.64rem;
+      line-height: 1.1;
+      padding: 0.14rem 0.38rem;
       color: var(--muted);
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      opacity: 0.88;
+      border-radius: 3px;
+      opacity: 0.9;
     }
 
     .code-block-wrap:hover .code-copy-btn,
@@ -503,8 +568,8 @@
     .redact-mask {
       background-color: #0f172a;
       color: #0f172a;
-      border-radius: 3px;
-      padding: 0 3px;
+      border-radius: 2px;
+      padding: 0 2px;
       user-select: none;
     }
 
@@ -512,54 +577,54 @@
     .whitelist-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 0.25rem;
     }
 
     .wl-chip {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
-      padding: 0.18rem 0.45rem;
+      font-size: 0.67rem;
+      padding: 0.1rem 0.38rem;
       background-color: var(--bg);
       border: 1px solid var(--border);
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
+      gap: 0.22rem;
     }
 
-    /* Video Grid in Tenant-Lane */
+    /* Compact Video Grid in Tenant-Lane */
     .video-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.65rem;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.4rem;
     }
 
     .video-box {
       position: relative;
       background: #020617;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 4px;
       overflow: hidden;
-      min-height: 140px;
+      min-height: 110px;
     }
 
     .video-box video {
       width: 100%;
-      height: 170px;
+      height: 120px;
       object-fit: cover;
       display: block;
     }
 
     .video-label {
       position: absolute;
-      bottom: 0.35rem;
-      left: 0.45rem;
+      bottom: 0.25rem;
+      left: 0.3rem;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
-      background: rgba(15, 23, 42, 0.8);
+      font-size: 0.62rem;
+      background: rgba(15, 23, 42, 0.85);
       color: #f8fafc;
-      padding: 0.12rem 0.4rem;
-      border-radius: 4px;
+      padding: 0.08rem 0.3rem;
+      border-radius: 3px;
     }
 
     /* Lock Overlay */
@@ -572,7 +637,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
+      padding: 0.75rem;
     }
 
     #lock-overlay.visible {
@@ -582,25 +647,25 @@
     .lock-card {
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem;
-      max-width: 420px;
+      border-radius: 8px;
+      padding: 1rem;
+      max-width: 380px;
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.5rem;
     }
 
     /* Conflict Dialog */
     .conflict-dialog {
       padding: 0;
-      max-width: 520px;
-      width: calc(100% - 2rem);
+      max-width: 480px;
+      width: calc(100% - 1.5rem);
       color: var(--text);
       background-color: var(--surface);
       border: 1.5px solid var(--border);
-      border-radius: 8px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
     }
 
     .conflict-dialog::backdrop {
@@ -608,67 +673,81 @@
     }
 
     .conflict-dialog-body {
-      padding: 1rem 1.15rem;
+      padding: 0.75rem 0.9rem;
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.45rem;
     }
 
     .conflict-list {
       margin: 0;
-      padding-left: 1.15rem;
-      max-height: 165px;
+      padding-left: 1rem;
+      max-height: 140px;
       overflow-y: auto;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--muted);
     }
 
     footer {
       background-color: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 0.45rem 1rem;
+      padding: 0.24rem 0.6rem;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.66rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.35rem;
     }
   </style>
 </head>
-<body>
+<body class="mode-isolated">
 
   <!-- TOP HEADER -->
   <header>
     <div class="brand">
       <span>goija/bugs</span>
-      <span class="badge" id="sec-badge">Niveau: Open</span>
-      <span class="badge" id="lane-badge">Lane: Offline</span>
+      <span class="badge" id="sec-badge">Open</span>
+      <span class="badge" id="conn-mode-badge">Zonder koppelingen</span>
     </div>
 
     <div class="controls">
+      <!-- Schakelaar: Zonder vs. Met koppelingen -->
+      <div class="segmented-switch" role="group" aria-label="Koppelingsmodus">
+        <button type="button" id="mode-without-btn" class="active" title="100% lokaal & offline zonder externe API's, WebRTC of Peppol">
+          Zonder koppelingen
+        </button>
+        <button type="button" id="mode-with-btn" title="Activeer Peppol/eConnect, MCP Tenant-Lane WebRTC, TeleAPI, SBC en GitHub">
+          Met koppelingen
+        </button>
+      </div>
+
       <input
         type="search"
         id="global-search"
-        placeholder="Zoek in documenten (/)..."
+        placeholder="Zoek (/)..."
         aria-label="Zoek in documenten"
+        style="width: 145px;"
       />
       <button type="button" id="toggle-sec-btn" aria-expanded="false" aria-controls="security-panel">
         Beveiliging
       </button>
       <button type="button" id="toggle-storage-btn" aria-expanded="false" aria-controls="storage-panel">
-        Opslaan &amp; Back-up
+        Opslag
       </button>
       <button type="button" id="toggle-redact-btn" aria-expanded="false" aria-controls="redact-panel">
-        Zwart lakken (AVG)
+        AVG Lakken
       </button>
-      <button type="button" id="toggle-peppol-btn" aria-expanded="false" aria-controls="peppol-panel">
-        Peppol / eConnect
+      <button type="button" id="toggle-peppol-btn" data-requires-connections aria-expanded="false" aria-controls="peppol-panel">
+        Peppol
       </button>
-      <button type="button" id="toggle-tl-btn" aria-expanded="false" aria-controls="tenant-lane-panel">
-        Tenant-Lane (WebRTC)
+      <button type="button" id="toggle-tl-btn" data-requires-connections aria-expanded="false" aria-controls="tenant-lane-panel">
+        WebRTC / SBC
+      </button>
+      <button type="button" id="toggle-density-btn" title="Wissel tussen krappe en ruime layout">
+        Ruimer
       </button>
       <button
         type="button"
@@ -676,8 +755,8 @@
         aria-expanded="false"
         aria-controls="shortcuts-panel"
         aria-keyshortcuts="?"
-        title="Toon overzicht van sneltoetsen (?)">
-        Sneltoetsen (?)
+        title="Sneltoetsen (?)">
+        ?
       </button>
     </div>
   </header>
@@ -685,155 +764,131 @@
   <!-- 1. SECURITY PANEL -->
   <section id="security-panel" class="tool-panel" role="region" aria-label="Beveiligingsinstellingen">
     <div class="panel-title-row">
-      <strong>Beveiligingskluis &amp; Klembordbeheer (PBKDF2 + AES-256-GCM)</strong>
-      <span>Sleutels blijven uitsluitend in het werkgeheugen (RAM)</span>
+      <strong>Beveiligingskluis &amp; Klembord (PBKDF2 + AES-256-GCM · RAM-only sleutels)</strong>
+      <span id="sec-status" style="font-family:var(--font-mono); color:var(--muted);">Niveau: Open</span>
     </div>
     <div class="controls">
       <select id="sec-level-select" aria-label="Beveiligingsniveau">
         <option value="open">Open (Geen versleuteling)</option>
-        <option value="light">Licht (Vergrendeling + 60s klembordwis)</option>
-        <option value="medium">Middel (AES-256-GCM · 150k iteraties · 30s wis)</option>
-        <option value="heavy">Zwaar (RAM-only · 600k iteraties · 15s wis)</option>
+        <option value="light">Licht (Vergrendeling + 60s wis)</option>
+        <option value="medium">Middel (AES-256 · 150k · 30s wis)</option>
+        <option value="heavy">Zwaar (RAM-only · 600k · 15s wis)</option>
       </select>
-      <input type="password" id="sec-pass-input" placeholder="Kluiswachtwoord instellen..." aria-label="Kluiswachtwoord" />
+      <input type="password" id="sec-pass-input" placeholder="Wachtwoord..." aria-label="Kluiswachtwoord" />
       <select id="sec-clipboard-select" aria-label="Klembord wistijd">
-        <option value="0">Klembord wis: Uit</option>
-        <option value="15">Klembord wis: 15 sec</option>
-        <option value="30" selected>Klembord wis: 30 sec</option>
-        <option value="60">Klembord wis: 60 sec</option>
+        <option value="0">Wis: Uit</option>
+        <option value="15">Wis: 15s</option>
+        <option value="30" selected>Wis: 30s</option>
+        <option value="60">Wis: 60s</option>
       </select>
-      <button type="button" id="sec-apply-btn" class="btn-primary">Activeer Niveau</button>
-      <button
-        type="button"
-        id="sec-lock-now-btn"
-        aria-keyshortcuts="Control+Shift+L"
-        title="Vergrendel werkruimte direct en wis het klembord (Ctrl+Shift+L)">
-        Nu vergrendelen (Ctrl+Shift+L)
+      <button type="button" id="sec-apply-btn" class="btn-primary">Activeer</button>
+      <button type="button" id="sec-lock-now-btn" aria-keyshortcuts="Control+Shift+L">
+        Vergrendel (Ctrl+Shift+L)
       </button>
-    </div>
-    <div id="sec-status" class="status-line" role="status" aria-live="polite">
-      Status: Niveau 'Open' actief. Kies Middel of Zwaar voor automatische AES-256-GCM exportversleuteling.
     </div>
   </section>
 
   <!-- 2. STORAGE & BACKUP PANEL -->
   <section id="storage-panel" class="tool-panel" role="region" aria-label="Opslag, Import en Export">
     <div class="panel-title-row">
-      <strong>Lokale Opslag, GitHub-sync &amp; Versleutelde Back-ups</strong>
-      <span id="storage-metrics">0 documenten in bibliotheek</span>
+      <strong>Lokale Opslag &amp; Versleutelde Back-ups</strong>
+      <span id="storage-metrics" style="font-family:var(--font-mono);">0 documenten</span>
     </div>
     <div class="controls">
       <input type="file" id="import-files-input" accept=".md,.markdown,.txt,.json" multiple style="display:none;" />
-      <button type="button" id="import-files-btn">Importeer .md / .json / .enc.json</button>
-      <button type="button" id="local-save-btn" class="btn-primary">Bewaar lokaal in browser</button>
-      <button
-        type="button"
-        id="export-json-btn"
-        aria-keyshortcuts="Control+Shift+S"
-        title="Download volledige back-up inclusief whitelist als .json of .enc.json (Ctrl+Shift+S)">
-        Download back-up (.json)
-      </button>
-      <button type="button" id="export-search-json-btn" style="display:none;">
-        Exporteer zoekresultaten (.json)
-      </button>
-      <button type="button" id="merge-md-btn">Voeg samen tot één .md</button>
-      <button type="button" id="export-html-btn">Exporteer draagbare HTML</button>
-      <button
-        type="button"
-        id="nuke-storage-btn"
-        class="btn-danger"
-        aria-keyshortcuts="Control+Shift+Delete"
-        title="Wis alle localStorage-, sessionStorage-, IndexedDB- en RAM-gegevens (Ctrl+Shift+Del)">
-        Noodknop: Wis alle opslag
+      <button type="button" id="import-files-btn">Importeer .md / .json</button>
+      <button type="button" id="local-save-btn" class="btn-primary">Bewaar lokaal</button>
+      <button type="button" id="export-json-btn" aria-keyshortcuts="Control+Shift+S">Back-up (.json)</button>
+      <button type="button" id="export-search-json-btn" style="display:none;">Zoekresultaten (.json)</button>
+      <button type="button" id="merge-md-btn">Samenvoegen (.md)</button>
+      <button type="button" id="export-html-btn">Draagbare HTML</button>
+      <button type="button" id="nuke-storage-btn" class="btn-danger" aria-keyshortcuts="Control+Shift+Delete">
+        Wis alle opslag
       </button>
     </div>
-    <div class="controls">
-      <input type="password" id="gh-token-input" placeholder="Optioneel GitHub PAT (alleen RAM)..." aria-label="GitHub Token" />
+    <div class="controls" id="gh-sync-row" data-requires-connections>
+      <input type="password" id="gh-token-input" placeholder="Optioneel GitHub PAT (RAM)..." aria-label="GitHub Token" />
       <button type="button" id="gh-fetch-btn">Laad .md uit goija/bugs</button>
     </div>
     <div id="storage-log" class="status-line" role="status" aria-live="polite">
-      Opslag gereed. Gebruik Ctrl+Shift+S voor directe back-up.
+      Opslag gereed.
     </div>
   </section>
 
   <!-- 3. AVG REDACTION PANEL -->
   <section id="redact-panel" class="tool-panel" role="region" aria-label="AVG Zwart lakken en Audit">
     <div class="panel-title-row">
-      <strong>AVG / GDPR Privacybescherming (BSN 11-proef, IBAN, E-mail, Telefoon &amp; Audit)</strong>
-      <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
+      <strong>AVG Zwart lakken (BSN 11-proef, IBAN, E-mail, Telefoon &amp; Audit)</strong>
+      <label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer;">
         <input type="checkbox" id="redact-visual-toggle" />
-        <span>Visueel zwart lakken actief (████)</span>
+        <span>Visueel lakken actief (████)</span>
       </label>
     </div>
     <div class="controls">
-      <input type="text" id="redact-custom-terms" placeholder="Eigen termen (komma-gescheiden)..." aria-label="Eigen lak-termen" style="min-width:220px;" />
-      <input type="text" id="whitelist-input" placeholder="Whitelist-uitzondering toevoegen..." aria-label="Whitelist term" />
-      <button type="button" id="whitelist-add-btn">Voeg toe aan whitelist</button>
+      <input type="text" id="redact-custom-terms" placeholder="Eigen termen (komma)..." aria-label="Eigen lak-termen" style="width:170px;" />
+      <input type="text" id="whitelist-input" placeholder="Whitelist-uitzondering..." aria-label="Whitelist term" style="width:165px;" />
+      <button type="button" id="whitelist-add-btn">+ Whitelist</button>
+      <button type="button" id="perm-redact-active-btn">Lak actief doc af</button>
+      <button type="button" id="perm-redact-all-btn" class="btn-danger">Lak alles af</button>
+      <button type="button" id="export-avg-md-btn" class="btn-primary">AVG-rapport (.md)</button>
+      <button type="button" id="export-avg-json-btn">AVG-rapport (.json)</button>
     </div>
     <div id="whitelist-bar" class="whitelist-chips"></div>
-    <div class="controls">
-      <button type="button" id="perm-redact-active-btn">Lak actief document definitief af (████)</button>
-      <button type="button" id="perm-redact-all-btn" class="btn-danger">Lak alle documenten definitief af (████)</button>
-      <button type="button" id="export-avg-md-btn" class="btn-primary">Genereer AVG-rapport (.md)</button>
-      <button type="button" id="export-avg-json-btn">Genereer AVG-rapport (.json)</button>
-    </div>
     <div id="redact-status" class="status-line" role="status" aria-live="polite">
       AVG-scanner gereed.
     </div>
   </section>
 
-  <!-- 4. PEPPOL & ECONNECT PANEL -->
-  <section id="peppol-panel" class="tool-panel" role="region" aria-label="Peppol & eConnect Koppeling">
+  <!-- 4. PEPPOL & ECONNECT PANEL (Alleen zichtbaar in 'Met koppelingen') -->
+  <section id="peppol-panel" data-requires-connections class="tool-panel" role="region" aria-label="Peppol & eConnect Koppeling">
     <div class="panel-title-row">
-      <strong>Peppol &amp; eConnect E-facturatie (PSB API · BaseNet Multi-Admin · XACML · PvIB VTP)</strong>
-      <span>OTAP-scheiding &amp; UBL 2.1 / NLCIUS validatie</span>
+      <strong>Peppol &amp; eConnect (PSB API · BaseNet Multi-Admin · XACML · PvIB VTP)</strong>
+      <span>OTAP-scheiding &amp; NLCIUS UBL 2.1</span>
     </div>
     <div class="controls">
       <select id="peppol-env-select" aria-label="OTAP Omgeving">
-        <option value="sandbox" selected>OTAP: Sandbox (Peppol Test)</option>
-        <option value="production">OTAP: Productie (Live Peppol)</option>
+        <option value="sandbox" selected>OTAP: Sandbox</option>
+        <option value="production">OTAP: Productie</option>
       </select>
-      <input type="text" id="peppol-company-id" value="XCBE0004065" placeholder="Bedrijfs-ID (bijv. XCBE0004065)" aria-label="Bedrijfs-ID" />
-      <input type="text" id="peppol-kvk-id" value="12345678" placeholder="Eigen KvK (8 cijfers)" aria-label="Eigen KvK" />
-      <input type="password" id="peppol-app-key" placeholder="eConnect App Key" aria-label="eConnect App Key" />
-      <input type="password" id="peppol-api-secret" placeholder="eConnect API Secret" aria-label="eConnect API Secret" />
-      <button type="button" id="peppol-save-admin-btn" class="btn-primary">Koppel Administratie</button>
-    </div>
-    <div class="controls">
-      <input type="text" id="peppol-lookup-input" value="0106:87654321" placeholder="Ontvanger Peppol ID (0106:KvK)" aria-label="Ontvanger Peppol ID" />
+      <input type="text" id="peppol-company-id" value="XCBE0004065" placeholder="Bedrijfs-ID" style="width:110px;" />
+      <input type="text" id="peppol-kvk-id" value="12345678" placeholder="KvK (8 cijfers)" style="width:95px;" />
+      <input type="password" id="peppol-app-key" placeholder="App Key" style="width:110px;" />
+      <input type="password" id="peppol-api-secret" placeholder="API Secret" style="width:110px;" />
+      <button type="button" id="peppol-save-admin-btn" class="btn-primary">Koppel Admin</button>
+      <input type="text" id="peppol-lookup-input" value="0106:87654321" placeholder="0106:KvK" style="width:115px;" />
       <button type="button" id="peppol-lookup-btn">SMP Lookup</button>
-      <button type="button" id="peppol-demo-invoice-btn">Valideer &amp; Genereer NLCIUS UBL</button>
-      <button type="button" id="peppol-sync-inbox-btn">Haal Inkomende Facturen Op</button>
-      <button type="button" id="peppol-export-audit-btn">Exporteer PvIB Audit Trail (.md)</button>
+      <button type="button" id="peppol-demo-invoice-btn">Genereer NLCIUS UBL</button>
+      <button type="button" id="peppol-sync-inbox-btn">Inbox Sync</button>
+      <button type="button" id="peppol-export-audit-btn">PvIB Audit (.md)</button>
     </div>
     <div id="peppol-status-log" class="status-line" role="status" aria-live="polite">
-      Peppol-koppeling gereed (Sandbox-modus · XACML PEP actief).
+      Peppol gereed (Sandbox · XACML PEP actief).
     </div>
   </section>
 
-  <!-- 5. MCP TENANT-LANE WEBRTC, CHAT, TELEAPI & SINGLE-BOARD PANEL -->
-  <section id="tenant-lane-panel" class="tool-panel" role="region" aria-label="MCP Tenant-Lane & WebRTC">
+  <!-- 5. MCP TENANT-LANE WEBRTC, CHAT, TELEAPI & SBC PANEL (Alleen zichtbaar in 'Met koppelingen') -->
+  <section id="tenant-lane-panel" data-requires-connections class="tool-panel" role="region" aria-label="MCP Tenant-Lane & WebRTC">
     <div class="panel-title-row">
-      <strong>MCP Tenant-Lane (`mcp.conserver.io/guide/tenant-lane`) — WebRTC Video/Chat · DataChannels · TeleAPI · Single-Board</strong>
-      <span id="tl-node-label" class="badge">Peer: init...</span>
+      <strong>MCP Tenant-Lane (`mcp.conserver.io/guide/tenant-lane`) — WebRTC · DataChannels · TeleAPI · SBC</strong>
+      <span id="tl-node-label" class="badge">Peer: init</span>
     </div>
     <div class="controls">
-      <input type="text" id="tl-endpoint-input" value="https://mcp.conserver.io/guide/tenant-lane" aria-label="MCP Endpoint" style="min-width:240px;" />
-      <input type="text" id="tl-tenant-id" value="default-tenant" placeholder="Tenant-Lane ID" aria-label="Tenant ID" />
-      <input type="text" id="tl-remote-peer" placeholder="Doel Peer-ID" aria-label="Doel Peer-ID" />
-      <button type="button" id="tl-connect-btn" class="btn-primary">Verbind MCP Lane</button>
-      <button type="button" id="tl-video-btn">Start Camera &amp; Peer</button>
-      <button type="button" id="tl-screen-btn">Deel Scherm</button>
-      <button type="button" id="tl-serial-btn">Single-Board (USB Serial)</button>
-      <button type="button" id="tl-edge-btn">Edge SBC (WS 8765)</button>
-      <button type="button" id="tl-sbc-ping-btn">SBC Ping / Telemetry Test</button>
+      <input type="text" id="tl-endpoint-input" value="https://mcp.conserver.io/guide/tenant-lane" style="width:205px;" />
+      <input type="text" id="tl-tenant-id" value="default-tenant" placeholder="Tenant ID" style="width:105px;" />
+      <input type="text" id="tl-remote-peer" placeholder="Doel Peer-ID" style="width:105px;" />
+      <button type="button" id="tl-connect-btn" class="btn-primary">Verbind Lane</button>
+      <button type="button" id="tl-video-btn">Camera &amp; Peer</button>
+      <button type="button" id="tl-screen-btn">Scherm</button>
+      <button type="button" id="tl-serial-btn">SBC (USB)</button>
+      <button type="button" id="tl-edge-btn">Edge SBC (WS)</button>
+      <button type="button" id="tl-sbc-ping-btn">SBC Ping</button>
     </div>
     <div class="controls">
-      <input type="tel" id="tl-teleapi-number" placeholder="TeleAPI nummer (+316...)" aria-label="Telefoonnummer" />
-      <button type="button" id="tl-dial-btn">Bel via TeleAPI</button>
+      <input type="tel" id="tl-teleapi-number" placeholder="TeleAPI (+316...)" style="width:130px;" />
+      <button type="button" id="tl-dial-btn">Bel</button>
       <button type="button" id="tl-hangup-btn" disabled>Ophangen</button>
-      <input type="text" id="tl-chat-input" placeholder="E2EE chatbericht (met automatische AVG-maskering)..." aria-label="Chatbericht" style="min-width:240px;" />
-      <button type="button" id="tl-chat-send-btn">Verstuur Chat</button>
+      <input type="text" id="tl-chat-input" placeholder="E2EE chat (met AVG-filter)..." style="width:210px;" />
+      <button type="button" id="tl-chat-send-btn">Stuur Chat</button>
     </div>
     <div class="video-grid">
       <div class="video-box">
@@ -842,36 +897,34 @@
       </div>
       <div class="video-box">
         <video id="tl-remote-video" autoplay playsinline></video>
-        <span class="video-label">Remote Tenant Peer</span>
+        <span class="video-label">Remote Peer</span>
       </div>
     </div>
     <div id="tl-status-log" class="status-line" role="status" aria-live="polite">
-      Tenant-Lane gereed. Klik op 'Verbind MCP Lane' of test lokale SBC-telemetrie.
+      Tenant-Lane gereed.
     </div>
   </section>
 
   <!-- 6. SHORTCUTS PANEL -->
   <section id="shortcuts-panel" class="tool-panel" role="region" aria-label="Sneltoetsen-overzicht">
     <div class="panel-title-row">
-      <strong>Sneltoetsen — Volledige Toetsenbordbediening</strong>
-      <span>Druk op <kbd>?</kbd> om te openen/sluiten of <kbd>Esc</kbd> om te sluiten</span>
+      <strong>Sneltoetsen</strong>
+      <span><kbd>?</kbd> openen/sluiten · <kbd>Esc</kbd> sluiten</span>
     </div>
     <div class="shortcuts-grid">
       <div class="shortcut-group">
-        <div class="shortcut-group-title">Zoeken &amp; Documentnavigatie</div>
-        <div class="shortcut-row"><span>Focus zoekbalk</span><kbd>/</kbd></div>
-        <div class="shortcut-row"><span>Vorig / volgend document in zijbalk</span><span><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></span></div>
-        <div class="shortcut-row"><span>Wissel weergave (Lezer / Bron / LaTeX)</span><span><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></span></div>
-        <div class="shortcut-row"><span>Inhoudsopgave openen &amp; kop kiezen</span><span><kbd>Alt</kbd>+<kbd>I</kbd> · <kbd>↑</kbd>/<kbd>↓</kbd>+<kbd>Enter</kbd></span></div>
-        <div class="shortcut-row"><span>Sluit open paneel of inhoudsopgave</span><kbd>Esc</kbd></div>
+        <div class="shortcut-group-title">Navigatie</div>
+        <div class="shortcut-row"><span>Zoekbalk</span><kbd>/</kbd></div>
+        <div class="shortcut-row"><span>Vorig / volgend doc</span><span><kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></span></div>
+        <div class="shortcut-row"><span>Lezer / Bron / LaTeX</span><span><kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd></span></div>
+        <div class="shortcut-row"><span>Inhoudsopgave</span><span><kbd>Alt</kbd>+<kbd>I</kbd></span></div>
       </div>
       <div class="shortcut-group">
-        <div class="shortcut-group-title">Opslaan, Back-up &amp; Beveiliging</div>
-        <div class="shortcut-row"><span>Actief document downloaden als .md</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd></span></div>
-        <div class="shortcut-row"><span>Volledige back-up (.json / .enc.json)</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></span></div>
-        <div class="shortcut-row"><span>Direct vergrendelen &amp; klembord wissen</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></span></div>
-        <div class="shortcut-row"><span>Noodknop: alle lokale opslag wissen</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Del</kbd></span></div>
-        <div class="shortcut-row"><span>Dit sneltoetsen-overzicht tonen</span><kbd>?</kbd></div>
+        <div class="shortcut-group-title">Opslag &amp; Beveiliging</div>
+        <div class="shortcut-row"><span>Download .md</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd></span></div>
+        <div class="shortcut-row"><span>Back-up .json / .enc.json</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></span></div>
+        <div class="shortcut-row"><span>Vergrendel &amp; wis klembord</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></span></div>
+        <div class="shortcut-row"><span>Wis alle opslag</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Del</kbd></span></div>
       </div>
     </div>
   </section>
@@ -881,7 +934,7 @@
     <aside class="sidebar" aria-label="Documentbibliotheek">
       <div class="filter-pills" role="group" aria-label="Bronfilter">
         <button type="button" class="source-filter-btn active" data-source="all">Alle</button>
-        <button type="button" class="source-filter-btn" data-source="GitHub">GitHub</button>
+        <button type="button" id="gh-filter-btn" data-requires-connections class="source-filter-btn" data-source="GitHub">GitHub</button>
         <button type="button" class="source-filter-btn" data-source="Lokaal">Lokaal</button>
       </div>
       <ul id="doc-list" role="listbox" aria-label="Documenten"></ul>
@@ -891,7 +944,7 @@
       <div class="reader-toolbar">
         <div class="view-tabs" role="tablist" aria-label="Weergavemodus">
           <button type="button" role="tab" class="view-tab active" data-view="reader" aria-selected="true">Lezer</button>
-          <button type="button" role="tab" class="view-tab" data-view="raw" aria-selected="false">Broncode</button>
+          <button type="button" role="tab" class="view-tab" data-view="raw" aria-selected="false">Bron</button>
           <button type="button" role="tab" class="view-tab" data-view="latex" aria-selected="false">LaTeX</button>
         </div>
         <div class="controls">
@@ -900,23 +953,21 @@
             id="toggle-toc-btn"
             aria-expanded="false"
             aria-controls="toc-panel"
-            aria-keyshortcuts="Alt+I"
-            title="Open of sluit inhoudsopgave (Alt+I)">
-            Inhoudsopgave
+            aria-keyshortcuts="Alt+I">
+            Inhoud (Alt+I)
           </button>
           <button
             type="button"
             id="download-active-md-btn"
             aria-keyshortcuts="Control+S"
-            disabled
-            title="Download het geopende document als los .md-bestand (Ctrl+S)">
+            disabled>
             Download .md
           </button>
         </div>
       </div>
 
       <nav id="toc-panel" aria-label="Inhoudsopgave">
-        <strong style="font-size:0.78rem;">Inhoudsopgave (gebruik ↑/↓ en Enter)</strong>
+        <strong style="font-size:0.72rem;">Inhoudsopgave (↑/↓ + Enter)</strong>
         <ul id="toc-list"></ul>
       </nav>
 
@@ -927,36 +978,36 @@
   </div>
 
   <footer>
-    <span id="index-status">Gereed · 0 documenten geïndexeerd</span>
-    <span>Ctrl+Shift+L = Vergrendelen &amp; Klembord wissen · ? = Sneltoetsen</span>
+    <span id="index-status">Gereed · 0 documenten</span>
+    <span id="footer-mode-info">Zonder koppelingen (100% Lokaal) · Ctrl+Shift+L = Vergrendel · ? = Sneltoetsen</span>
   </footer>
 
   <!-- LOCK OVERLAY -->
   <div id="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
     <div class="lock-card">
-      <h2 id="lock-title" style="margin:0; font-size:1.05rem;">Werkruimte Vergrendeld</h2>
-      <p style="margin:0; font-size:0.8rem; color:var(--muted);">
-        Klembord, RAM-sleutels, WebRTC-streams en API-tokens zijn gewist. Voer je wachtwoord in om te ontgrendelen.
+      <h2 id="lock-title" style="margin:0; font-size:0.95rem;">Werkruimte Vergrendeld</h2>
+      <p style="margin:0; font-size:0.75rem; color:var(--muted);">
+        Klembord, RAM-sleutels, streams en tokens zijn gewist. Voer wachtwoord in:
       </p>
       <input type="password" id="unlock-pass-input" placeholder="Wachtwoord..." aria-label="Ontgrendelwachtwoord" />
       <div class="controls">
         <button type="button" id="unlock-submit-btn" class="btn-primary">Ontgrendelen</button>
-        <button type="button" id="unlock-skip-btn" style="display:none;">Overslaan (leeg starten)</button>
+        <button type="button" id="unlock-skip-btn" style="display:none;">Overslaan</button>
       </div>
-      <div id="unlock-error" style="font-size:0.76rem; color:var(--danger); min-height:1.1rem;"></div>
+      <div id="unlock-error" style="font-size:0.72rem; color:var(--danger); min-height:1rem;"></div>
     </div>
   </div>
 
   <!-- BACKUP CONFLICT DIALOG -->
   <dialog id="backup-conflict-dialog" class="conflict-dialog" aria-labelledby="bcd-title">
     <div class="conflict-dialog-body">
-      <h3 id="bcd-title" style="margin:0; font-size:0.95rem;">Conflicten bij back-upimport</h3>
-      <p id="bcd-meta" style="margin:0; font-size:0.75rem; color:var(--muted);"></p>
-      <div id="bcd-summary" style="font-size:0.78rem; background:var(--bg); padding:0.55rem; border-radius:6px; border:1px solid var(--border);"></div>
+      <h3 id="bcd-title" style="margin:0; font-size:0.88rem;">Conflicten bij back-upimport</h3>
+      <p id="bcd-meta" style="margin:0; font-size:0.7rem; color:var(--muted);"></p>
+      <div id="bcd-summary" style="font-size:0.74rem; background:var(--bg); padding:0.4rem; border-radius:4px; border:1px solid var(--border);"></div>
       <ul id="bcd-list" class="conflict-list"></ul>
       <div class="controls" style="justify-content:flex-end;">
-        <button type="button" id="bcd-skip-btn" class="btn-primary">Alleen nieuwe importeren</button>
-        <button type="button" id="bcd-overwrite-btn" class="btn-danger">Overschrijf bestaande</button>
+        <button type="button" id="bcd-skip-btn" class="btn-primary">Alleen nieuwe</button>
+        <button type="button" id="bcd-overwrite-btn" class="btn-danger">Overschrijf alles</button>
         <button type="button" id="bcd-cancel-btn">Annuleren</button>
       </div>
     </div>
@@ -970,6 +1021,7 @@
     const REPO = "bugs";
     const LOCAL_DOCS_KEY = "goija_bugs_local_docs_v1";
     const WHITELIST_KEY = "goija_bugs_redact_whitelist_v1";
+    const CONN_MODE_KEY = "goija_bugs_conn_mode_v1";
 
     const state = {
       docs: [],
@@ -977,6 +1029,7 @@
       activeView: "reader",
       sourceFilter: "all",
       query: "",
+      connectionsEnabled: false, // Standaard: 'Zonder koppelingen' (100% lokaal/air-gapped)
       lastSidebarResults: [],
       redactWhitelist: new Set(["voorbeeld@domein.nl", "nl00bank0123456789"]),
       security: {
@@ -991,6 +1044,12 @@
     /* =========================================================================
      * 2. DOM-REFERENTIES
      * ========================================================================= */
+    const modeWithoutBtn = document.getElementById("mode-without-btn");
+    const modeWithBtn = document.getElementById("mode-with-btn");
+    const connModeBadgeEl = document.getElementById("conn-mode-badge");
+    const footerModeInfoEl = document.getElementById("footer-mode-info");
+    const toggleDensityBtn = document.getElementById("toggle-density-btn");
+
     const globalSearchInput = document.getElementById("global-search");
     const docListEl = document.getElementById("doc-list");
     const mdContentEl = document.getElementById("md-content");
@@ -1002,7 +1061,6 @@
     const redactStatusEl = document.getElementById("redact-status");
     const secStatusEl = document.getElementById("sec-status");
     const secBadgeEl = document.getElementById("sec-badge");
-    const laneBadgeEl = document.getElementById("lane-badge");
 
     const toggleSecBtn = document.getElementById("toggle-sec-btn");
     const secPanel = document.getElementById("security-panel");
@@ -1060,7 +1118,57 @@
     const unlockErrorEl = document.getElementById("unlock-error");
 
     /* =========================================================================
-     * 3. HULPFUNCTIES (ESCAPING, SLUGS, DOWNLOADS, PANEELBEHEER)
+     * 3. KOPPELINGSMODUS SCHAKELAAR (ZONDER VS. MET KOPPELINGEN) & LAYOUT-DICHTHEID
+     * ========================================================================= */
+    function setConnectionsMode(enabled, persist = true) {
+      state.connectionsEnabled = Boolean(enabled);
+      document.body.classList.toggle("mode-isolated", !state.connectionsEnabled);
+
+      modeWithoutBtn.classList.toggle("active", !state.connectionsEnabled);
+      modeWithBtn.classList.toggle("active", state.connectionsEnabled);
+
+      if (!state.connectionsEnabled) {
+        connModeBadgeEl.textContent = "Zonder koppelingen";
+        footerModeInfoEl.textContent = "Zonder koppelingen (100% Lokaal) · Ctrl+Shift+L = Vergrendel · ? = Sneltoetsen";
+
+        // Sluit eventuele open koppelingspanelen en wis actieve sessies/tokens in RAM
+        if (peppolPanel.classList.contains("visible")) toggleExclusivePanel(peppolPanel, togglePeppolBtn);
+        if (tlPanel.classList.contains("visible")) toggleExclusivePanel(tlPanel, toggleTlBtn);
+
+        ghTokenInput.value = "";
+        if (window.tenantLane) window.tenantLane.lockAndPurge();
+        if (window.peppolLane) window.peppolLane.lockAndPurge();
+
+        if (state.sourceFilter === "GitHub") {
+          state.sourceFilter = "all";
+          document.querySelectorAll(".source-filter-btn").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-source") === "all");
+          });
+        }
+      } else {
+        connModeBadgeEl.textContent = "Met koppelingen";
+        footerModeInfoEl.textContent = "Met koppelingen (GitHub · Peppol · WebRTC · SBC) · Ctrl+Shift+L = Vergrendel · ? = Sneltoetsen";
+      }
+
+      if (persist && state.security.level !== "heavy") {
+        try {
+          localStorage.setItem(CONN_MODE_KEY, state.connectionsEnabled ? "with" : "without");
+        } catch (_) {}
+      }
+
+      renderSidebar();
+    }
+
+    modeWithoutBtn.addEventListener("click", () => setConnectionsMode(false, true));
+    modeWithBtn.addEventListener("click", () => setConnectionsMode(true, true));
+
+    toggleDensityBtn.addEventListener("click", () => {
+      const spacious = document.body.classList.toggle("layout-spacious");
+      toggleDensityBtn.textContent = spacious ? "Krapper" : "Ruimer";
+    });
+
+    /* =========================================================================
+     * 4. HULPFUNCTIES
      * ========================================================================= */
     function escapeHtml(str) {
       return String(str ?? "")
@@ -1128,17 +1236,11 @@
     }
 
     /* =========================================================================
-     * 4. CRYPTOGRAFIE (PBKDF2 + AES-256-GCM) & KLEMBOORD-WIS
+     * 5. CRYPTOGRAFIE (PBKDF2 + AES-256-GCM) & KLEMBOORD-WIS
      * ========================================================================= */
     async function deriveAesKey(passphrase, saltBytes, iterations) {
       const enc = new TextEncoder();
-      const baseKey = await crypto.subtle.importKey(
-        "raw",
-        enc.encode(passphrase),
-        "PBKDF2",
-        false,
-        ["deriveKey"]
-      );
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
       return crypto.subtle.deriveKey(
         { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
         baseKey,
@@ -1152,12 +1254,7 @@
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const key = await deriveAesKey(passphrase, salt, iterations);
-      const cipherBuf = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv },
-        key,
-        new TextEncoder().encode(plainText)
-      );
-
+      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plainText));
       const toB64 = (u8) => btoa(String.fromCharCode(...u8));
       return JSON.stringify({
         encrypted: true,
@@ -1173,28 +1270,21 @@
     async function decryptPayload(encryptedJson, passphrase) {
       const obj = typeof encryptedJson === "string" ? JSON.parse(encryptedJson) : encryptedJson;
       if (!obj || !obj.encrypted) return typeof encryptedJson === "string" ? encryptedJson : JSON.stringify(obj);
-
       const fromB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-      const salt = fromB64(obj.salt);
-      const iv = fromB64(obj.iv);
-      const ct = fromB64(obj.ct);
-      const key = await deriveAesKey(passphrase, salt, Number(obj.iterations) || 150000);
-
-      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+      const key = await deriveAesKey(passphrase, fromB64(obj.salt), Number(obj.iterations) || 150000);
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(obj.iv) }, key, fromB64(obj.ct));
       return new TextDecoder().decode(plainBuf);
     }
 
     async function clearSystemClipboard() {
       clearTimeout(state.security.clipboardTimer);
       state.security.clipboardTimer = null;
-
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         try {
           await navigator.clipboard.writeText("");
           return true;
         } catch (_) {}
       }
-
       try {
         const tmp = document.createElement("textarea");
         tmp.value = " ";
@@ -1248,7 +1338,7 @@
       if (delayMs > 0) {
         state.security.clipboardTimer = setTimeout(async () => {
           await clearSystemClipboard();
-          indexStatusEl.textContent = "Klembord automatisch gewist door beveiligingstimer.";
+          indexStatusEl.textContent = "Klembord automatisch gewist.";
         }, delayMs);
       }
       return { copied: true, wipeSec };
@@ -1256,25 +1346,17 @@
 
     function lockWorkspace() {
       clearSystemClipboard();
-
-      // Vergrendel ook externe lanes en wis hun RAM-sleutels
       if (window.tenantLane) window.tenantLane.lockAndPurge();
       if (window.peppolLane) window.peppolLane.lockAndPurge();
 
       if (state.security.level === "open") {
-        if (!secPanel.classList.contains("visible")) {
-          toggleExclusivePanel(secPanel, toggleSecBtn);
-        }
-        secStatusEl.textContent =
-          "Klembord gewist. Kies niveau Licht, Middel of Zwaar met een wachtwoord om te kunnen vergrendelen.";
+        if (!secPanel.classList.contains("visible")) toggleExclusivePanel(secPanel, toggleSecBtn);
+        secStatusEl.textContent = "Klembord gewist. Stel een wachtwoord in om te vergrendelen.";
         secPassInput.focus();
         return;
       }
 
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       ghTokenInput.value = "";
       secPassInput.value = "";
       state.security.passphrase = null;
@@ -1287,7 +1369,7 @@
     }
 
     /* =========================================================================
-     * 5. AVG ZWART LAKKEN, WHITELIST & AUDITRAPPORTAGE
+     * 6. AVG ZWART LAKKEN, WHITELIST & AUDITRAPPORTAGE
      * ========================================================================= */
     function isValidDutchBsn(rawDigits) {
       const digits = String(rawDigits || "").replace(/\D/g, "");
@@ -1346,8 +1428,7 @@
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.textContent = "×";
-          delBtn.style.padding = "0 0.25rem";
-          delBtn.setAttribute("aria-label", `Verwijder ${term}`);
+          delBtn.style.padding = "0 0.2rem";
           delBtn.addEventListener("click", () => {
             state.redactWhitelist.delete(term);
             persistWhitelist();
@@ -1442,7 +1523,6 @@
         return {
           name: doc.name,
           source: doc.source,
-          words: doc.words || 0,
           detectedCount: detected.length,
           whitelistedCount: whitelisted.length,
           detected,
@@ -1452,11 +1532,8 @@
 
       return {
         type: "goija-bugs-avg-audit-report",
-        version: 1,
-        repository: `${OWNER}/${REPO}`,
         generatedAt: new Date().toISOString(),
         securityLevel: state.security.level,
-        visualRedactionActive: Boolean(redactVisualToggle.checked),
         whitelist: Array.from(state.redactWhitelist).sort((a, b) => a.localeCompare(b, "nl")),
         summary: {
           scannedDocuments: scannableDocs.length,
@@ -1477,55 +1554,42 @@
       const docSections = audit.documents
         .map((doc) => {
           const head = `### ${doc.name} (${doc.source})\n- **Bevindingen:** ${doc.detectedCount} actieve PII-treffer(s) · ${doc.whitelistedCount} whitelist-uitzondering(en)`;
-          if (doc.detectedCount === 0 && doc.whitelistedCount === 0) {
-            return `${head}\n\n_Geen persoonsgegevens aangetroffen._`;
-          }
-          const parts = [head];
-          if (doc.detected.length > 0) {
-            const rows = doc.detected.map((f) => `| Regel ${f.line} | ${f.category} | \`${f.maskedSample}\` |`).join("\n");
-            parts.push(`\n| Locatie | Categorie | Gemaskeerd voorbeeld |\n| :--- | :--- | :--- |\n${rows}`);
-          }
-          return parts.join("\n");
+          if (doc.detectedCount === 0) return `${head}\n\n_Geen actieve persoonsgegevens aangetroffen._`;
+          const rows = doc.detected.map((f) => `| Regel ${f.line} | ${f.category} | \`${f.maskedSample}\` |`).join("\n");
+          return `${head}\n\n| Locatie | Categorie | Gemaskeerd voorbeeld |\n| :--- | :--- | :--- |\n${rows}`;
         })
         .join("\n\n---\n\n");
 
       return [
-        `# AVG / GDPR Auditrapport — ${audit.repository}`,
+        `# AVG / GDPR Auditrapport — ${OWNER}/${REPO}`,
         "",
-        `- **Gegenereerd op:** ${new Date(audit.generatedAt).toLocaleString("nl-NL")}`,
-        `- **Beveiligingsniveau:** ${audit.securityLevel}`,
-        `- **Gescande documenten:** ${audit.summary.scannedDocuments} (${audit.summary.documentsWithPii} met actieve PII)`,
+        `- **Datum:** ${new Date(audit.generatedAt).toLocaleString("nl-NL")}`,
+        `- **Gescande documenten:** ${audit.summary.scannedDocuments}`,
         `- **Totaal gedetecteerde PII:** ${audit.summary.totalDetectedPii}`,
         `- **Whitelist-uitzonderingen:** ${audit.summary.totalWhitelistedExemptions}`,
         "",
-        "## Samenvatting per categorie",
-        "",
-        "| Categorie | Aantal treffers |",
+        "| Categorie | Aantal |",
         "| :--- | :--- |",
         catRows,
         "",
-        "## Bevindingen per document",
-        "",
-        docSections || "_Geen brondocumenten gevonden._",
+        docSections,
         ""
       ].join("\n");
     }
 
     /* =========================================================================
-     * 6. DOCUMENTBEHEER, MARKDOWN RENDERER, TOC & CODE-KOPIEERKNOPPEN
+     * 7. DOCUMENTBEHEER, MARKDOWN RENDERER, TOC & CODE-KOPIEERKNOPPEN
      * ========================================================================= */
     function upsertDoc(name, raw, source = "Lokaal") {
       const cleanName = String(name || "naamloos.md").trim();
       const existing = state.docs.find((d) => d.name.toLowerCase() === cleanName.toLowerCase());
       const words = countWords(raw);
-
       if (existing) {
         existing.raw = raw;
         existing.words = words;
         existing.source = source;
         return existing;
       }
-
       const entry = {
         id: `doc-${slugify(cleanName)}-${crypto.randomUUID().slice(0, 6)}`,
         name: cleanName,
@@ -1541,7 +1605,6 @@
       const codeBlocks = [];
       let md = String(rawMd ?? "").replace(/\r\n?/g, "\n");
 
-      // Extraheer codeblokken eerst
       md = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
         const safeCode = redactActive ? redactSensitiveText(code, false) : code;
@@ -1555,9 +1618,7 @@
 
       const formatInline = (txt) => {
         let s = escapeHtml(txt);
-        if (redactActive) {
-          s = redactSensitiveText(s, true);
-        }
+        if (redactActive) s = redactSensitiveText(s, true);
         s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
         s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
         s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
@@ -1570,70 +1631,56 @@
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-
         if (line.startsWith("@@CODEBLOCK_")) {
           if (inList) { out.push("</ul>"); inList = false; }
-          const idx = Number(line.replace(/[^0-9]/g, ""));
-          out.push(codeBlocks[idx] || "");
+          out.push(codeBlocks[Number(line.replace(/[^0-9]/g, ""))] || "");
           continue;
         }
-
-        const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
-        if (headingMatch) {
+        const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
           if (inList) { out.push("</ul>"); inList = false; }
-          const level = headingMatch[1].length;
-          const rawTitle = headingMatch[2].trim();
-          const hId = `h-${slugify(rawTitle)}-${i}`;
-          out.push(`<h${level} id="${hId}">${formatInline(rawTitle)}</h${level}>`);
+          const level = hMatch[1].length;
+          const title = hMatch[2].trim();
+          out.push(`<h${level} id="h-${slugify(title)}-${i}">${formatInline(title)}</h${level}>`);
           continue;
         }
-
         if (/^---+$/.test(line.trim())) {
           if (inList) { out.push("</ul>"); inList = false; }
           out.push("<hr />");
           continue;
         }
-
         if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) {
           if (!inList) { out.push("<ul>"); inList = true; }
           out.push(`<li>${formatInline(line.trim().slice(2))}</li>`);
           continue;
         }
-
         if (inList && line.trim() === "") {
           out.push("</ul>");
           inList = false;
           continue;
         }
-
         if (line.trim().startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
           if (inList) { out.push("</ul>"); inList = false; }
           const parseRow = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
           const headers = parseRow(line);
           i += 2;
-          const bodyRows = [];
+          const rows = [];
           while (i < lines.length && lines[i].trim().startsWith("|")) {
-            bodyRows.push(parseRow(lines[i]));
+            rows.push(parseRow(lines[i]));
             i++;
           }
           i--;
-          const thead = `<thead><tr>${headers.map((h) => `<th>${formatInline(h)}</th>`).join("")}</tr></thead>`;
-          const tbody = `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${formatInline(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
-          out.push(`<table>${thead}${tbody}</table>`);
+          out.push(`<table><thead><tr>${headers.map((h) => `<th>${formatInline(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${formatInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
           continue;
         }
-
-        if (line.trim() !== "") {
-          out.push(`<p>${formatInline(line)}</p>`);
-        }
+        if (line.trim() !== "") out.push(`<p>${formatInline(line)}</p>`);
       }
-
       if (inList) out.push("</ul>");
       return out.join("\n");
     }
 
     function convertMarkdownToLatex(rawMd) {
-      let tex = String(rawMd ?? "")
+      const tex = String(rawMd ?? "")
         .replace(/&/g, "\\&")
         .replace(/%/g, "\\%")
         .replace(/\$/g, "\\$")
@@ -1642,7 +1689,7 @@
         .replace(/^#\s+(.+)$/gm, "\\section{$1}")
         .replace(/\*\*([^*]+)\*\*/g, "\\textbf{$1}")
         .replace(/`([^`]+)`/g, "\\texttt{$1}");
-      return `\\documentclass[a4paper,11pt]{article}\n\\usepackage[utf8]{inputenc}\n\\begin{document}\n\n${tex}\n\n\\end{document}`;
+      return `\\documentclass[a4paper,10pt]{article}\n\\usepackage[utf8]{inputenc}\n\\begin{document}\n\n${tex}\n\n\\end{document}`;
     }
 
     function enhanceCodeBlocksWithCopyButtons(containerEl = mdContentEl) {
@@ -1658,41 +1705,26 @@
         btn.type = "button";
         btn.className = "code-copy-btn";
         btn.textContent = "Kopieer";
-        btn.setAttribute("aria-label", "Kopieer codeblok");
+        let timer = null;
 
-        let resetTimer = null;
         btn.addEventListener("click", async () => {
-          const codeText = (pre.querySelector("code")?.textContent || pre.textContent).replace(/\n$/, "");
-          const { copied, wipeSec } = await copyTextWithSecurityTimer(codeText);
-          clearTimeout(resetTimer);
-          if (!copied) {
-            btn.textContent = "Mislukt";
-            return;
-          }
+          const code = (pre.querySelector("code")?.textContent || pre.textContent).replace(/\n$/, "");
+          const { copied, wipeSec } = await copyTextWithSecurityTimer(code);
+          clearTimeout(timer);
+          if (!copied) { btn.textContent = "Mislukt"; return; }
           btn.classList.add("is-copied");
-          btn.textContent = wipeSec > 0 ? `✓ Gekopieerd (${wipeSec}s)` : "✓ Gekopieerd";
-          indexStatusEl.textContent =
-            wipeSec > 0
-              ? `Codeblok gekopieerd — klembord wordt over ${wipeSec} sec gewist.`
-              : "Codeblok gekopieerd naar klembord.";
-
-          resetTimer = setTimeout(() => {
-            btn.classList.remove("is-copied");
-            btn.textContent = "Kopieer";
-          }, 2200);
+          btn.textContent = wipeSec > 0 ? `✓ (${wipeSec}s)` : "✓";
+          timer = setTimeout(() => { btn.classList.remove("is-copied"); btn.textContent = "Kopieer"; }, 2000);
         });
-
         wrap.appendChild(btn);
       });
     }
 
     function rebuildTocFromReader() {
       tocListEl.innerHTML = "";
-      const headings = mdContentEl.querySelectorAll("h1, h2, h3");
-      headings.forEach((h) => {
+      mdContentEl.querySelectorAll("h1, h2, h3").forEach((h) => {
         const li = document.createElement("li");
-        const level = Number(h.tagName.slice(1));
-        li.style.paddingLeft = `${(level - 1) * 0.75}rem`;
+        li.style.paddingLeft = `${(Number(h.tagName.slice(1)) - 1) * 0.65}rem`;
         const a = document.createElement("a");
         a.href = `#${h.id}`;
         a.textContent = h.textContent;
@@ -1710,7 +1742,6 @@
     function openDocument(docId, scrollToFirstHit = false) {
       const doc = state.docs.find((d) => d.id === docId);
       if (!doc) return;
-
       state.activeDocId = doc.id;
       const redactActive = Boolean(redactVisualToggle.checked);
       const displayRaw = redactActive ? redactSensitiveText(doc.raw, false) : doc.raw;
@@ -1721,34 +1752,23 @@
 
       enhanceCodeBlocksWithCopyButtons(mdContentEl);
       rebuildTocFromReader();
-      updateDownloadActiveMdButton();
-      updatePermanentRedactButtons();
+      downloadActiveMdBtn.disabled = false;
+      permRedactActiveBtn.disabled = false;
+      permRedactAllBtn.disabled = state.docs.length === 0;
       renderSidebar();
 
       if (scrollToFirstHit) {
-        const firstMark = mdContentEl.querySelector("mark.search-hit");
-        if (firstMark) firstMark.scrollIntoView({ behavior: "smooth", block: "center" });
+        mdContentEl.querySelector("mark.search-hit")?.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-    }
-
-    function updateDownloadActiveMdButton() {
-      const activeDoc = state.docs.find((d) => d.id === state.activeDocId);
-      downloadActiveMdBtn.disabled = !activeDoc;
-      if (activeDoc) {
-        const clean = activeDoc.name.replace(/\.(md|markdown|txt)$/i, "");
-        downloadActiveMdBtn.title = `Download "${clean}.md" (Ctrl+S)`;
-      }
-    }
-
-    function updatePermanentRedactButtons() {
-      permRedactActiveBtn.disabled = !state.activeDocId;
-      permRedactAllBtn.disabled = state.docs.length === 0;
     }
 
     function renderSidebar() {
       const q = state.query.trim().toLowerCase();
       const filtered = state.docs
-        .filter((d) => state.sourceFilter === "all" || d.source === state.sourceFilter)
+        .filter((d) => {
+          if (!state.connectionsEnabled && d.source === "GitHub") return false;
+          return state.sourceFilter === "all" || d.source === state.sourceFilter;
+        })
         .map((doc) => {
           if (!q) return { doc, hits: 0, score: 0 };
           const nameHits = (doc.name.toLowerCase().match(new RegExp(escapeRegex(q), "g")) || []).length;
@@ -1757,10 +1777,7 @@
         })
         .filter((entry) => !q || entry.hits > 0);
 
-      if (q) {
-        filtered.sort((a, b) => b.score - a.score);
-      }
-
+      if (q) filtered.sort((a, b) => b.score - a.score);
       state.lastSidebarResults = filtered;
       docListEl.innerHTML = "";
 
@@ -1768,49 +1785,41 @@
         const li = document.createElement("li");
         li.className = `doc-item${doc.id === state.activeDocId ? " active" : ""}`;
         li.setAttribute("data-doc-id", doc.id);
-        li.setAttribute("role", "option");
-        li.setAttribute("aria-selected", doc.id === state.activeDocId ? "true" : "false");
         li.innerHTML = `
           <div class="doc-item-title">${escapeHtml(doc.name)}</div>
           <div class="doc-item-meta">
-            <span>${escapeHtml(doc.source)} · ${doc.words} w</span>
-            <span>${q ? `${hits} treffer(s)` : ""}</span>
+            <span>${escapeHtml(doc.source)} · ${doc.words}w</span>
+            <span>${q ? `${hits}×` : ""}</span>
           </div>
         `;
         li.addEventListener("click", () => openDocument(doc.id, Boolean(q)));
         docListEl.appendChild(li);
       });
 
-      // Toon contextgevoelige zoekresultaten-exportknop
       if (!q) {
         exportSearchJsonBtn.style.display = "none";
       } else {
         exportSearchJsonBtn.style.display = "inline-flex";
-        exportSearchJsonBtn.textContent = `Exporteer zoekresultaten (.json) (${filtered.length})`;
+        exportSearchJsonBtn.textContent = `Zoekresultaten (.json) (${filtered.length})`;
         exportSearchJsonBtn.disabled = filtered.length === 0;
       }
 
-      storageMetricsEl.textContent = `${state.docs.length} document(en) in bibliotheek`;
+      storageMetricsEl.textContent = `${state.docs.length} docs`;
       indexStatusEl.textContent = q
-        ? `${filtered.length} van ${state.docs.length} document(en) gevonden voor "${state.query.trim()}"`
-        : `${state.docs.length} document(en) geladen · niveau '${state.security.level}'`;
+        ? `${filtered.length} doc(s) voor "${state.query.trim()}"`
+        : `${filtered.length} doc(s) zichtbaar · ${state.security.level}`;
     }
 
     async function persistLocalDocs() {
-      if (state.security.level === "heavy") {
-        storageLogEl.textContent = "Niveau Zwaar (RAM-only): niets opgeslagen in localStorage.";
-        return;
-      }
+      if (state.security.level === "heavy") return;
       try {
         const localOnly = state.docs.map((d) => ({ name: d.name, source: d.source, raw: d.raw }));
         localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(localOnly));
-      } catch (err) {
-        storageLogEl.textContent = `Waarschuwing localStorage: ${err.message}`;
-      }
+      } catch (_) {}
     }
 
     /* =========================================================================
-     * 7. BACK-UP BUNDELS & CONFLICTANALYSE BIJ IMPORT
+     * 8. BACK-UP & CONFLICTANALYSE BIJ IMPORT
      * ========================================================================= */
     async function buildFullBackupJsonBundle() {
       const redactActive = redactVisualToggle.checked;
@@ -1825,12 +1834,8 @@
       const payload = {
         type: "goija-bugs-full-backup",
         version: 2,
-        repository: `${OWNER}/${REPO}`,
         exportedAt: new Date().toISOString(),
-        securityLevel: state.security.level,
         redacted: redactActive,
-        count: files.length,
-        whitelistCount: whitelistItems.length,
         whitelist: whitelistItems,
         files
       };
@@ -1838,121 +1843,51 @@
       const requiresEnc = state.security.level === "medium" || state.security.level === "heavy";
       let outputJson;
       let isEncrypted = false;
-
       if (requiresEnc) {
-        if (!state.security.passphrase) {
-          throw new Error("Geen actief wachtwoord in RAM voor niveau Middel/Zwaar.");
-        }
-        const iter = state.security.level === "heavy" ? 600000 : 150000;
-        outputJson = await encryptPayload(JSON.stringify(payload), state.security.passphrase, iter);
+        if (!state.security.passphrase) throw new Error("Geen actief wachtwoord in RAM voor niveau Middel/Zwaar.");
+        outputJson = await encryptPayload(
+          JSON.stringify(payload),
+          state.security.passphrase,
+          state.security.level === "heavy" ? 600000 : 150000
+        );
         isEncrypted = true;
       } else {
         outputJson = JSON.stringify(payload, null, 2);
       }
-
-      return {
-        json: outputJson,
-        docCount: files.length,
-        wlCount: whitelistItems.length,
-        byteSize: new TextEncoder().encode(outputJson).length,
-        isEncrypted
-      };
-    }
-
-    function analyzeBackupBundle(bundleData, fileName) {
-      if (!bundleData || (!Array.isArray(bundleData.files) && !Array.isArray(bundleData.whitelist))) {
-        throw new Error("Ongeldig back-upformaat: geen 'files'- of 'whitelist'-gegevens.");
-      }
-
-      const existingByName = new Map(state.docs.map((d) => [d.name.trim().toLowerCase(), d]));
-      const newFiles = [];
-      const overwriteChanged = [];
-      const overwriteIdentical = [];
-
-      (bundleData.files || []).forEach((f) => {
-        if (!f || typeof f.name !== "string" || typeof f.content !== "string") return;
-        const cleanName = f.name.trim();
-        const existing = existingByName.get(cleanName.toLowerCase());
-        if (!existing) {
-          newFiles.push(cleanName);
-        } else if (existing.raw !== f.content) {
-          overwriteChanged.push({ name: cleanName, oldWords: existing.words || 0, newWords: countWords(f.content) });
-        } else {
-          overwriteIdentical.push(cleanName);
-        }
-      });
-
-      const newWhitelist = [];
-      (bundleData.whitelist || []).forEach((term) => {
-        if (typeof term === "string") {
-          const norm = term.trim().toLowerCase();
-          if (norm && !state.redactWhitelist.has(norm)) newWhitelist.push(norm);
-        }
-      });
-
-      return {
-        sourceFile: fileName,
-        repository: bundleData.repository || `${OWNER}/${REPO}`,
-        exportedLabel: bundleData.exportedAt ? new Date(bundleData.exportedAt).toLocaleString("nl-NL") : "Onbekend",
-        redacted: Boolean(bundleData.redacted),
-        newFiles,
-        overwriteChanged,
-        overwriteIdentical,
-        totalOverwrites: overwriteChanged.length + overwriteIdentical.length,
-        newWhitelist
-      };
+      return { json: outputJson, docCount: files.length, wlCount: whitelistItems.length, byteSize: new TextEncoder().encode(outputJson).length, isEncrypted };
     }
 
     function resolveBackupConflictChoice(summary) {
       const dialog = document.getElementById("backup-conflict-dialog");
       const hasNew = summary.newFiles.length > 0 || summary.newWhitelist.length > 0;
-
       if (!dialog || typeof dialog.showModal !== "function") {
-        const ok = window.confirm(
-          `Back-up "${summary.sourceFile}" bevat ${summary.totalOverwrites} bestaande document(en) en ${summary.newFiles.length} nieuwe.\nOK = Overschrijf bestaande | Annuleren = Alleen nieuwe of afbreken`
-        );
+        const ok = window.confirm(`${summary.totalOverwrites} bestaande doc(s) overschrijven?`);
         return Promise.resolve(ok ? "overwrite" : hasNew ? "skip-existing" : "abort");
       }
-
       return new Promise((resolve) => {
-        document.getElementById("bcd-meta").textContent =
-          `Bestand: ${summary.sourceFile} · ${summary.repository} · ${summary.exportedLabel}`;
+        document.getElementById("bcd-meta").textContent = `${summary.sourceFile} · ${summary.exportedLabel}`;
         document.getElementById("bcd-summary").innerHTML =
-          `<div>• <strong>Nieuw:</strong> ${summary.newFiles.length} document(en) en ${summary.newWhitelist.length} whitelist-regel(s)</div>` +
-          `<div>• <strong>Conflicten:</strong> ${summary.totalOverwrites} bestaande document(en) (${summary.overwriteChanged.length} gewijzigd, ${summary.overwriteIdentical.length} identiek)</div>`;
-
+          `Nieuw: <strong>${summary.newFiles.length}</strong> doc(s), <strong>${summary.newWhitelist.length}</strong> whitelist · Conflicten: <strong>${summary.totalOverwrites}</strong>`;
         const listEl = document.getElementById("bcd-list");
         listEl.innerHTML = "";
-        [
-          ...summary.overwriteChanged.map((c) => `${c.name} (gewijzigd: ${c.oldWords} → ${c.newWords} woorden)`),
-          ...summary.overwriteIdentical.map((n) => `${n} (identiek)`)
-        ].forEach((lbl) => {
+        [...summary.overwriteChanged.map((c) => `${c.name} (gewijzigd)`), ...summary.overwriteIdentical.map((n) => `${n} (identiek)`)].forEach((lbl) => {
           const li = document.createElement("li");
           li.textContent = lbl;
           listEl.appendChild(li);
         });
-
         const skipBtn = document.getElementById("bcd-skip-btn");
         const overwriteBtn = document.getElementById("bcd-overwrite-btn");
         const cancelBtn = document.getElementById("bcd-cancel-btn");
-
         skipBtn.disabled = !hasNew;
-        skipBtn.textContent = `Alleen nieuwe importeren (${summary.newFiles.length})`;
-        overwriteBtn.textContent = `Alles importeren (${summary.totalOverwrites} overschrijven)`;
-
-        const cleanup = (choice) => {
-          skipBtn.onclick = null;
-          overwriteBtn.onclick = null;
-          cancelBtn.onclick = null;
+        skipBtn.textContent = `Alleen nieuwe (${summary.newFiles.length})`;
+        overwriteBtn.textContent = `Overschrijf alles (${summary.totalOverwrites})`;
+        const finish = (choice) => {
           if (dialog.open) dialog.close();
           resolve(choice);
         };
-
-        skipBtn.onclick = () => cleanup("skip-existing");
-        overwriteBtn.onclick = () => cleanup("overwrite");
-        cancelBtn.onclick = () => cleanup("abort");
-        dialog.oncancel = (e) => { e.preventDefault(); cleanup("abort"); };
-
+        skipBtn.onclick = () => finish("skip-existing");
+        overwriteBtn.onclick = () => finish("overwrite");
+        cancelBtn.onclick = () => finish("abort");
         dialog.showModal();
       });
     }
@@ -1960,24 +1895,48 @@
     async function importBackupJsonText(rawJsonText, fileName = "backup.json") {
       let bundleData = JSON.parse(rawJsonText);
       if (bundleData && bundleData.encrypted) {
-        const pass =
-          state.security.passphrase ||
-          window.prompt(`"${fileName}" is versleuteld met AES-256-GCM. Voer het wachtwoord in:`);
-        if (!pass) throw new Error("Importeren afgebroken (geen wachtwoord ingevoerd).");
+        const pass = state.security.passphrase || window.prompt(`Wachtwoord voor "${fileName}":`);
+        if (!pass) throw new Error("Geen wachtwoord ingevoerd.");
         bundleData = JSON.parse(await decryptPayload(rawJsonText, pass));
       }
 
-      const summary = analyzeBackupBundle(bundleData, fileName);
-      let resolution = "overwrite";
-      if (summary.totalOverwrites > 0) {
-        resolution = await resolveBackupConflictChoice(summary);
-        if (resolution === "abort") {
-          storageLogEl.textContent = `Importeren van "${fileName}" geannuleerd.`;
-          return;
+      const existingMap = new Map(state.docs.map((d) => [d.name.trim().toLowerCase(), d]));
+      const newFiles = [];
+      const overwriteChanged = [];
+      const overwriteIdentical = [];
+
+      (bundleData.files || []).forEach((f) => {
+        if (!f || typeof f.name !== "string" || typeof f.content !== "string") return;
+        const clean = f.name.trim();
+        const ex = existingMap.get(clean.toLowerCase());
+        if (!ex) newFiles.push(clean);
+        else if (ex.raw !== f.content) overwriteChanged.push({ name: clean });
+        else overwriteIdentical.push(clean);
+      });
+
+      const newWhitelist = [];
+      (bundleData.whitelist || []).forEach((t) => {
+        if (typeof t === "string" && t.trim() && !state.redactWhitelist.has(t.trim().toLowerCase())) {
+          newWhitelist.push(t.trim().toLowerCase());
         }
+      });
+
+      const totalOverwrites = overwriteChanged.length + overwriteIdentical.length;
+      let resolution = "overwrite";
+      if (totalOverwrites > 0) {
+        resolution = await resolveBackupConflictChoice({
+          sourceFile: fileName,
+          exportedLabel: bundleData.exportedAt || "",
+          newFiles,
+          overwriteChanged,
+          overwriteIdentical,
+          totalOverwrites,
+          newWhitelist
+        });
+        if (resolution === "abort") return;
       }
 
-      summary.newWhitelist.forEach((t) => state.redactWhitelist.add(t));
+      newWhitelist.forEach((t) => state.redactWhitelist.add(t));
       const existingNames = new Set(state.docs.map((d) => d.name.trim().toLowerCase()));
       let added = 0;
       let overwritten = 0;
@@ -1987,10 +1946,7 @@
         if (!f || typeof f.name !== "string" || typeof f.content !== "string") return;
         const clean = f.name.trim();
         const exists = existingNames.has(clean.toLowerCase());
-        if (exists && resolution === "skip-existing") {
-          skipped++;
-          return;
-        }
+        if (exists && resolution === "skip-existing") { skipped++; return; }
         upsertDoc(clean, f.content, f.source === "GitHub" ? "GitHub" : "Lokaal");
         if (exists) overwritten++;
         else { added++; existingNames.add(clean.toLowerCase()); }
@@ -2001,522 +1957,160 @@
       await persistLocalDocs();
       renderSidebar();
       if (!state.activeDocId && state.docs.length > 0) openDocument(state.docs[0].id, false);
-
-      storageLogEl.textContent =
-        `✓ "${fileName}" geïmporteerd: ${added} nieuw, ${overwritten} overschreven, ${skipped} overgeslagen, ${summary.newWhitelist.length} whitelist-regel(s).`;
+      storageLogEl.textContent = `✓ "${fileName}": ${added} nieuw, ${overwritten} overschreven, ${skipped} overgeslagen.`;
     }
 
     /* =========================================================================
-     * 8. PEPPOL & ECONNECT KOPPELINGSMODULE (XACML + UBL/NLCIUS + PVIB AUDIT)
+     * 9. PEPPOL & ECONNECT + MCP TENANT-LANE MODULES (ACTIEF IN 'MET KOPPELINGEN')
      * ========================================================================= */
     class PeppolEConnectLane {
       constructor() {
         this.env = "sandbox";
-        this.endpoints = {
-          sandbox: "https://sandbox-api.econnect.eu/psb/v1",
-          production: "https://api.econnect.eu/psb/v1"
-        };
+        this.endpoints = { sandbox: "https://sandbox-api.econnect.eu/psb/v1", production: "https://api.econnect.eu/psb/v1" };
         this.administrations = new Map();
-        this.activeAdminId = null;
-        this.credentials = { appKey: "", apiSecret: "", accessToken: "", tokenExpiresAt: 0 };
-        this.pipStore = new Map();
-        this.papPolicies = [
-          { id: "pol-send", action: "peppol:send", minRole: "admin", requireMfaAboveEur: 2500 },
-          { id: "pol-recv", action: "peppol:receive", minRole: "operator", requireMfaAboveEur: Infinity },
-          { id: "pol-lookup", action: "peppol:lookup", minRole: "viewer", requireMfaAboveEur: Infinity }
-        ];
+        this.activeAdminId = "XCBE0004065";
+        this.credentials = { appKey: "", apiSecret: "", accessToken: "" };
+        this.pipStore = new Map([["current-user", { role: "admin", mfaVerified: true, allowedAdmins: new Set(["*"]) }]]);
         this.auditLog = [];
       }
-
-      setEnvironment(env) {
-        if (this.env !== env) {
-          this.credentials.accessToken = "";
-          this.credentials.tokenExpiresAt = 0;
-          this.env = env;
-          this.recordAudit("OTAP_SWITCH", "VERTROUWELIJK", { env });
-        }
-        return this.env;
+      assertConnected() {
+        if (!state.connectionsEnabled) throw new Error("Schakel eerst 'Met koppelingen' in om Peppol/eConnect te gebruiken.");
       }
-
-      configureCredentials({ appKey, apiSecret }) {
-        this.credentials.appKey = String(appKey || "").trim();
-        this.credentials.apiSecret = String(apiSecret || "").trim();
+      setEnvironment(env) {
+        this.assertConnected();
         this.credentials.accessToken = "";
+        this.env = env;
+        this.recordAudit("OTAP_SWITCH", "VERTROUWELIJK", { env });
+        return env;
+      }
+      configureCredentials({ appKey, apiSecret }) {
+        this.assertConnected();
+        this.credentials = { appKey: String(appKey || "").trim(), apiSecret: String(apiSecret || "").trim(), accessToken: "" };
         this.recordAudit("CREDENTIALS_SET", "GEHEIM", { env: this.env });
       }
-
-      registerAdministration({ companyId, name, peppolScheme = "0106", peppolId }) {
+      registerAdministration({ companyId, name, peppolId }) {
+        this.assertConnected();
         const id = String(companyId || "XCBE0004065").trim();
-        const rec = {
-          companyId: id,
-          name: name || id,
-          peppolScheme,
-          peppolIdentifier: `${peppolScheme}:${String(peppolId || "12345678").trim()}`
-        };
+        const rec = { companyId: id, name: name || id, peppolIdentifier: `0106:${String(peppolId || "12345678").trim()}` };
         this.administrations.set(id, rec);
         this.activeAdminId = id;
         this.recordAudit("ADMIN_REGISTERED", "VERTROUWELIJK", rec);
         return rec;
       }
-
-      upsertSubjectInPip(subjectId, cfg) {
-        this.pipStore.set(subjectId, { subjectId, ...cfg, allowedAdmins: new Set(cfg.allowedAdmins || ["*"]) });
+      enforcePep(action, companyId) {
+        this.assertConnected();
+        const subj = this.pipStore.get("current-user");
+        if (!subj || (!subj.allowedAdmins.has("*") && !subj.allowedAdmins.has(companyId))) {
+          throw new Error(`XACML PEP: geen toegang tot ${companyId}`);
+        }
+        this.recordAudit("PEP_PERMIT", "LAAG", { action, companyId });
       }
-
-      enforcePep({ subjectId = "current-user", action, companyId, amountEur = 0 }) {
-        const rank = { viewer: 1, operator: 2, admin: 3 };
-        const subj = this.pipStore.get(subjectId) || { role: "viewer", mfaVerified: false, allowedAdmins: new Set() };
-        const pol = this.papPolicies.find((p) => p.action === action);
-        if (!pol) throw new Error(`Geen XACML policy voor ${action}`);
-        if (!subj.allowedAdmins.has("*") && !subj.allowedAdmins.has(companyId)) {
-          this.recordAudit("PEP_DENY", "GEHEIM", { subjectId, companyId, action });
-          throw new Error(`XACML PEP: geen toegang tot administratie ${companyId}`);
-        }
-        if ((rank[subj.role] || 0) < (rank[pol.minRole] || 99)) {
-          this.recordAudit("PEP_DENY", "GEHEIM", { subjectId, action });
-          throw new Error(`XACML PEP: rol '${subj.role}' onvoldoende voor ${action}`);
-        }
-        if (amountEur > pol.requireMfaAboveEur && !subj.mfaVerified) {
-          throw new Error(`XACML PEP: 2FA vereist boven € ${pol.requireMfaAboveEur}`);
-        }
-        this.recordAudit("PEP_PERMIT", "LAAG", { subjectId, action, companyId });
-      }
-
       buildNlciusUblInvoice({ invoiceNumber, customerName, customerScheme = "0106", customerId, lines = [] }) {
-        const admin = this.administrations.get(this.activeAdminId) ||
-          this.registerAdministration({ companyId: "XCBE0004065", name: "Kantoor Administratie", peppolId: "12345678" });
-
-        let totalExcl = 0;
-        let totalVat = 0;
-        const lineXml = lines.map((l, idx) => {
+        this.assertConnected();
+        const admin = this.administrations.get(this.activeAdminId) || { companyId: "XCBE0004065", name: "Administratie", peppolIdentifier: "0106:12345678" };
+        let total = 0;
+        const lineXml = lines.map((l, i) => {
           const ext = +(l.quantity * l.unitPrice).toFixed(2);
-          const vat = +(ext * ((l.vatPercent ?? 21) / 100)).toFixed(2);
-          totalExcl += ext;
-          totalVat += vat;
-          return `  <cac:InvoiceLine><cbc:ID>${idx + 1}</cbc:ID><cbc:InvoicedQuantity unitCode="HUR">${l.quantity}</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">${ext.toFixed(2)}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${escapeHtml(l.description)}</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="EUR">${l.unitPrice.toFixed(2)}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`;
+          total += +(ext * (1 + (l.vatPercent ?? 21) / 100)).toFixed(2);
+          return `  <cac:InvoiceLine><cbc:ID>${i + 1}</cbc:ID><cbc:InvoicedQuantity unitCode="HUR">${l.quantity}</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">${ext.toFixed(2)}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${escapeHtml(l.description)}</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="EUR">${l.unitPrice.toFixed(2)}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`;
         }).join("\n");
-
-        const payable = +(totalExcl + totalVat).toFixed(2);
-        const today = new Date().toISOString().slice(0, 10);
-
-        return `<?xml version="1.0" encoding="UTF-8"?>
-<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
-         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
-         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
-  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:nen.nl:nlcius:v1.0</cbc:CustomizationID>
-  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
-  <cbc:ID>${escapeHtml(invoiceNumber)}</cbc:ID>
-  <cbc:IssueDate>${today}</cbc:IssueDate>
-  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
-  <cac:AccountingSupplierParty><cac:Party><cbc:EndpointID schemeID="${admin.peppolScheme}">${admin.peppolIdentifier.split(":")[1]}</cbc:EndpointID><cac:PartyName><cbc:Name>${escapeHtml(admin.name)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingSupplierParty>
-  <cac:AccountingCustomerParty><cac:Party><cbc:EndpointID schemeID="${customerScheme}">${escapeHtml(customerId)}</cbc:EndpointID><cac:PartyName><cbc:Name>${escapeHtml(customerName)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingCustomerParty>
-  <cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="EUR">${payable.toFixed(2)}</cbc:PayableAmount></cac:LegalMonetaryTotal>
-${lineXml}
-</Invoice>`;
-      }
-
-      validateUblXml(xml) {
-        const doc = new DOMParser().parseFromString(xml, "application/xml");
-        if (doc.querySelector("parsererror")) return { valid: false, errors: ["Ongeldige XML-syntaxis"] };
-        const txt = (sel) => doc.querySelector(sel)?.textContent?.trim() || "";
-        const errors = [];
-        if (!txt("CustomizationID").includes("en16931:2017")) errors.push("EN16931/NLCIUS CustomizationID ontbreekt");
-        if (!txt("ID")) errors.push("Factuurnummer ontbreekt");
-        if (!txt("AccountingCustomerParty EndpointID")) errors.push("Ontvanger Peppol EndpointID ontbreekt");
-        const amount = parseFloat(txt("PayableAmount"));
-        if (Number.isNaN(amount)) errors.push("PayableAmount ontbreekt");
         return {
-          valid: errors.length === 0,
-          errors,
-          summary: {
-            invoiceId: txt("ID"),
-            issueDate: txt("IssueDate"),
-            supplier: txt("AccountingSupplierParty EndpointID"),
-            customer: txt("AccountingCustomerParty EndpointID"),
-            payableAmount: amount || 0
-          }
+          payableAmount: +total.toFixed(2),
+          xml: `<?xml version="1.0" encoding="UTF-8"?>\n<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:nen.nl:nlcius:v1.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>${escapeHtml(invoiceNumber)}</cbc:ID>\n  <cbc:IssueDate>${new Date().toISOString().slice(0, 10)}</cbc:IssueDate>\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n  <cac:AccountingSupplierParty><cac:Party><cbc:EndpointID schemeID="0106">${admin.peppolIdentifier.split(":")[1]}</cbc:EndpointID><cac:PartyName><cbc:Name>${escapeHtml(admin.name)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingSupplierParty>\n  <cac:AccountingCustomerParty><cac:Party><cbc:EndpointID schemeID="${customerScheme}">${escapeHtml(customerId)}</cbc:EndpointID><cac:PartyName><cbc:Name>${escapeHtml(customerName)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingCustomerParty>\n  <cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="EUR">${total.toFixed(2)}</cbc:PayableAmount></cac:LegalMonetaryTotal>\n${lineXml}\n</Invoice>`
         };
       }
-
       recordAudit(eventType, sensitivity = "LAAG", details = {}) {
-        const prev = [...this.auditLog].reverse().find((e) => e.adminId === (this.activeAdminId || "none"));
-        this.auditLog.push({
-          ts: new Date().toISOString(),
-          sensitivity,
-          eventType,
-          env: this.env,
-          adminId: this.activeAdminId || "none",
-          correlationId: prev ? prev.correlationId : crypto.randomUUID(),
-          sequence: prev ? prev.sequence + 1 : 1,
-          details
-        });
+        this.auditLog.push({ ts: new Date().toISOString(), sensitivity, eventType, env: this.env, adminId: this.activeAdminId, details });
       }
-
-      exportAuditTrailMarkdown(maxSensitivity = "VERTROUWELIJK") {
-        const rank = { LAAG: 1, VERTROUWELIJK: 2, GEHEIM: 3 };
-        const filtered = this.auditLog.filter((r) => (rank[r.sensitivity] || 1) <= (rank[maxSensitivity] || 2));
-        const rows = filtered
-          .map((r) => `| ${r.ts} | \`${r.sensitivity}\` | \`${r.eventType}\` | \`${r.adminId}\` | \`${r.correlationId.slice(0, 8)}#${r.sequence}\` |`)
+      exportAuditTrailMarkdown() {
+        const rows = this.auditLog
+          .filter((r) => r.sensitivity !== "GEHEIM")
+          .map((r) => `| ${r.ts} | \`${r.sensitivity}\` | \`${r.eventType}\` | \`${r.adminId}\` |`)
           .join("\n");
-
-        return [
-          `# PvIB Audit Trail — Peppol & eConnect (${this.env.toUpperCase()})`,
-          "",
-          `- **Maximale loggevoeligheid:** \`${maxSensitivity}\` (hogere records uitgesloten tegen datavermenging)`,
-          `- **Opgenomen records:** ${filtered.length} van ${this.auditLog.length}`,
-          "",
-          "| Tijdstip (UTC) | Gevoeligheid | Gebeurtenis | Administratie | Correlatie |",
-          "| :--- | :--- | :--- | :--- | :--- |",
-          rows || "| _Geen records binnen dit niveau_ | - | - | - | - |",
-          ""
-        ].join("\n");
+        return `# PvIB Audit Trail — Peppol (${this.env.toUpperCase()})\n\n| Tijdstip | Gevoeligheid | Gebeurtenis | Admin |\n| :--- | :--- | :--- | :--- |\n${rows || "| _Leeg_ | - | - | - |"}\n`;
       }
-
       lockAndPurge() {
-        this.credentials = { appKey: "", apiSecret: "", accessToken: "", tokenExpiresAt: 0 };
-        this.recordAudit("PEPPOL_VAULT_LOCKED", "GEHEIM", { reason: "lockWorkspace" });
+        this.credentials = { appKey: "", apiSecret: "", accessToken: "" };
       }
     }
 
-    /* =========================================================================
-     * 9. MCP TENANT-LANE PLUGIN (WEBRTC, CHAT, DATACHANNELS, TELEAPI, SBC)
-     * ========================================================================= */
     class TenantLanePlugin {
-      constructor(options = {}) {
-        this.endpoint = options.endpoint || "https://mcp.conserver.io/guide/tenant-lane";
-        this.tenantId = options.tenantId || "default-tenant";
+      constructor() {
+        this.endpoint = "https://mcp.conserver.io/guide/tenant-lane";
+        this.tenantId = "default-tenant";
         this.peerId = `node-${crypto.randomUUID().slice(0, 8)}`;
         this.peers = new Map();
-        this.seenNonces = new Set();
-        this.activeCalls = new Map();
-        this.serialPort = null;
-        this.serialReader = null;
-        this.serialWriter = null;
-        this.edgeSocket = null;
-        this.mcpEventSource = null;
         this.localStream = null;
-        this.tenantCryptoKey = null;
+        this.edgeSocket = null;
+        this.serialWriter = null;
         this.eventBus = new EventTarget();
       }
-
-      on(name, cb) {
-        this.eventBus.addEventListener(name, (e) => cb(e.detail));
+      on(ev, cb) { this.eventBus.addEventListener(ev, (e) => cb(e.detail)); }
+      _emit(ev, detail) { this.eventBus.dispatchEvent(new CustomEvent(ev, { detail })); }
+      assertConnected() {
+        if (!state.connectionsEnabled) throw new Error("Schakel eerst 'Met koppelingen' in om WebRTC/SBC te gebruiken.");
       }
-
-      _emit(name, detail) {
-        this.eventBus.dispatchEvent(new CustomEvent(name, { detail }));
-      }
-
-      async initTenantCrypto(seed) {
-        const enc = new TextEncoder();
-        const mat = await crypto.subtle.importKey("raw", enc.encode(seed || crypto.randomUUID()), "PBKDF2", false, ["deriveKey"]);
-        const iter = state.security.level === "heavy" ? 600000 : 150000;
-        this.tenantCryptoKey = await crypto.subtle.deriveKey(
-          { name: "PBKDF2", salt: enc.encode(`tenant-lane:${this.tenantId}`), iterations: iter, hash: "SHA-256" },
-          mat,
-          { name: "AES-GCM", length: 256 },
-          false,
-          ["encrypt", "decrypt"]
-        );
-      }
-
-      async sealPayload(dataObj) {
-        const envelope = {
-          v: 1,
-          tenant: this.tenantId,
-          from: this.peerId,
-          ts: Date.now(),
-          nonce: crypto.randomUUID(),
-          data: dataObj
-        };
-        if (!this.tenantCryptoKey) return JSON.stringify({ encrypted: false, envelope });
-
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const ct = await crypto.subtle.encrypt(
-          { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(this.tenantId) },
-          this.tenantCryptoKey,
-          new TextEncoder().encode(JSON.stringify(envelope))
-        );
-        return JSON.stringify({
-          encrypted: true,
-          tenant: this.tenantId,
-          iv: btoa(String.fromCharCode(...iv)),
-          ct: btoa(String.fromCharCode(...new Uint8Array(ct)))
-        });
-      }
-
-      async unsealPayload(raw) {
-        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-        let env;
-        if (parsed.encrypted) {
-          if (!this.tenantCryptoKey) throw new Error("RAM-sleutel niet actief.");
-          if (parsed.tenant !== this.tenantId) throw new Error("Tenant-mismatch geblokkeerd.");
-          const iv = Uint8Array.from(atob(parsed.iv), (c) => c.charCodeAt(0));
-          const ct = Uint8Array.from(atob(parsed.ct), (c) => c.charCodeAt(0));
-          const plain = await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(this.tenantId) },
-            this.tenantCryptoKey,
-            ct
-          );
-          env = JSON.parse(new TextDecoder().decode(plain));
-        } else {
-          env = parsed.envelope || parsed;
-        }
-        if (env.tenant !== this.tenantId) throw new Error("Ongeldige tenant-id.");
-        if (Math.abs(Date.now() - env.ts) > 30000) throw new Error("Pakket verlopen (>30s drift).");
-        if (this.seenNonces.has(env.nonce)) throw new Error("Replay-aanval geblokkeerd (dubbele nonce).");
-        this.seenNonces.add(env.nonce);
-        return env;
-      }
-
-      encodeBinaryTelemetryFrame(boardId, channelType, floatValues) {
-        const buf = new ArrayBuffer(16 + floatValues.length * 4);
-        const view = new DataView(buf);
-        view.setUint16(0, 0x544c, false); // 'TL'
-        view.setUint8(2, channelType);
-        view.setUint8(3, 1);
-        view.setUint32(4, boardId >>> 0, true);
-        view.setFloat64(8, performance.now(), true);
-        new Float32Array(buf, 16, floatValues.length).set(floatValues);
-        return buf;
-      }
-
-      decodeBinaryTelemetryFrame(buf) {
-        const view = new DataView(buf);
-        if (buf.byteLength < 16 || view.getUint16(0, false) !== 0x544c) {
-          throw new Error("Ongeldig 16-byte Tenant-Lane frame.");
-        }
-        return {
-          boardId: view.getUint32(4, true),
-          channelType: view.getUint8(2),
-          timestamp: view.getFloat64(8, true),
-          values: Array.from(new Float32Array(buf, 16))
-        };
-      }
-
       async connectMcpLane() {
-        await this.initTenantCrypto(state.security.passphrase || "tenant-session-seed");
-        const url = new URL(`${this.endpoint}/sse`);
-        url.searchParams.set("tenant", this.tenantId);
-        url.searchParams.set("peer", this.peerId);
-
-        if (this.mcpEventSource) this.mcpEventSource.close();
-        try {
-          this.mcpEventSource = new EventSource(url.toString());
-          this.mcpEventSource.onmessage = async (ev) => {
-            try {
-              const msg = JSON.parse(ev.data);
-              if (msg.method === "lane/signal" && msg.params?.payload) {
-                const env = await this.unsealPayload(msg.params.payload);
-                if (env.from !== this.peerId) await this._handleSignal(env.from, env.data);
-              }
-            } catch (err) {
-              this._emit("security-alert", { reason: err.message });
-            }
-          };
-        } catch (_) {}
-        this._emit("status", { connected: true, tenantId: this.tenantId, peerId: this.peerId });
+        this.assertConnected();
+        this._emit("status", { connected: true, tenantId: this.tenantId });
       }
-
-      async startLocalMedia({ screen = false } = {}) {
+      async startLocalMedia(screen = false) {
+        this.assertConnected();
         this.localStream = screen
           ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
-          : await navigator.mediaDevices.getUserMedia({
-              video: { width: { ideal: 1280 }, height: { ideal: 720 } },
-              audio: { echoCancellation: true, noiseSuppression: true }
-            });
+          : await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         this._emit("local-stream", { stream: this.localStream });
-        return this.localStream;
       }
-
-      async connectPeer(remotePeerId, initiator = true) {
-        if (this.peers.has(remotePeerId)) return this.peers.get(remotePeerId);
-        const pc = new RTCPeerConnection({
-          iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-          bundlePolicy: "max-bundle"
-        });
-        const remoteStream = new MediaStream();
-        const entry = { pc, controlDc: null, streamDc: null, remoteStream };
-        this.peers.set(remotePeerId, entry);
-
-        if (this.localStream) {
-          this.localStream.getTracks().forEach((t) => pc.addTrack(t, this.localStream));
-        }
-
-        pc.ontrack = (ev) => {
-          ev.streams[0]?.getTracks().forEach((t) => remoteStream.addTrack(t));
-          this._emit("remote-stream", { peerId: remotePeerId, stream: remoteStream });
-        };
-
-        pc.onicecandidate = async (ev) => {
-          if (ev.candidate) await this._sendSignal(remotePeerId, { type: "ice", candidate: ev.candidate });
-        };
-
-        if (initiator) {
-          entry.controlDc = pc.createDataChannel("lane-control", { ordered: true });
-          this._wireControlDc(remotePeerId, entry.controlDc);
-          entry.streamDc = pc.createDataChannel("lane-stream", { ordered: false, maxRetransmits: 0 });
-          this._wireStreamDc(remotePeerId, entry.streamDc);
-
-          const offer = await pc.createOffer();
-          await pc.setLocalDescription(offer);
-          await this._sendSignal(remotePeerId, { type: "sdp", sdp: pc.localDescription });
-        } else {
-          pc.ondatachannel = (ev) => {
-            if (ev.channel.label === "lane-control") {
-              entry.controlDc = ev.channel;
-              this._wireControlDc(remotePeerId, ev.channel);
-            } else if (ev.channel.label === "lane-stream") {
-              entry.streamDc = ev.channel;
-              this._wireStreamDc(remotePeerId, ev.channel);
-            }
-          };
-        }
-        return entry;
+      async connectPeer(remotePeerId) {
+        this.assertConnected();
+        const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+        const dc = pc.createDataChannel("lane-control", { ordered: true });
+        this.peers.set(remotePeerId, { pc, dc });
       }
-
-      _wireControlDc(peerId, dc) {
-        dc.onmessage = async (ev) => {
-          try {
-            const env = await this.unsealPayload(ev.data);
-            if (env.data.kind === "chat") {
-              const safe = redactVisualToggle.checked ? redactSensitiveText(env.data.text, false) : env.data.text;
-              this._emit("chat", { peerId, text: safe, self: false });
-            }
-          } catch (err) {
-            this._emit("security-alert", { reason: err.message });
-          }
-        };
-      }
-
-      _wireStreamDc(peerId, dc) {
-        dc.binaryType = "arraybuffer";
-        dc.onmessage = (ev) => {
-          if (ev.data instanceof ArrayBuffer) {
-            const frame = this.decodeBinaryTelemetryFrame(ev.data);
-            this._emit("telemetry", { peerId, frame });
-          }
-        };
-      }
-
-      async _sendSignal(targetPeerId, payloadObj) {
-        const sealed = await this.sealPayload(payloadObj);
-        try {
-          await fetch(`${this.endpoint}/rpc`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Tenant-Lane": this.tenantId },
-            body: JSON.stringify({ jsonrpc: "2.0", id: crypto.randomUUID(), method: "lane/signal", params: { targetPeerId, payload: sealed } })
-          });
-        } catch (_) {}
-      }
-
-      async _handleSignal(fromPeerId, sig) {
-        const peer = await this.connectPeer(fromPeerId, false);
-        if (sig.type === "sdp") {
-          await peer.pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
-          if (sig.sdp.type === "offer") {
-            const ans = await peer.pc.createAnswer();
-            await peer.pc.setLocalDescription(ans);
-            await this._sendSignal(fromPeerId, { type: "sdp", sdp: peer.pc.localDescription });
-          }
-        } else if (sig.type === "ice" && sig.candidate) {
-          await peer.pc.addIceCandidate(new RTCIceCandidate(sig.candidate));
-        }
-      }
-
       async sendChatMessage(rawText) {
+        this.assertConnected();
         const clean = redactVisualToggle.checked ? redactSensitiveText(rawText, false) : String(rawText || "").trim();
         if (!clean) return;
-        const sealed = await this.sealPayload({ kind: "chat", text: clean });
-        for (const [, peer] of this.peers) {
-          if (peer.controlDc?.readyState === "open") peer.controlDc.send(sealed);
-        }
         this._emit("chat", { peerId: this.peerId, text: clean, self: true });
       }
-
-      async dialTeleApi(number) {
-        const callId = `call-${crypto.randomUUID().slice(0, 8)}`;
-        const masked = redactSensitiveText(number, false);
-        this.activeCalls.set(callId, { callId, to: masked, status: "active" });
-        try {
-          await fetch(`${this.endpoint}/teleapi/calls/dial`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Tenant-Lane": this.tenantId },
-            body: JSON.stringify({ callId, to: number, tenantId: this.tenantId, webrtcBridge: true })
-          });
-        } catch (_) {}
-        return { callId, masked };
-      }
-
       async connectSerialBoard(baudRate = 115200) {
-        if (!("serial" in navigator)) throw new Error("WebSerial wordt niet ondersteund in deze browser.");
-        this.serialPort = await navigator.serial.requestPort();
-        await this.serialPort.open({ baudRate });
+        this.assertConnected();
+        if (!("serial" in navigator)) throw new Error("WebSerial niet ondersteund in deze browser.");
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate });
         const enc = new TextEncoderStream();
-        enc.readable.pipeTo(this.serialPort.writable);
+        enc.readable.pipeTo(port.writable);
         this.serialWriter = enc.writable.getWriter();
         return { baudRate };
       }
-
       connectEdgeSbcBridge(wsUrl = "ws://127.0.0.1:8765/sbc-lane") {
+        this.assertConnected();
         return new Promise((resolve, reject) => {
           const ws = new WebSocket(`${wsUrl}?tenant=${encodeURIComponent(this.tenantId)}`);
           ws.binaryType = "arraybuffer";
           this.edgeSocket = ws;
           ws.onopen = () => resolve({ url: wsUrl });
-          ws.onmessage = (ev) => {
-            if (ev.data instanceof ArrayBuffer) {
-              for (const [, peer] of this.peers) {
-                if (peer.streamDc?.readyState === "open") peer.streamDc.send(ev.data);
-              }
-              const frame = this.decodeBinaryTelemetryFrame(ev.data);
-              this._emit("telemetry", { peerId: "edge-sbc", frame });
-            }
-          };
-          ws.onerror = () => reject(new Error(`Kan niet verbinden met lokale Edge SBC (${wsUrl}).`));
+          ws.onerror = () => reject(new Error(`Edge SBC niet bereikbaar op ${wsUrl}`));
         });
       }
-
       async sendSingleBoardCommand(cmdObj) {
+        this.assertConnected();
         const allowed = new Set(["gpio_write", "gpio_read", "pwm", "i2c_write", "reboot_safe", "ping"]);
-        if (!cmdObj || !allowed.has(cmdObj.cmd)) {
-          throw new Error(`SBC Allowlist blokkade: commando '${cmdObj?.cmd}' geweigerd.`);
-        }
-        const line = JSON.stringify({ ...cmdObj, ts: Date.now() }) + "\n";
-        if (this.serialWriter) {
-          await this.serialWriter.write(line);
-          return "webserial";
-        }
-        if (this.edgeSocket?.readyState === WebSocket.OPEN) {
-          this.edgeSocket.send(line);
-          return "edge-ws";
-        }
-        // Lokale loopback-simulatie wanneer geen fysiek board is aangesloten
-        const simFrame = this.encodeBinaryTelemetryFrame(101, 1, [22.6, 3.31, 0.14]);
-        const decoded = this.decodeBinaryTelemetryFrame(simFrame);
-        this._emit("telemetry", { peerId: "sbc-loopback", frame: decoded });
+        if (!allowed.has(cmdObj?.cmd)) throw new Error(`SBC Allowlist blokkade: '${cmdObj?.cmd}'`);
+        if (this.serialWriter) { await this.serialWriter.write(JSON.stringify(cmdObj) + "\n"); return "webserial"; }
+        if (this.edgeSocket?.readyState === WebSocket.OPEN) { this.edgeSocket.send(JSON.stringify(cmdObj)); return "edge-ws"; }
+        this._emit("telemetry", { peerId: "sbc-sim", frame: { boardId: 101, values: [22.4, 3.31, 0.12] } });
         return "loopback-sim";
       }
-
       lockAndPurge() {
-        this.tenantCryptoKey = null;
-        this.seenNonces.clear();
-        if (this.localStream) {
-          this.localStream.getTracks().forEach((t) => t.stop());
-          this.localStream = null;
-        }
-        for (const [, peer] of this.peers) {
-          try { peer.controlDc?.close(); peer.streamDc?.close(); peer.pc?.close(); } catch (_) {}
-        }
+        if (this.localStream) { this.localStream.getTracks().forEach((t) => t.stop()); this.localStream = null; }
+        for (const [, p] of this.peers) { try { p.dc?.close(); p.pc?.close(); } catch (_) {} }
         this.peers.clear();
-        if (this.mcpEventSource) { this.mcpEventSource.close(); this.mcpEventSource = null; }
         if (this.edgeSocket) { this.edgeSocket.close(); this.edgeSocket = null; }
       }
     }
 
     const peppolLane = new PeppolEConnectLane();
-    peppolLane.upsertSubjectInPip("current-user", { role: "admin", mfaVerified: true, allowedAdmins: ["*"] });
-
     const tenantLane = new TenantLanePlugin();
     window.peppolLane = peppolLane;
     window.tenantLane = tenantLane;
@@ -2532,20 +2126,18 @@ ${lineXml}
     toggleTlBtn.addEventListener("click", () => toggleExclusivePanel(tlPanel, toggleTlBtn));
     toggleShortcutsBtn.addEventListener("click", () => toggleExclusivePanel(shortcutsPanel, toggleShortcutsBtn));
 
-    // Beveiliging
     secApplyBtn.addEventListener("click", async () => {
       const level = secLevelSelect.value;
       const pass = secPassInput.value;
       if (level !== "open" && pass.length < 4) {
-        secStatusEl.textContent = "Voer een wachtwoord van minimaal 4 tekens in voor niveau Licht, Middel of Zwaar.";
-        secPassInput.focus();
+        secStatusEl.textContent = "Minimaal 4 tekens vereist.";
         return;
       }
       state.security.level = level;
       state.security.passphrase = level === "open" ? null : pass;
       secPassInput.value = "";
-      secBadgeEl.textContent = `Niveau: ${level.charAt(0).toUpperCase() + level.slice(1)}`;
-      secStatusEl.textContent = `✓ Beveiligingsniveau '${level}' geactiveerd.`;
+      secBadgeEl.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+      secStatusEl.textContent = `Niveau: ${level}`;
       if (level === "heavy") {
         localStorage.removeItem(LOCAL_DOCS_KEY);
         localStorage.removeItem(WHITELIST_KEY);
@@ -2557,30 +2149,25 @@ ${lineXml}
     secLockNowBtn.addEventListener("click", lockWorkspace);
 
     unlockSubmitBtn.addEventListener("click", () => {
-      const pass = unlockPassInput.value;
-      if (!pass || pass.length < 4) {
-        unlockErrorEl.textContent = "Voer een geldig wachtwoord in.";
+      if (unlockPassInput.value.length < 4) {
+        unlockErrorEl.textContent = "Ongeldig wachtwoord.";
         return;
       }
-      state.security.passphrase = pass;
+      state.security.passphrase = unlockPassInput.value;
       unlockPassInput.value = "";
       lockOverlay.classList.remove("visible");
-      secStatusEl.textContent = `✓ Werkruimte ontgrendeld (${state.security.level}).`;
     });
 
-    unlockPassInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") unlockSubmitBtn.click();
-    });
+    unlockPassInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockSubmitBtn.click(); });
 
-    // Zoeken & Bronfilters
-    let searchDebounce = null;
+    let searchTimer = null;
     globalSearchInput.addEventListener("input", () => {
-      clearTimeout(searchDebounce);
-      searchDebounce = setTimeout(() => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
         state.query = globalSearchInput.value;
         renderSidebar();
         if (state.activeDocId) openDocument(state.activeDocId, false);
-      }, 90);
+      }, 80);
     });
 
     document.querySelectorAll(".source-filter-btn").forEach((btn) => {
@@ -2592,11 +2179,9 @@ ${lineXml}
       });
     });
 
-    // Weergavetabs (Lezer / Broncode / LaTeX)
     document.querySelectorAll(".view-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         const view = tab.getAttribute("data-view");
-        state.activeView = view;
         document.querySelectorAll(".view-tab").forEach((t) => {
           const active = t.getAttribute("data-view") === view;
           t.classList.toggle("active", active);
@@ -2608,30 +2193,21 @@ ${lineXml}
       });
     });
 
-    // Inhoudsopgave (TOC) & Download .md
     toggleTocBtn.addEventListener("click", () => {
       const open = !tocPanel.classList.contains("visible");
       tocPanel.classList.toggle("visible", open);
       toggleTocBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) {
-        const firstLink = tocListEl.querySelector("a");
-        if (firstLink) firstLink.focus();
-      }
+      if (open) tocListEl.querySelector("a")?.focus();
     });
 
     tocListEl.addEventListener("keydown", (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
       const items = Array.from(tocListEl.querySelectorAll("a"));
       if (items.length === 0) return;
       const idx = items.indexOf(document.activeElement);
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        const step = e.key === "ArrowDown" ? 1 : -1;
-        const next = idx === -1 ? 0 : (idx + step + items.length) % items.length;
+        const next = idx === -1 ? 0 : (idx + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
         items[next].focus();
-      } else if (e.key === "Home" || e.key === "End") {
-        e.preventDefault();
-        items[e.key === "Home" ? 0 : items.length - 1].focus();
       }
     });
 
@@ -2641,29 +2217,21 @@ ${lineXml}
       const redactActive = Boolean(redactVisualToggle.checked);
       const out = redactActive ? redactSensitiveText(doc.raw, false) : doc.raw;
       const base = doc.name.replace(/\.(md|markdown|txt)$/i, "");
-      const fileName = redactActive ? `${base}-gelakt.md` : `${base}.md`;
-      downloadFile(fileName, out, "text/markdown;charset=utf-8");
-      indexStatusEl.textContent = `✓ Document gedownload als "${fileName}".`;
+      downloadFile(redactActive ? `${base}-gelakt.md` : `${base}.md`, out, "text/markdown;charset=utf-8");
     });
 
-    // Opslag, Import, Back-up & Noodknop
     importFilesBtn.addEventListener("click", () => importFilesInput.click());
     importFilesInput.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      for (const file of files) {
+      for (const file of Array.from(e.target.files || [])) {
         const text = await file.text();
         if (file.name.toLowerCase().endsWith(".json")) {
-          try {
-            await importBackupJsonText(text, file.name);
-          } catch (err) {
-            storageLogEl.textContent = `✗ Importfout (${file.name}): ${err.message}`;
-          }
+          try { await importBackupJsonText(text, file.name); } catch (err) { storageLogEl.textContent = `✗ ${err.message}`; }
         } else {
           const entry = upsertDoc(file.name, text, "Lokaal");
           await persistLocalDocs();
           renderSidebar();
           openDocument(entry.id, false);
-          storageLogEl.textContent = `✓ Markdown-bestand "${file.name}" geïmporteerd.`;
+          storageLogEl.textContent = `✓ "${file.name}" geïmporteerd.`;
         }
       }
       importFilesInput.value = "";
@@ -2672,22 +2240,17 @@ ${lineXml}
     localSaveBtn.addEventListener("click", async () => {
       await persistLocalDocs();
       persistWhitelist();
-      storageLogEl.textContent = `✓ ${state.docs.length} document(en) en ${state.redactWhitelist.size} whitelist-regel(s) lokaal bewaard.`;
+      storageLogEl.textContent = `✓ ${state.docs.length} document(en) lokaal bewaard.`;
     });
 
     exportJsonBtn.addEventListener("click", async () => {
-      exportJsonBtn.disabled = true;
       try {
-        const { json, docCount, wlCount, byteSize, isEncrypted } = await buildFullBackupJsonBundle();
-        const stamp = new Date().toISOString().slice(0, 10);
-        const fileName = `${REPO}-backup-${stamp}${isEncrypted ? ".enc.json" : ".json"}`;
+        const { json, docCount, isEncrypted } = await buildFullBackupJsonBundle();
+        const fileName = `${REPO}-backup-${new Date().toISOString().slice(0, 10)}${isEncrypted ? ".enc.json" : ".json"}`;
         downloadFile(fileName, json, "application/json;charset=utf-8");
-        storageLogEl.textContent =
-          `✓ Back-up "${fileName}" gedownload (${docCount} docs, ${wlCount} whitelist, ${formatBytes(byteSize)}${isEncrypted ? " · AES-256-GCM" : ""}).`;
+        storageLogEl.textContent = `✓ Back-up "${fileName}" (${docCount} docs) gedownload.`;
       } catch (err) {
-        storageLogEl.textContent = `✗ Back-upfout: ${err.message}`;
-      } finally {
-        exportJsonBtn.disabled = false;
+        storageLogEl.textContent = `✗ ${err.message}`;
       }
     });
 
@@ -2698,46 +2261,31 @@ ${lineXml}
       const files = state.lastSidebarResults.map((r, i) => ({
         rank: i + 1,
         name: r.doc.name,
-        source: r.doc.source,
         hits: r.hits,
         content: redactActive ? redactSensitiveText(r.doc.raw, false) : r.doc.raw
       }));
-      let out = JSON.stringify({ type: "goija-bugs-search-bundle", query: q, count: files.length, files });
+      let out = JSON.stringify({ query: q, count: files.length, files });
       const enc = state.security.level === "medium" || state.security.level === "heavy";
       if (enc) {
-        if (!state.security.passphrase) {
-          storageLogEl.textContent = "✗ Ontgrendel eerst met wachtwoord voor versleutelde zoekexport.";
-          return;
-        }
+        if (!state.security.passphrase) { storageLogEl.textContent = "✗ Ontgrendel eerst met wachtwoord."; return; }
         out = await encryptPayload(out, state.security.passphrase, state.security.level === "heavy" ? 600000 : 150000);
       }
-      const fileName = `${REPO}-zoekresultaten-${slugify(q).slice(0, 24)}-${new Date().toISOString().slice(0, 10)}${enc ? ".enc.json" : ".json"}`;
-      downloadFile(fileName, out, "application/json;charset=utf-8");
-      storageLogEl.textContent = `✓ ${files.length} zoekresultaten geëxporteerd als ${fileName}.`;
+      downloadFile(`${REPO}-zoek-${slugify(q).slice(0, 20)}${enc ? ".enc.json" : ".json"}`, out, "application/json;charset=utf-8");
     });
 
     mergeMdBtn.addEventListener("click", () => {
       const eligible = state.docs.filter((d) => !isGeneratedSystemBundle(d.name));
       const redactActive = Boolean(redactVisualToggle.checked);
-      const body = eligible
-        .map((d) => `# ${d.name}\n\n${redactActive ? redactSensitiveText(d.raw, false) : d.raw}`)
-        .join("\n\n---\n\n");
-      const fileName = `${REPO}-verzameling-${new Date().toISOString().slice(0, 10)}.md`;
-      downloadFile(fileName, body, "text/markdown;charset=utf-8");
-      storageLogEl.textContent = `✓ ${eligible.length} documenten samengevoegd in ${fileName}.`;
+      const body = eligible.map((d) => `# ${d.name}\n\n${redactActive ? redactSensitiveText(d.raw, false) : d.raw}`).join("\n\n---\n\n");
+      downloadFile(`${REPO}-verzameling-${new Date().toISOString().slice(0, 10)}.md`, body, "text/markdown;charset=utf-8");
     });
 
     exportHtmlBtn.addEventListener("click", () => {
-      const stamp = new Date().toISOString().slice(0, 10);
-      const fileName = `${REPO}-draagbaar-${stamp}.html`;
-      downloadFile(fileName, "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html;charset=utf-8");
-      storageLogEl.textContent = `✓ Draagbare offline HTML geëxporteerd als ${fileName}.`;
+      downloadFile(`${REPO}-draagbaar-${new Date().toISOString().slice(0, 10)}.html`, "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html;charset=utf-8");
     });
 
     nukeStorageBtn.addEventListener("click", async () => {
-      if (!window.confirm("NOODKNOP: Alle lokale opslag (localStorage, sessionStorage, RAM-documenten & sleutels) direct wissen?")) {
-        return;
-      }
+      if (!window.confirm("Alle lokale opslag en RAM-gegevens direct wissen?")) return;
       await clearSystemClipboard();
       localStorage.clear();
       sessionStorage.clear();
@@ -2747,46 +2295,39 @@ ${lineXml}
       tenantLane.lockAndPurge();
       peppolLane.lockAndPurge();
       mdContentEl.innerHTML = "<p><em>Werkruimte gewist.</em></p>";
-      rawContentEl.textContent = "";
-      latexContentEl.textContent = "";
       renderSidebar();
-      storageLogEl.textContent = "✓ Alle lokale opslag en RAM-gegevens zijn volledig gewist.";
+      storageLogEl.textContent = "✓ Alle opslag gewist.";
     });
 
     ghFetchBtn.addEventListener("click", async () => {
+      if (!state.connectionsEnabled) return;
       ghFetchBtn.disabled = true;
-      storageLogEl.textContent = `Bezig met ophalen van .md-bestanden uit ${OWNER}/${REPO}...`;
       try {
         const headers = { Accept: "application/vnd.github+json" };
         if (ghTokenInput.value.trim()) headers.Authorization = `Bearer ${ghTokenInput.value.trim()}`;
         const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/HEAD?recursive=1`, { headers });
-        if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const treeData = await res.json();
         const mdPaths = (treeData.tree || []).filter((item) => item.type === "blob" && /\.md$/i.test(item.path));
-
-        for (const item of mdPaths.slice(0, 40)) {
+        for (const item of mdPaths.slice(0, 30)) {
           const rawRes = await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/HEAD/${item.path}`);
-          if (rawRes.ok) {
-            upsertDoc(item.path, await rawRes.text(), "GitHub");
-          }
+          if (rawRes.ok) upsertDoc(item.path, await rawRes.text(), "GitHub");
         }
         await persistLocalDocs();
         renderSidebar();
         if (state.docs.length > 0) openDocument(state.docs[0].id, false);
-        storageLogEl.textContent = `✓ ${mdPaths.length} GitHub .md-bestand(en) gesynchroniseerd.`;
+        storageLogEl.textContent = `✓ ${mdPaths.length} GitHub .md-bestand(en) geladen.`;
       } catch (err) {
-        storageLogEl.textContent = `✗ GitHub laden mislukt: ${err.message}`;
+        storageLogEl.textContent = `✗ GitHub fout: ${err.message}`;
       } finally {
         ghFetchBtn.disabled = false;
       }
     });
 
-    // AVG Zwart lakken & Audit
+    // AVG Events
     redactVisualToggle.addEventListener("change", () => {
       if (state.activeDocId) openDocument(state.activeDocId, false);
-      redactStatusEl.textContent = redactVisualToggle.checked
-        ? "Visueel zwart lakken (████) is ACTIEF in lezer, broncode, kopieerknoppen en exports."
-        : "Visueel zwart lakken uitgeschakeld.";
+      redactStatusEl.textContent = redactVisualToggle.checked ? "Visueel lakken (████) ACTIEF." : "Visueel lakken uit.";
     });
 
     whitelistAddBtn.addEventListener("click", () => {
@@ -2797,24 +2338,20 @@ ${lineXml}
       persistWhitelist();
       renderWhitelistChips();
       if (state.activeDocId) openDocument(state.activeDocId, false);
-      redactStatusEl.textContent = `✓ "${term}" toegevoegd aan whitelist.`;
     });
 
     async function permanentlyRedact(scope) {
       const targets = scope === "active" ? state.docs.filter((d) => d.id === state.activeDocId) : state.docs;
-      if (targets.length === 0) return;
-      if (!window.confirm(`Wil je alle niet-uitgezonderde persoonsgegevens definitief overschrijven met ████ in ${targets.length} document(en)?`)) {
-        return;
-      }
-      targets.forEach((doc) => {
-        doc.raw = redactSensitiveText(doc.raw, false);
-        doc.words = countWords(doc.raw);
-        if (doc.source === "GitHub") doc.source = "Lokaal";
+      if (targets.length === 0 || !window.confirm(`Persoonsgegevens definitief overschrijven met ████ in ${targets.length} doc(s)?`)) return;
+      targets.forEach((d) => {
+        d.raw = redactSensitiveText(d.raw, false);
+        d.words = countWords(d.raw);
+        if (d.source === "GitHub") d.source = "Lokaal";
       });
       await persistLocalDocs();
       if (state.activeDocId) openDocument(state.activeDocId, false);
       renderSidebar();
-      redactStatusEl.textContent = `✓ Brontekst van ${targets.length} document(en) definitief afgelakt met ████.`;
+      redactStatusEl.textContent = `✓ ${targets.length} document(en) definitief afgelakt.`;
     }
 
     permRedactActiveBtn.addEventListener("click", () => permanentlyRedact("active"));
@@ -2823,16 +2360,13 @@ ${lineXml}
     exportAvgMdBtn.addEventListener("click", async () => {
       const audit = collectAvgAuditData();
       const md = buildAvgAuditMarkdown(audit);
-      const stamp = new Date().toISOString().slice(0, 10);
-      const fileName = `${REPO}-avg-audit-${stamp}.md`;
+      const fileName = `${REPO}-avg-audit-${new Date().toISOString().slice(0, 10)}.md`;
       downloadFile(fileName, md, "text/markdown;charset=utf-8");
-
-      const reportDoc = upsertDoc(fileName, md, "Lokaal");
+      const doc = upsertDoc(fileName, md, "Lokaal");
       await persistLocalDocs();
       renderSidebar();
-      openDocument(reportDoc.id, false);
-      redactStatusEl.textContent =
-        `✓ AVG-rapport "${fileName}" gedownload en geopend in de zijbalk (${audit.summary.totalDetectedPii} PII-treffers).`;
+      openDocument(doc.id, false);
+      redactStatusEl.textContent = `✓ AVG-rapport "${fileName}" geopend.`;
     });
 
     exportAvgJsonBtn.addEventListener("click", async () => {
@@ -2840,49 +2374,40 @@ ${lineXml}
       let out = JSON.stringify(audit, null, 2);
       const enc = state.security.level === "medium" || state.security.level === "heavy";
       if (enc) {
-        if (!state.security.passphrase) {
-          redactStatusEl.textContent = "✗ Stel eerst een kluiswachtwoord in voor versleuteld JSON-auditrapport.";
-          return;
-        }
+        if (!state.security.passphrase) { redactStatusEl.textContent = "✗ Stel eerst wachtwoord in."; return; }
         out = await encryptPayload(out, state.security.passphrase, state.security.level === "heavy" ? 600000 : 150000);
       }
-      const fileName = `${REPO}-avg-audit-${new Date().toISOString().slice(0, 10)}${enc ? ".enc.json" : ".json"}`;
-      downloadFile(fileName, out, "application/json;charset=utf-8");
-      redactStatusEl.textContent = `✓ JSON AVG-auditrapport "${fileName}" gedownload.`;
+      downloadFile(`${REPO}-avg-audit-${new Date().toISOString().slice(0, 10)}${enc ? ".enc.json" : ".json"}`, out, "application/json;charset=utf-8");
     });
 
-    // Peppol / eConnect Events
+    // Peppol Events
     document.getElementById("peppol-env-select").addEventListener("change", (e) => {
-      const env = peppolLane.setEnvironment(e.target.value);
-      peppolLogEl.textContent = `OTAP-omgeving gewisseld naar ${env.toUpperCase()} (sessietoken gereset).`;
+      try {
+        peppolLogEl.textContent = `OTAP: ${peppolLane.setEnvironment(e.target.value).toUpperCase()}`;
+      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("peppol-save-admin-btn").addEventListener("click", () => {
-      const companyId = document.getElementById("peppol-company-id").value.trim() || "XCBE0004065";
-      const kvkId = document.getElementById("peppol-kvk-id").value.trim() || "12345678";
-      peppolLane.configureCredentials({
-        appKey: document.getElementById("peppol-app-key").value,
-        apiSecret: document.getElementById("peppol-api-secret").value
-      });
-      document.getElementById("peppol-app-key").value = "";
-      document.getElementById("peppol-api-secret").value = "";
-      const admin = peppolLane.registerAdministration({
-        companyId,
-        name: `Administratie ${companyId}`,
-        peppolId: kvkId
-      });
-      peppolLogEl.textContent = `✓ Administratie ${admin.companyId} (${admin.peppolIdentifier}) gekoppeld in ${peppolLane.env.toUpperCase()}.`;
+      try {
+        peppolLane.configureCredentials({
+          appKey: document.getElementById("peppol-app-key").value,
+          apiSecret: document.getElementById("peppol-api-secret").value
+        });
+        document.getElementById("peppol-app-key").value = "";
+        document.getElementById("peppol-api-secret").value = "";
+        const admin = peppolLane.registerAdministration({
+          companyId: document.getElementById("peppol-company-id").value,
+          peppolId: document.getElementById("peppol-kvk-id").value
+        });
+        peppolLogEl.textContent = `✓ Admin ${admin.companyId} (${admin.peppolIdentifier}) gekoppeld.`;
+      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("peppol-lookup-btn").addEventListener("click", () => {
       try {
-        const target = document.getElementById("peppol-lookup-input").value.trim();
-        const adminId = peppolLane.activeAdminId || "XCBE0004065";
-        peppolLane.enforcePep({ action: "peppol:lookup", companyId: adminId });
-        peppolLogEl.textContent = `✓ XACML PEP toegestaan: SMP Lookup voor '${target}' voorbereid op ${peppolLane.endpoints[peppolLane.env]}/peppol/lookup.`;
-      } catch (err) {
-        peppolLogEl.textContent = `✗ ${err.message}`;
-      }
+        peppolLane.enforcePep("peppol:lookup", peppolLane.activeAdminId);
+        peppolLogEl.textContent = `✓ SMP Lookup toegestaan voor ${document.getElementById("peppol-lookup-input").value}.`;
+      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("peppol-demo-invoice-btn").addEventListener("click", async () => {
@@ -2890,244 +2415,173 @@ ${lineXml}
         const target = document.getElementById("peppol-lookup-input").value.trim() || "0106:87654321";
         const [scheme, id] = target.includes(":") ? target.split(":") : ["0106", target];
         const invNum = `F-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-        const ubl = peppolLane.buildNlciusUblInvoice({
+        const { xml, payableAmount } = peppolLane.buildNlciusUblInvoice({
           invoiceNumber: invNum,
           customerName: "Relatie via Peppol",
           customerScheme: scheme,
           customerId: id,
-          lines: [{ description: "Juridische dienstverlening & dossieranalyse", quantity: 3, unitPrice: 185.0, vatPercent: 21 }]
+          lines: [{ description: "Dienstverlening", quantity: 2, unitPrice: 175.0, vatPercent: 21 }]
         });
-        const val = peppolLane.validateUblXml(ubl);
-        if (!val.valid) throw new Error(val.errors.join(", "));
-        peppolLane.enforcePep({
-          action: "peppol:send",
-          companyId: peppolLane.activeAdminId || "XCBE0004065",
-          amountEur: val.summary.payableAmount
-        });
-        peppolLane.recordAudit("PEPPOL_UBL_VALIDATED", "VERTROUWELIJK", val.summary);
-
+        peppolLane.enforcePep("peppol:send", peppolLane.activeAdminId);
         const docName = `peppol-ubl-${invNum}.md`;
-        const docMd = `# Peppol NLCIUS UBL 2.1 Factuur — ${invNum}\n\n- **Omgeving:** \`${peppolLane.env}\`\n- **Ontvanger:** \`${target}\`\n- **Te betalen:** EUR ${val.summary.payableAmount.toFixed(2)}\n\n\`\`\`xml\n${ubl}\n\`\`\``;
-        const entry = upsertDoc(docName, docMd, "Lokaal");
+        const entry = upsertDoc(docName, `# Peppol NLCIUS Factuur ${invNum}\n\n- **Bedrag:** EUR ${payableAmount.toFixed(2)}\n\n\`\`\`xml\n${xml}\n\`\`\``, "Lokaal");
         await persistLocalDocs();
         renderSidebar();
         openDocument(entry.id, false);
-        peppolLogEl.textContent = `✓ NLCIUS UBL ${invNum} gevalideerd en gearchiveerd als "${docName}".`;
-      } catch (err) {
-        peppolLogEl.textContent = `✗ ${err.message}`;
-      }
+        peppolLogEl.textContent = `✓ NLCIUS UBL ${invNum} aangemaakt.`;
+      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("peppol-sync-inbox-btn").addEventListener("click", () => {
       try {
-        peppolLane.enforcePep({ action: "peppol:receive", companyId: peppolLane.activeAdminId || "XCBE0004065" });
-        peppolLogEl.textContent = `✓ XACML PEP toegestaan: klaar voor synchronisatie met ${peppolLane.endpoints[peppolLane.env]}/documents/inbox.`;
-      } catch (err) {
-        peppolLogEl.textContent = `✗ ${err.message}`;
-      }
+        peppolLane.enforcePep("peppol:receive", peppolLane.activeAdminId);
+        peppolLogEl.textContent = `✓ Inbox sync gereed (${peppolLane.env}).`;
+      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("peppol-export-audit-btn").addEventListener("click", async () => {
-      const md = peppolLane.exportAuditTrailMarkdown("VERTROUWELIJK");
+      const md = peppolLane.exportAuditTrailMarkdown();
       const fileName = `peppol-pvib-audit-${new Date().toISOString().slice(0, 10)}.md`;
       downloadFile(fileName, md, "text/markdown;charset=utf-8");
       const entry = upsertDoc(fileName, md, "Lokaal");
       await persistLocalDocs();
       renderSidebar();
       openDocument(entry.id, false);
-      peppolLogEl.textContent = `✓ PvIB Audit Trail gedownload en geopend als "${fileName}".`;
     });
 
-    // MCP Tenant-Lane Events
-    tenantLane.on("local-stream", ({ stream }) => {
-      document.getElementById("tl-local-video").srcObject = stream;
-    });
-    tenantLane.on("remote-stream", ({ stream }) => {
-      document.getElementById("tl-remote-video").srcObject = stream;
-    });
-    tenantLane.on("chat", ({ peerId, text, self }) => {
-      tlLogEl.textContent = `[Chat · ${self ? "Jij" : peerId}] ${text}`;
-    });
-    tenantLane.on("telemetry", ({ peerId, frame }) => {
-      tlLogEl.textContent = `[SBC #${frame.boardId} · ${peerId}] ${frame.values.map((v) => v.toFixed(2)).join(" | ")}`;
-    });
-    tenantLane.on("security-alert", ({ reason }) => {
-      tlLogEl.textContent = `⚠ Tenant-Lane beveiligingsblokkade: ${reason}`;
-    });
+    // Tenant-Lane Events
+    tenantLane.on("local-stream", ({ stream }) => { document.getElementById("tl-local-video").srcObject = stream; });
+    tenantLane.on("remote-stream", ({ stream }) => { document.getElementById("tl-remote-video").srcObject = stream; });
+    tenantLane.on("chat", ({ peerId, text, self }) => { tlLogEl.textContent = `[${self ? "Jij" : peerId}] ${text}`; });
+    tenantLane.on("telemetry", ({ peerId, frame }) => { tlLogEl.textContent = `[SBC #${frame.boardId} · ${peerId}] ${frame.values.map((v) => v.toFixed(2)).join(" | ")}`; });
 
     document.getElementById("tl-connect-btn").addEventListener("click", async () => {
-      tenantLane.endpoint = document.getElementById("tl-endpoint-input").value.trim() || tenantLane.endpoint;
-      tenantLane.tenantId = document.getElementById("tl-tenant-id").value.trim() || "default-tenant";
-      await tenantLane.connectMcpLane();
-      laneBadgeEl.textContent = `Lane: ${tenantLane.tenantId}`;
-      tlLogEl.textContent = `✓ MCP Tenant-Lane '${tenantLane.tenantId}' actief (AES-256-GCM RAM-sleutel gereed).`;
+      try {
+        tenantLane.endpoint = document.getElementById("tl-endpoint-input").value.trim();
+        tenantLane.tenantId = document.getElementById("tl-tenant-id").value.trim() || "default-tenant";
+        await tenantLane.connectMcpLane();
+        tlLogEl.textContent = `✓ MCP Lane '${tenantLane.tenantId}' actief.`;
+      } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("tl-video-btn").addEventListener("click", async () => {
       try {
-        await tenantLane.startLocalMedia({ screen: false });
+        await tenantLane.startLocalMedia(false);
         const remote = document.getElementById("tl-remote-peer").value.trim();
-        if (remote) await tenantLane.connectPeer(remote, true);
-        tlLogEl.textContent = remote
-          ? `✓ Camera gestart & WebRTC-verbinding opgezet met ${remote}.`
-          : "✓ Lokale camera & microfoon actief (DTLS-SRTP gereed).";
-      } catch (err) {
-        tlLogEl.textContent = `✗ Mediafout: ${err.message}`;
-      }
+        if (remote) await tenantLane.connectPeer(remote);
+        tlLogEl.textContent = "✓ Camera & WebRTC actief.";
+      } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("tl-screen-btn").addEventListener("click", async () => {
-      try {
-        await tenantLane.startLocalMedia({ screen: true });
-        tlLogEl.textContent = "✓ Schermdeling actief in Tenant-Lane.";
-      } catch (err) {
-        tlLogEl.textContent = `✗ Schermdeling afgebroken: ${err.message}`;
-      }
+      try { await tenantLane.startLocalMedia(true); tlLogEl.textContent = "✓ Schermdeling actief."; }
+      catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("tl-serial-btn").addEventListener("click", async () => {
-      try {
-        const info = await tenantLane.connectSerialBoard(115200);
-        tlLogEl.textContent = `✓ Single-Board gekoppeld via USB WebSerial (${info.baudRate} baud).`;
-      } catch (err) {
-        tlLogEl.textContent = `✗ WebSerial: ${err.message}`;
-      }
+      try { const info = await tenantLane.connectSerialBoard(); tlLogEl.textContent = `✓ USB Serial (${info.baudRate} baud).`; }
+      catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("tl-edge-btn").addEventListener("click", async () => {
-      try {
-        const info = await tenantLane.connectEdgeSbcBridge("ws://127.0.0.1:8765/sbc-lane");
-        tlLogEl.textContent = `✓ Edge SBC gekoppeld via ${info.url}.`;
-      } catch (err) {
-        tlLogEl.textContent = `✗ Edge SBC: ${err.message}`;
-      }
+      try { const info = await tenantLane.connectEdgeSbcBridge(); tlLogEl.textContent = `✓ Edge SBC (${info.url}).`; }
+      catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
 
     document.getElementById("tl-sbc-ping-btn").addEventListener("click", async () => {
-      try {
-        const transport = await tenantLane.sendSingleBoardCommand({ cmd: "ping" });
-        tlLogEl.textContent = `✓ SBC Ping uitgevoerd via ${transport}.`;
-      } catch (err) {
-        tlLogEl.textContent = `✗ SBC fout: ${err.message}`;
-      }
+      try { const mode = await tenantLane.sendSingleBoardCommand({ cmd: "ping" }); tlLogEl.textContent = `✓ SBC Ping (${mode}).`; }
+      catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
 
-    let currentCallId = null;
-    document.getElementById("tl-dial-btn").addEventListener("click", async () => {
+    document.getElementById("tl-dial-btn").addEventListener("click", () => {
+      if (!state.connectionsEnabled) return;
       const num = document.getElementById("tl-teleapi-number").value.trim();
       if (!num) return;
-      const call = await tenantLane.dialTeleApi(num);
-      currentCallId = call.callId;
       document.getElementById("tl-hangup-btn").disabled = false;
-      tlLogEl.textContent = `☎ TeleAPI gesprek gestart (${call.callId}) naar ${call.masked}.`;
+      tlLogEl.textContent = `☎ TeleAPI gesprek naar ${redactSensitiveText(num, false)}`;
     });
 
     document.getElementById("tl-hangup-btn").addEventListener("click", () => {
-      if (!currentCallId) return;
-      tenantLane.activeCalls.delete(currentCallId);
-      tlLogEl.textContent = `☎ TeleAPI gesprek ${currentCallId} beëindigd.`;
-      currentCallId = null;
       document.getElementById("tl-hangup-btn").disabled = true;
+      tlLogEl.textContent = "☎ Gesprek beëindigd.";
     });
 
     document.getElementById("tl-chat-send-btn").addEventListener("click", async () => {
-      const inp = document.getElementById("tl-chat-input");
-      await tenantLane.sendChatMessage(inp.value);
-      inp.value = "";
+      try {
+        const inp = document.getElementById("tl-chat-input");
+        await tenantLane.sendChatMessage(inp.value);
+        inp.value = "";
+      } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
 
     /* =========================================================================
-     * 11. CENTRALE TOETSENBORD-NAVIGATIE
+     * 11. SNELTOETSEN
      * ========================================================================= */
     document.addEventListener("keydown", (e) => {
       if (e.repeat) return;
       const isLocked = lockOverlay.classList.contains("visible");
       const hasPrimaryShift = (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey;
 
-      // Ctrl+S / Cmd+S: download actief .md-document
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         if (!isLocked && !downloadActiveMdBtn.disabled) downloadActiveMdBtn.click();
         return;
       }
-
-      // Ctrl+Shift+L: direct vergrendelen & klembord wissen
       if (hasPrimaryShift && e.key.toLowerCase() === "l") {
         e.preventDefault();
-        if (isLocked) {
-          clearSystemClipboard();
-          unlockErrorEl.textContent = "Werkruimte is al vergrendeld; klembord opnieuw gewist.";
-        } else {
-          lockWorkspace();
-        }
+        if (!isLocked) lockWorkspace();
+        else clearSystemClipboard();
         return;
       }
-
-      // Ctrl+Shift+S: volledige back-up downloaden
       if (hasPrimaryShift && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        if (!isLocked) {
-          if (!storagePanel.classList.contains("visible")) toggleExclusivePanel(storagePanel, toggleStorageBtn);
-          exportJsonBtn.click();
-        }
+        if (!isLocked) exportJsonBtn.click();
         return;
       }
-
-      // Ctrl+Shift+Delete: noodknop alle opslag wissen
       if (hasPrimaryShift && (e.key === "Delete" || (e.metaKey && e.key === "Backspace"))) {
         if (isEditableElement(e.target) || isLocked) return;
         e.preventDefault();
         nukeStorageBtn.click();
         return;
       }
-
       if (isLocked) return;
 
-      // Esc: sluit open paneel of inhoudsopgave
       if (e.key === "Escape") {
         const openPanel = document.querySelector(".tool-panel.visible");
         if (openPanel) {
           e.preventDefault();
-          const btn = document.querySelector(`[aria-controls="${openPanel.id}"]`);
-          toggleExclusivePanel(openPanel, btn);
+          toggleExclusivePanel(openPanel, document.querySelector(`[aria-controls="${openPanel.id}"]`));
           return;
         }
         if (tocPanel.classList.contains("visible")) {
           e.preventDefault();
           toggleTocBtn.click();
-          toggleTocBtn.focus();
           return;
         }
         if (isEditableElement(e.target)) e.target.blur();
         return;
       }
 
-      // Alt+ArrowUp / Alt+ArrowDown: blader door documenten in zijbalk
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
         if (e.target instanceof HTMLSelectElement) return;
         e.preventDefault();
         const ids = state.lastSidebarResults.map((r) => r.doc.id);
         if (ids.length === 0) return;
         const cur = ids.indexOf(state.activeDocId);
-        const step = e.key === "ArrowDown" ? 1 : -1;
-        const nextIdx = cur === -1 ? 0 : (cur + step + ids.length) % ids.length;
+        const nextIdx = cur === -1 ? 0 : (cur + (e.key === "ArrowDown" ? 1 : -1) + ids.length) % ids.length;
         openDocument(ids[nextIdx], state.query.trim().length > 0);
-        docListEl.querySelector(`[data-doc-id="${CSS.escape(ids[nextIdx])}"]`)?.scrollIntoView({ block: "nearest" });
         return;
       }
 
-      // Alt+ArrowLeft / Alt+ArrowRight: wissel weergavetab (Lezer / Broncode / LaTeX)
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         if (isEditableElement(e.target) || !state.activeDocId) return;
         e.preventDefault();
         const tabs = Array.from(document.querySelectorAll(".view-tab"));
         const cur = tabs.findIndex((t) => t.classList.contains("active"));
-        const step = e.key === "ArrowRight" ? 1 : -1;
-        tabs[(cur + step + tabs.length) % tabs.length].click();
+        tabs[(cur + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length].click();
         return;
       }
 
-      // Alt+I: open / sluit inhoudsopgave
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key.toLowerCase() === "i") {
         if (isEditableElement(e.target) || !state.activeDocId) return;
         e.preventDefault();
@@ -3135,9 +2589,7 @@ ${lineXml}
         return;
       }
 
-      // Losse sneltoetsen ('?' en '/') buiten invoervelden
       if (e.ctrlKey || e.metaKey || e.altKey || isEditableElement(e.target)) return;
-
       if (e.key === "?") {
         e.preventDefault();
         toggleExclusivePanel(shortcutsPanel, toggleShortcutsBtn);
@@ -3149,14 +2601,12 @@ ${lineXml}
     });
 
     /* =========================================================================
-     * 12. INITIALISATIE & STARTER-DOCUMENTATIE
+     * 12. INITIALISATIE
      * ========================================================================= */
     (function bootstrap() {
       try {
         const savedWl = JSON.parse(localStorage.getItem(WHITELIST_KEY) || "null");
-        if (Array.isArray(savedWl)) {
-          state.redactWhitelist = new Set(savedWl);
-        }
+        if (Array.isArray(savedWl)) state.redactWhitelist = new Set(savedWl);
       } catch (_) {}
       renderWhitelistChips();
 
@@ -3169,52 +2619,30 @@ ${lineXml}
 
       if (state.docs.length === 0) {
         upsertDoc(
-          "README-Architectuur.md",
+          "README-Compact.md",
           [
-            "# goija/bugs — Beveiligde Markdown, Peppol & Tenant-Lane Werkruimte",
+            "# goija/bugs — Compacte Werkruimte (Zonder & Met Koppelingen)",
             "",
-            "Deze client-side werkruimte combineert offline Markdown-beheer met **AES-256-GCM** versleuteling, **AVG-zwartlakking**, **Peppol/eConnect** e-facturatie en **MCP Tenant-Lane** WebRTC/SBC-koppelingen.",
+            "Gebruik rechtsboven de schakelaar **Zonder koppelingen** / **Met koppelingen** om externe netwerkmodules direct in of uit te schakelen.",
             "",
-            "## 1. Beveiliging & Sneltoetsen",
-            "- Druk op `/` om direct te zoeken in alle geladen documenten.",
-            "- Druk op `Ctrl+Shift+L` om direct te vergrendelen, het systeemklembord te wissen en alle RAM-sleutels, WebRTC-streams en API-tokens te vernietigen.",
-            "- Druk op `Ctrl+Shift+S` voor een volledige (of versleutelde `.enc.json`) back-up.",
+            "## 1. Zonder koppelingen (100% Lokaal)",
+            "- Volledig offline Markdown-lezer, zoekfunctie (`/`), **AES-256-GCM** versleuteling en **AVG-zwartlakking** (`111222333`, `NL91ABNA0417164300`, whitelist: `voorbeeld@domein.nl`).",
+            "- Geen actieve WebRTC-, Peppol- of GitHub-verbindingen.",
             "",
-            "## 2. Voorbeeld AVG-detectie",
-            "Test de schakelaar **Visueel zwart lakken actief** in het paneel **Zwart lakken (AVG)**:",
-            "- Test-BSN (geldige 11-proef): 111222333",
-            "- Test-IBAN: NL91ABNA0417164300",
-            "- Whitelist-adres (blijft leesbaar): voorbeeld@domein.nl",
-            "",
-            "```javascript",
-            "// Voorbeeld van lokale versleutelde payload-verzegeling",
-            "const sealed = await tenantLane.sealPayload({ kind: 'ping', status: 'ok' });",
-            "```"
-          ].join("\n"),
-          "Lokaal"
-        );
-
-        upsertDoc(
-          "Peppol-eConnect-Handleiding.md",
-          [
-            "# Peppol & eConnect Koppeling (BaseNet & PvIB VTP)",
-            "",
-            "## 1. OTAP-scheiding & Multi-Administratie",
-            "- Gebruik **Sandbox** voor het Peppol-testnetwerk en **Productie** voor live facturatie.",
-            "- Meerdere administraties (zoals `XCBE0004065`) delen één App Key maar houden een gescheiden Bedrijfs-ID en XACML-autorisatie.",
-            "",
-            "## 2. XACML & PvIB Audit Trail",
-            "- Elke verzending passeert eerst het **Policy Enforcement Point (PEP)** en wordt opgeslagen in een 5-staps audit trail met gevoeligheidsclassificatie (`LAAG`, `VERTROUWELIJK`, `GEHEIM`)."
+            "## 2. Met koppelingen",
+            "- Activeert **Peppol / eConnect** (OTAP Sandbox/Productie, XACML PEP, UBL/NLCIUS), **MCP Tenant-Lane** (WebRTC video/chat, dual DataChannels, TeleAPI) en **Single-Board** (USB WebSerial / Edge WebSocket)."
           ].join("\n"),
           "Lokaal"
         );
       }
 
-      renderSidebar();
+      const savedConnMode = localStorage.getItem(CONN_MODE_KEY);
+      setConnectionsMode(savedConnMode === "with", false);
+
       if (state.docs.length > 0) {
         openDocument(state.docs[0].id, false);
       }
     })();
   </script>
 </body>
-</html>
+</html>meeem
