@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.github.com https://mcp.conserver.io https://api.econnect.eu https://sandbox-api.econnect.eu http://127.0.0.1:* ws://127.0.0.1:* wss://*; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src *;" />
-  <title>goija/bugs — Zoekmachine, Zwartlakpakket, Beheer, ID-Scan &amp; WebRTC/SBC</title>
+  <title>goija/bugs — Zoekmachine (Tijd/Datum), Zwartlakpakket, Beheer, ID-Scan &amp; WebRTC/SBC</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -161,6 +161,7 @@
     input[type="password"],
     input[type="search"],
     input[type="tel"],
+    input[type="datetime-local"],
     select,
     textarea {
       font-family: inherit;
@@ -299,39 +300,28 @@
       object-fit: contain;
     }
 
-    /* Uitgebreide Zoekmachine */
-    .search-results-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 0.4rem;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-
-    .search-card {
+    /* Tabellen (Zoekmachine + Beheer) */
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.71rem;
       background: var(--bg);
+    }
+
+    .perm-table th,
+    .perm-table td {
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 0.4rem 0.55rem;
-      cursor: pointer;
+      padding: 0.25rem 0.4rem;
+      text-align: center;
     }
 
-    .search-card:hover {
-      border-color: var(--accent);
+    .perm-table th:first-child,
+    .perm-table td:first-child {
+      text-align: left;
     }
 
-    .search-card-title {
-      font-weight: 700;
-      font-size: 0.74rem;
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 0.18rem;
-    }
-
-    .search-card-snippet {
-      font-size: 0.7rem;
-      color: var(--muted);
-      line-height: 1.35;
+    #adv-search-table tbody tr:hover {
+      background-color: var(--accent-soft);
     }
 
     /* Zwartlakpakket */
@@ -405,7 +395,7 @@
       background: #020617;
     }
 
-    /* Beheer & Rollen Tabel */
+    /* Beheer & Rollen Grid */
     .admin-grid {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
@@ -416,25 +406,6 @@
       .admin-grid {
         grid-template-columns: 1fr;
       }
-    }
-
-    .perm-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.71rem;
-      background: var(--bg);
-    }
-
-    .perm-table th,
-    .perm-table td {
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.4rem;
-      text-align: center;
-    }
-
-    .perm-table th:first-child,
-    .perm-table td:first-child {
-      text-align: left;
     }
 
     .audit-box {
@@ -783,36 +754,6 @@
       margin: 0.4rem 0;
     }
 
-    .code-block-wrap {
-      position: relative;
-      margin: 0.45rem 0;
-    }
-
-    .code-block-wrap > pre {
-      margin: 0;
-      padding-top: 1.55rem;
-    }
-
-    .code-actions {
-      position: absolute;
-      top: 0.24rem;
-      right: 0.3rem;
-      z-index: 2;
-      display: flex;
-      gap: 0.22rem;
-    }
-
-    .code-copy-btn {
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      line-height: 1.1;
-      padding: 0.14rem 0.38rem;
-      color: var(--muted);
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-    }
-
     mark.search-hit {
       background-color: #fde047;
       color: #0f172a;
@@ -1020,25 +961,50 @@
     </div>
   </header>
 
-  <!-- UITGEBREIDE ZOEKMACHINE PANEEL -->
+  <!-- UITGEBREIDE ZOEKMACHINE PANEEL (TIJD & DATUM OVER ALLE DATA, ZONDER VOORVERTONING) -->
   <section id="search-panel" class="tool-panel" role="region" aria-label="Uitgebreide Zoekmachine">
     <div class="panel-title-row">
-      <strong>🔍 Uitgebreide Zoekmachine ("exacte zin" · -uitsluiten · Regex · Fuzzy · Relevantie)</strong>
-      <span id="adv-search-stats" class="badge">0 treffers</span>
+      <strong>🔍 Zoekmachine op Tijd, Datum &amp; Termen (Alle data: .md · Afbeeldingen · Audit-log)</strong>
+      <span id="adv-search-stats" class="badge">0 items</span>
     </div>
+
     <div class="controls">
-      <input type="text" id="adv-search-input" placeholder='Bijv: "Riemann" -concept OR Lean (Ctrl+K)' style="flex:1; min-width:220px;" />
+      <input type="text" id="adv-search-input" placeholder='Zoekterm, "exact", -uitsluiten of regex (Ctrl+K)' style="flex:1; min-width:190px;" />
+      <select id="adv-type-filter" aria-label="Datatype">
+        <option value="all">Alle data</option>
+        <option value="doc">.md Documenten</option>
+        <option value="image">Afbeeldingen</option>
+        <option value="audit">Audit-log</option>
+      </select>
+      <label style="font-size:0.7rem;">Van: <input type="datetime-local" id="adv-date-from" /></label>
+      <label style="font-size:0.7rem;">Tot: <input type="datetime-local" id="adv-date-to" /></label>
+      <select id="adv-sort-select" aria-label="Sortering">
+        <option value="newest">Nieuwste eerst</option>
+        <option value="oldest">Oudste eerst</option>
+        <option value="matches">Meeste treffers</option>
+        <option value="title">Naam (A–Z)</option>
+      </select>
       <label><input type="checkbox" id="adv-opt-regex" /> Regex</label>
       <label><input type="checkbox" id="adv-opt-fuzzy" checked /> Fuzzy</label>
-      <label><input type="checkbox" id="adv-opt-case" /> Hoofdlettergev.</label>
-      <select id="adv-sort-select">
-        <option value="relevance">Sorteer: Relevantie</option>
-        <option value="matches">Sorteer: Treffers</option>
-        <option value="title">Sorteer: Titel (A–Z)</option>
-      </select>
+      <label><input type="checkbox" id="adv-opt-case" /> Aa</label>
       <button type="button" id="adv-search-clear-btn">Wis</button>
     </div>
-    <div id="adv-search-results" class="search-results-grid"></div>
+
+    <div style="max-height:230px; overflow-y:auto; border:1px solid var(--border); border-radius:4px;">
+      <table class="perm-table" id="adv-search-table">
+        <thead>
+          <tr>
+            <th style="width:95px;">Datum</th>
+            <th style="width:72px;">Tijd</th>
+            <th style="width:80px;">Type</th>
+            <th style="text-align:left;">Naam / Gebeurtenis</th>
+            <th style="width:155px;">Gevonden data in tekst</th>
+            <th style="width:65px;">Treffers</th>
+          </tr>
+        </thead>
+        <tbody id="adv-search-results"></tbody>
+      </table>
+    </div>
   </section>
 
   <!-- UITGEBREID ZWARTLAKPAKKET PANEEL -->
@@ -1289,7 +1255,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     <div class="shortcuts-grid">
       <div class="shortcut-group">
         <div class="shortcut-group-title">Zoeken &amp; Scherm</div>
-        <div class="shortcut-row"><span>Uitgebreide zoekmachine</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
+        <div class="shortcut-row"><span>Zoekmachine (Tijd &amp; Datum)</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
         <div class="shortcut-row"><span>Snelzoekbalk</span><kbd>/</kbd></div>
         <div class="shortcut-row"><span>Lezer beeldvullend</span><span><kbd>Alt</kbd>+<kbd>F</kbd></span></div>
       </div>
@@ -1503,10 +1469,9 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
      * ========================================================================= */
     const LOCAL_DOCS_KEY = "goija_bugs_local_docs_v1";
     const WHITELIST_KEY = "goija_bugs_redact_whitelist_v1";
-    const CONN_MODE_KEY = "goija_bugs_conn_mode_v1";
 
     const PERM_LABELS = {
-      search: "Uitgebreide Zoekmachine",
+      search: "Zoekmachine (Tijd & Datum)",
       redact: "Zwartlakpakket (AVG/Woo)",
       media: "Afbeeldingen koppelen",
       wipe_media: "Afbeeldingen wissen",
@@ -1519,7 +1484,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
 
     const state = {
       docs: [],
-      images: [], // { id, name, dataUrl, linkedDocId }
+      images: [],
       activeDocId: null,
       sourceFilter: "all",
       query: "",
@@ -1566,15 +1531,23 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     }
 
     function addAudit(msg) {
-      const ts = new Date().toLocaleTimeString("nl-NL");
-      state.auditLog.unshift(`[${ts}] (${state.auth.role}/${state.auth.user || "systeem"}) ${msg}`);
+      state.auditLog.unshift({
+        id: `aud-${crypto.randomUUID().slice(0, 6)}`,
+        timestamp: new Date().toISOString(),
+        user: state.auth.user || "systeem",
+        role: state.auth.role,
+        text: msg
+      });
       renderAuditLog();
     }
 
     function renderAuditLog() {
       const el = document.getElementById("admin-audit-log");
       if (!el) return;
-      el.innerHTML = state.auditLog.map((line) => `<div>${escapeHtml(line)}</div>`).join("") || "Nog geen gebeurtenissen.";
+      el.innerHTML = state.auditLog.map((a) => {
+        const t = new Date(a.timestamp).toLocaleString("nl-NL");
+        return `<div>[${t}] (${escapeHtml(a.role)}/${escapeHtml(a.user)}) ${escapeHtml(a.text)}</div>`;
+      }).join("") || "Nog geen gebeurtenissen.";
     }
 
     /* =========================================================================
@@ -1754,7 +1727,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     document.getElementById("admin-wipe-all-md-btn").addEventListener("click", wipeAllMd);
 
     /* =========================================================================
-     * 6. KOPPELING IMAGE (AFBEELDINGENBEHEER)
+     * 6. KOPPELING IMAGE (AFBEELDINGENBEHEER MET TIJDSTEMPEL)
      * ========================================================================= */
     document.getElementById("media-upload-btn").addEventListener("click", () => document.getElementById("media-upload-input").click());
     document.getElementById("media-upload-input").addEventListener("change", (e) => {
@@ -1765,7 +1738,8 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
             id: `img-${crypto.randomUUID().slice(0, 6)}`,
             name: file.name,
             dataUrl: reader.result,
-            linkedDocId: state.activeDocId
+            linkedDocId: state.activeDocId,
+            timestamp: new Date(file.lastModified || Date.now()).toISOString()
           });
           renderMediaGrid();
           addAudit(`Afbeelding gekoppeld: ${file.name}`);
@@ -1793,6 +1767,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
           const doc = state.docs.find((d) => d.id === state.activeDocId);
           if (!doc) return;
           doc.raw += `\n\n![${img.name}](${img.dataUrl})\n`;
+          doc.timestamp = new Date().toISOString();
           await persistLocalDocs();
           openDocument(doc.id, false);
         });
@@ -1807,7 +1782,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     }
 
     /* =========================================================================
-     * 7. UITGEBREIDE ZOEKMACHINE (EXACT, EXCLUDE, REGEX, FUZZY, RANKING)
+     * 7. ZOEKMACHINE OP TIJD & DATUM OVER ALLE DATA (ZONDER VOORVERTONING)
      * ========================================================================= */
     function levenshtein(a, b) {
       const m = a.length, n = b.length;
@@ -1838,36 +1813,102 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       return { must, exclude, exact };
     }
 
-    function buildSearchSnippet(text, regex) {
-      if (!regex) return escapeHtml(text.slice(0, 130)) + "...";
-      regex.lastIndex = 0;
-      const m = regex.exec(text);
-      const idx = m ? Math.max(0, m.index - 45) : 0;
-      const slice = escapeHtml(text.slice(idx, idx + 150));
-      return (idx > 0 ? "..." : "") + slice.replace(regex, (hit) => `<mark class="search-hit">${hit}</mark>`) + "...";
+    function extractDatesFromText(text) {
+      const str = String(text || "");
+      const matches = str.match(/\b(?:\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{2}:\d{2})\b/g);
+      return matches ? Array.from(new Set(matches)).slice(0, 4) : [];
+    }
+
+    function formatDateParts(iso) {
+      const d = new Date(iso || Date.now());
+      if (Number.isNaN(d.getTime())) return { date: "-", time: "-", ms: 0 };
+      return {
+        date: d.toLocaleDateString("nl-NL", { year: "numeric", month: "2-digit", day: "2-digit" }),
+        time: d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        ms: d.getTime()
+      };
+    }
+
+    function collectAllSearchableData() {
+      const items = [];
+
+      state.docs
+        .filter((d) => state.connectionsEnabled || d.source !== "GitHub")
+        .forEach((d) => {
+          items.push({
+            type: "doc",
+            typeLabel: ".md",
+            id: d.id,
+            title: d.name,
+            searchable: `${d.name}\n${d.raw}`,
+            timestamp: d.timestamp || new Date().toISOString(),
+            extractedDates: extractDatesFromText(d.raw),
+            onOpen: () => openDocument(d.id, true)
+          });
+        });
+
+      state.images.forEach((img) => {
+        items.push({
+          type: "image",
+          typeLabel: "Image",
+          id: img.id,
+          title: img.name,
+          searchable: img.name,
+          timestamp: img.timestamp || new Date().toISOString(),
+          extractedDates: extractDatesFromText(img.name),
+          onOpen: () => toggleExclusivePanel(document.getElementById("media-panel"), document.getElementById("toggle-media-btn"))
+        });
+      });
+
+      state.auditLog.forEach((a) => {
+        const label = `(${a.role}/${a.user}) ${a.text}`;
+        items.push({
+          type: "audit",
+          typeLabel: "Audit",
+          id: a.id,
+          title: label,
+          searchable: label,
+          timestamp: a.timestamp,
+          extractedDates: extractDatesFromText(a.text),
+          onOpen: () => toggleExclusivePanel(document.getElementById("admin-panel"), document.getElementById("toggle-admin-btn"))
+        });
+      });
+
+      return items;
     }
 
     function runAdvancedSearch() {
       const raw = document.getElementById("adv-search-input").value.trim();
+      const typeFilter = document.getElementById("adv-type-filter").value;
+      const fromVal = document.getElementById("adv-date-from").value;
+      const toVal = document.getElementById("adv-date-to").value;
+      const fromMs = fromVal ? new Date(fromVal).getTime() : null;
+      const toMs = toVal ? new Date(toVal).getTime() : null;
+
       const isRegex = document.getElementById("adv-opt-regex").checked;
       const isFuzzy = document.getElementById("adv-opt-fuzzy").checked;
       const isCase = document.getElementById("adv-opt-case").checked;
       const sortBy = document.getElementById("adv-sort-select").value;
       const flags = isCase ? "g" : "gi";
-      const resultsEl = document.getElementById("adv-search-results");
+
+      const pool = collectAllSearchableData().filter((item) => {
+        if (typeFilter !== "all" && item.type !== typeFilter) return false;
+        const ms = new Date(item.timestamp).getTime();
+        if (fromMs !== null && ms < fromMs) return false;
+        if (toMs !== null && ms > toMs) return false;
+        return true;
+      });
+
       let results = [];
 
-      const pool = state.docs.filter((d) => state.connectionsEnabled || d.source !== "GitHub");
-
       if (!raw) {
-        results = pool.map((doc) => ({ doc, score: 1, matches: 0, snippet: buildSearchSnippet(doc.raw, null) }));
+        results = pool.map((item) => ({ item, matches: 0 }));
       } else if (isRegex) {
         try {
           const re = new RegExp(raw, flags);
-          pool.forEach((doc) => {
-            const tH = (doc.name.match(re) || []).length;
-            const bH = (doc.raw.match(re) || []).length;
-            if (tH + bH > 0) results.push({ doc, score: tH * 5 + bH, matches: tH + bH, snippet: buildSearchSnippet(doc.raw, re) });
+          pool.forEach((item) => {
+            const hits = (item.searchable.match(re) || []).length;
+            if (hits > 0) results.push({ item, matches: hits });
           });
         } catch {
           document.getElementById("adv-search-stats").textContent = "Ongeldige regex";
@@ -1876,55 +1917,68 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       } else {
         const { must, exclude, exact } = parseAdvQuery(raw);
         const terms = [...exact, ...must];
-        pool.forEach((doc) => {
-          const hayTitle = isCase ? doc.name : doc.name.toLowerCase();
-          const hayBody = isCase ? doc.raw : doc.raw.toLowerCase();
+
+        pool.forEach((item) => {
+          const hay = isCase ? item.searchable : item.searchable.toLowerCase();
           for (const ex of exclude) {
-            const n = isCase ? ex : ex.toLowerCase();
-            if (hayTitle.includes(n) || hayBody.includes(n)) return;
+            if (hay.includes(isCase ? ex : ex.toLowerCase())) return;
           }
-          let score = 0, matches = 0;
+          let matches = 0;
           for (const term of terms) {
             const n = isCase ? term : term.toLowerCase();
             const re = new RegExp(escapeRegex(n), flags);
-            const tH = (doc.name.match(re) || []).length;
-            const bH = (doc.raw.match(re) || []).length;
-            if (tH + bH > 0) { score += tH * 5 + bH; matches += tH + bH; }
+            const hits = (item.searchable.match(re) || []).length;
+            if (hits > 0) matches += hits;
             else if (isFuzzy && term.length >= 4) {
-              if (hayBody.split(/\W+/).some((w) => w.length >= 4 && levenshtein(w, n) <= 1)) { score += 0.5; matches += 1; }
+              if (hay.split(/\W+/).some((w) => w.length >= 4 && levenshtein(w, n) <= 1)) matches += 1;
             }
           }
-          if (matches > 0 || terms.length === 0) {
-            const hlRe = terms.length ? new RegExp(terms.map(escapeRegex).join("|"), flags) : null;
-            results.push({ doc, score, matches, snippet: buildSearchSnippet(doc.raw, hlRe) });
-          }
+          if (matches > 0 || terms.length === 0) results.push({ item, matches });
         });
       }
 
-      if (sortBy === "relevance") results.sort((a, b) => b.score - a.score);
+      if (sortBy === "newest") results.sort((a, b) => new Date(b.item.timestamp) - new Date(a.item.timestamp));
+      if (sortBy === "oldest") results.sort((a, b) => new Date(a.item.timestamp) - new Date(b.item.timestamp));
       if (sortBy === "matches") results.sort((a, b) => b.matches - a.matches);
-      if (sortBy === "title") results.sort((a, b) => a.doc.name.localeCompare(b.doc.name));
+      if (sortBy === "title") results.sort((a, b) => a.item.title.localeCompare(b.item.title));
 
-      document.getElementById("adv-search-stats").textContent = `${results.length} document(en)`;
-      resultsEl.innerHTML = "";
-      results.forEach(({ doc, matches, snippet }) => {
-        const card = document.createElement("div");
-        card.className = "search-card";
-        card.innerHTML = `<div class="search-card-title"><span>${escapeHtml(doc.name)}</span><span class="badge">${matches}</span></div><div class="search-card-snippet">${snippet}</div>`;
-        card.addEventListener("click", () => {
-          state.query = raw.replace(/[-"]/g, "").split(/\s+/)[0] || "";
-          openDocument(doc.id, true);
+      document.getElementById("adv-search-stats").textContent = `${results.length} item(s)`;
+      const tbody = document.getElementById("adv-search-results");
+      tbody.innerHTML = "";
+
+      results.forEach(({ item, matches }) => {
+        const dt = formatDateParts(item.timestamp);
+        const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        tr.innerHTML = `
+          <td style="font-family:var(--font-mono);">${dt.date}</td>
+          <td style="font-family:var(--font-mono);">${dt.time}</td>
+          <td><span class="badge">${escapeHtml(item.typeLabel)}</span></td>
+          <td style="text-align:left;">${escapeHtml(item.title)}</td>
+          <td style="font-family:var(--font-mono); color:var(--muted);">${escapeHtml(item.extractedDates.join(", ") || "—")}</td>
+          <td>${matches}</td>
+        `;
+        tr.addEventListener("click", () => {
+          if (item.type === "doc") state.query = raw.replace(/[-"]/g, "").split(/\s+/)[0] || "";
+          item.onOpen();
         });
-        resultsEl.appendChild(card);
+        tbody.appendChild(tr);
       });
     }
 
-    ["adv-search-input", "adv-opt-regex", "adv-opt-fuzzy", "adv-opt-case", "adv-sort-select"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", runAdvancedSearch);
-      document.getElementById(id).addEventListener("change", runAdvancedSearch);
+    ["adv-search-input", "adv-type-filter", "adv-date-from", "adv-date-to", "adv-opt-regex", "adv-opt-fuzzy", "adv-opt-case", "adv-sort-select"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", runAdvancedSearch);
+        el.addEventListener("change", runAdvancedSearch);
+      }
     });
+
     document.getElementById("adv-search-clear-btn").addEventListener("click", () => {
       document.getElementById("adv-search-input").value = "";
+      document.getElementById("adv-type-filter").value = "all";
+      document.getElementById("adv-date-from").value = "";
+      document.getElementById("adv-date-to").value = "";
       runAdvancedSearch();
     });
 
@@ -2076,6 +2130,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       const doc = state.docs.find((d) => d.id === state.activeDocId);
       if (!doc || !window.confirm(`Actief document '${doc.name}' definitief zwartlakken?`)) return;
       doc.raw = redactSensitiveText(doc.raw, false);
+      doc.timestamp = new Date().toISOString();
       await persistLocalDocs();
       openDocument(doc.id, false);
       addAudit(`Definitief zwartgelakt: ${doc.name}`);
@@ -2083,7 +2138,8 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
 
     document.getElementById("perm-redact-all-btn").addEventListener("click", async () => {
       if (!window.confirm("Alle documenten definitief zwartlakken?")) return;
-      state.docs.forEach((d) => { d.raw = redactSensitiveText(d.raw, false); });
+      const now = new Date().toISOString();
+      state.docs.forEach((d) => { d.raw = redactSensitiveText(d.raw, false); d.timestamp = now; });
       await persistLocalDocs();
       if (state.activeDocId) openDocument(state.activeDocId, false);
       addAudit("Alle documenten definitief zwartgelakt");
@@ -2130,11 +2186,25 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     const docListEl = document.getElementById("doc-list");
     const redactVisualToggle = document.getElementById("redact-visual-toggle");
 
-    function upsertDoc(name, raw, source = "Lokaal") {
+    function upsertDoc(name, raw, source = "Lokaal", timestamp = null) {
       const cleanName = String(name || "naamloos.md").trim();
+      const ts = timestamp ? new Date(timestamp).toISOString() : new Date().toISOString();
       const existing = state.docs.find((d) => d.name.toLowerCase() === cleanName.toLowerCase());
-      if (existing) { existing.raw = raw; existing.words = countWords(raw); existing.source = source; return existing; }
-      const entry = { id: `doc-${slugify(cleanName)}-${crypto.randomUUID().slice(0, 6)}`, name: cleanName, source, raw, words: countWords(raw) };
+      if (existing) {
+        existing.raw = raw;
+        existing.words = countWords(raw);
+        existing.source = source;
+        existing.timestamp = ts;
+        return existing;
+      }
+      const entry = {
+        id: `doc-${slugify(cleanName)}-${crypto.randomUUID().slice(0, 6)}`,
+        name: cleanName,
+        source,
+        raw,
+        words: countWords(raw),
+        timestamp: ts
+      };
       state.docs.push(entry);
       return entry;
     }
@@ -2218,7 +2288,11 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
 
     async function persistLocalDocs() {
       if (state.security.level === "heavy") return;
-      try { localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(state.docs.map((d) => ({ name: d.name, source: d.source, raw: d.raw })))); } catch (_) {}
+      try {
+        localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(state.docs.map((d) => ({
+          name: d.name, source: d.source, raw: d.raw, timestamp: d.timestamp
+        }))));
+      } catch (_) {}
     }
 
     /* =========================================================================
@@ -2297,7 +2371,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     document.getElementById("import-files-btn").addEventListener("click", () => importInput.click());
     importInput.addEventListener("change", async (e) => {
       for (const file of Array.from(e.target.files || [])) {
-        const doc = upsertDoc(file.name, await file.text(), "Lokaal");
+        const doc = upsertDoc(file.name, await file.text(), "Lokaal", file.lastModified);
         await persistLocalDocs();
         renderSidebar();
         openDocument(doc.id, false);
@@ -2337,6 +2411,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
         if (!hasPerm("search")) return;
         const p = document.getElementById("search-panel");
         if (!p.classList.contains("visible")) toggleExclusivePanel(p, document.getElementById("toggle-search-btn"));
+        runAdvancedSearch();
         document.getElementById("adv-search-input").focus();
       } else if (e.altKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
@@ -2358,7 +2433,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     (function bootstrap() {
       try {
         const saved = JSON.parse(localStorage.getItem(LOCAL_DOCS_KEY) || "null");
-        if (Array.isArray(saved)) saved.forEach((d) => upsertDoc(d.name, d.raw, d.source || "Lokaal"));
+        if (Array.isArray(saved)) saved.forEach((d) => upsertDoc(d.name, d.raw, d.source || "Lokaal", d.timestamp));
       } catch (_) {}
 
       if (state.docs.length === 0) {
@@ -2366,6 +2441,8 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
           "README-LaTeX-Lean4.md",
           [
             "# goija/bugs — LaTeX, Lean 4, Zwartlakpakket & Beheer",
+            "",
+            "Datum notitie: 2026-11-30 16:20",
             "",
             "## 1. Wiskunde in LaTeX (100% Offline)",
             "$$\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s} = \\prod_{p} \\frac{1}{1 - p^{-s}}$$",
@@ -2380,7 +2457,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
         );
       }
 
-      setConnectionsMode(localStorage.getItem(CONN_MODE_KEY) === "with");
+      setConnectionsMode(false);
       if (state.docs.length > 0) openDocument(state.docs[0].id, false);
       renderMediaGrid();
       renderAuditLog();
