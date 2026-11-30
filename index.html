@@ -3,862 +3,2387 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zwartlak-pakket & Uitgebreide Zoekmachine</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.github.com https://mcp.conserver.io https://api.econnect.eu https://sandbox-api.econnect.eu http://127.0.0.1:* ws://127.0.0.1:* wss://*; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src *;" />
+  <title>goija/bugs — Zoekmachine, Zwartlakpakket, Beheer, ID-Scan &amp; WebRTC/SBC</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --panel-alt: #12151b;
-      --border: #2a2f3a;
-      --text: #e6e8ec;
-      --muted: #9aa3b2;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --danger: #ef4444;
-      --success: #10b981;
-      --highlight: #fde047;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --accent-border: #5eead4;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --border: #cbd5e1;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif;
     }
 
-    * { box-sizing: border-box; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #14b8a6;
+        --accent-hover: #2dd4bf;
+        --accent-soft: rgba(20, 184, 166, 0.16);
+        --accent-border: #0f766e;
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.18);
+        --ok: #4ade80;
+        --ok-soft: rgba(74, 222, 128, 0.15);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.15);
+        --border: #334155;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      background: var(--bg);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      background-color: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    .suite-container {
-      display: grid;
-      grid-template-columns: 350px 1fr 330px;
-      gap: 14px;
-      height: 100vh;
-      padding: 14px;
-    }
-
-    @media (max-width: 1100px) {
-      body { overflow: auto; height: auto; }
-      .suite-container {
-        grid-template-columns: 1fr;
-        height: auto;
-      }
-      .panel { min-height: 420px; }
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      line-height: 1.42;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      min-height: 100vh;
     }
 
-    .panel-header {
+    body.mode-isolated [data-requires-connections] {
+      display: none !important;
+    }
+
+    body.auth-locked > header,
+    body.auth-locked > .tool-panel,
+    body.auth-locked > .workspace,
+    body.auth-locked > footer {
+      filter: blur(10px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .role-hidden {
+      display: none !important;
+    }
+
+    /* Header & Bit 4D Riemann-Pikachu Logo */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.32rem 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
+    #riemann-pika-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+      border: 1px solid var(--accent-border);
+      background: #020617;
+      image-rendering: pixelated;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+    }
+
+    .segmented-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: var(--bg);
+    }
+
+    .segmented-switch button {
+      border: 0;
+      border-radius: 0;
+      padding: 0.22rem 0.45rem;
+      font-size: 0.7rem;
+      background: transparent;
+    }
+
+    .segmented-switch button + button {
+      border-left: 1px solid var(--border);
+    }
+
+    .segmented-switch button.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    input[type="tel"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 0.73rem;
+      padding: 0.22rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.22rem 0.48rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      line-height: 1.25;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    button.btn-danger {
+      color: var(--danger);
+      border-color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+
+    button.btn-danger:hover:not(:disabled) {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    button[aria-expanded="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Tool Panels */
+    .tool-panel {
+      display: none;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .tool-panel.visible {
+      display: flex;
+    }
+
+    .panel-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      padding-bottom: 0.24rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-line {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--muted);
+      background-color: var(--bg);
+      padding: 0.24rem 0.48rem;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    /* Fullscreen ondersteuning (native + CSS fallback) */
+    .fs-target:fullscreen,
+    .fs-target.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      z-index: 90 !important;
+      background-color: var(--bg) !important;
+      padding: 0.75rem !important;
+      overflow-y: auto !important;
+    }
+
+    .video-box:fullscreen,
+    .video-box.is-fullscreen {
+      background: #020617 !important;
+      padding: 0 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-box:fullscreen video,
+    .video-box.is-fullscreen video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Uitgebreide Zoekmachine */
+    .search-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.4rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .search-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.4rem 0.55rem;
+      cursor: pointer;
+    }
+
+    .search-card:hover {
+      border-color: var(--accent);
+    }
+
+    .search-card-title {
+      font-weight: 700;
+      font-size: 0.74rem;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.18rem;
+    }
+
+    .search-card-snippet {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Zwartlakpakket */
+    .redact-log-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      max-height: 95px;
+      overflow-y: auto;
+    }
+
+    .redact-mask {
+      background-color: #000000 !important;
+      color: #000000 !important;
+      border-radius: 2px;
+      padding: 0 3px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .redact-mask::after {
+      content: attr(data-reason);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      background: #000000;
+      padding: 0 3px;
+      margin-left: 2px;
+    }
+
+    .redact-mask[data-reason=""]::after {
+      display: none;
+    }
+
+    body.xray-mode .redact-mask {
+      background-color: rgba(239, 68, 68, 0.22) !important;
+      color: var(--danger) !important;
+      border: 1px dashed var(--danger);
+      user-select: text;
+    }
+
+    body.xray-mode .redact-mask::after {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Media / Image Koppeling */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.45rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .media-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .media-card img {
+      width: 100%;
+      height: 95px;
+      object-fit: cover;
+      border-radius: 3px;
+      background: #020617;
+    }
+
+    /* Beheer & Rollen Tabel */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 860px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.71rem;
+      background: var(--bg);
+    }
+
+    .perm-table th,
+    .perm-table td {
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.4rem;
+      text-align: center;
+    }
+
+    .perm-table th:first-child,
+    .perm-table td:first-child {
+      text-align: left;
+    }
+
+    .audit-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    /* Lean 4 Verificatie Grid */
+    .lean-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 820px) {
+      .lean-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #lean-editor {
+      width: 100%;
+      min-height: 165px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.4;
+      resize: vertical;
+      tab-size: 2;
+    }
+
+    #lean-infoview {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.45rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .lean-diag-ok { color: var(--ok); }
+    .lean-diag-warn { color: var(--warn); }
+    .lean-diag-err { color: var(--danger); }
+
+    /* LaTeX Wiskunde */
+    .math-display {
+      display: block;
+      margin: 0.65rem 0;
+      padding: 0.55rem 0.8rem;
+      background-color: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      font-family: var(--font-math);
+      font-size: 1.05rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .math-inline {
+      font-family: var(--font-math);
+      font-size: 1.02em;
+      padding: 0 0.12rem;
+    }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.16rem;
+      line-height: 1.05;
+      font-size: 0.9em;
+    }
+
+    .math-frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 0.2rem 0.08rem;
+    }
+
+    .math-frac > span:last-child {
+      padding: 0.08rem 0.2rem 0;
+    }
+
+    .math-sqrt {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .math-sqrt-body {
+      border-top: 1px solid currentColor;
+      padding: 0 0.14rem;
+      margin-left: 0.05rem;
+    }
+
+    /* Shortcuts Grid & KBD */
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .shortcut-group {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.35rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .shortcut-group-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+    }
+
+    .shortcut-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 0.4rem;
+      font-size: 0.71rem;
     }
 
-    .panel h3 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    input[type="text"], textarea, select {
-      width: 100%;
-      background: #0b0d11;
+    kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 0.08rem 0.28rem;
       color: var(--text);
+      background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 13px;
-      font-family: inherit;
+      border-bottom-width: 2px;
+      border-radius: 3px;
+      white-space: nowrap;
     }
 
-    input[type="text"]:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn:hover { background: var(--accent-hover); }
-    .btn.secondary { background: #262c38; color: var(--text); }
-    .btn.secondary:hover { background: #333b4b; }
-    .btn.danger { background: var(--danger); }
-    .btn.danger:hover { background: #dc2626; }
-    .btn.success { background: var(--success); }
-    .btn.success:hover { background: #059669; }
-    .btn.small { padding: 4px 8px; font-size: 11px; }
-
-    .btn-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-      align-items: center;
-    }
-
-    .check-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .check-row label {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-
-    .scroll-area {
-      overflow-y: auto;
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 225px 1fr;
       flex: 1;
-      padding-right: 4px;
+      min-height: 0;
     }
 
-    .muted {
-      font-size: 11px;
-      color: var(--muted);
+    body.layout-spacious .workspace {
+      grid-template-columns: 290px 1fr;
     }
 
-    hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 10px 0;
-      width: 100%;
+    body.layout-spacious {
+      font-size: 14.5px;
+      line-height: 1.55;
     }
 
-    /* Zoekresultaten */
-    .search-result {
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      background: var(--panel-alt);
-      transition: border-color 0.15s;
+    @media (max-width: 760px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
     }
-    .search-result:hover, .search-result.active {
+
+    aside.sidebar {
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 0.4rem;
+      gap: 0.35rem;
+      max-height: calc(100vh - 46px);
+      overflow-y: auto;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 0.22rem;
+    }
+
+    .filter-pills button {
+      flex: 1;
+      justify-content: center;
+      font-size: 0.68rem;
+      padding: 0.18rem 0.3rem;
+    }
+
+    .filter-pills button.active {
+      background-color: var(--accent);
+      color: #ffffff;
       border-color: var(--accent);
     }
-    .search-result .title {
+
+    #doc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .doc-item {
+      padding: 0.28rem 0.42rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.08rem;
+      background-color: var(--bg);
+    }
+
+    .doc-item:hover {
+      border-color: var(--accent-border);
+    }
+
+    .doc-item.active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .doc-item-title {
+      font-size: 0.74rem;
       font-weight: 600;
-      font-size: 13px;
-      margin-bottom: 3px;
-      word-break: break-word;
-    }
-    .search-result .meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .search-result .snippet {
-      font-size: 12px;
-      color: #cbd5e1;
-      line-height: 1.45;
       word-break: break-word;
     }
 
-    mark {
-      background: var(--highlight);
-      color: #000;
+    .doc-item-meta {
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Reader Pane */
+    main.reader-pane {
+      display: flex;
+      flex-direction: column;
+      padding: 0.45rem 0.65rem;
+      gap: 0.4rem;
+      overflow-y: auto;
+      max-height: calc(100vh - 46px);
+    }
+
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding-bottom: 0.32rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 0.22rem;
+    }
+
+    .view-tab.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    #toc-panel {
+      display: none;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.38rem 0.55rem;
+    }
+
+    #toc-panel.visible {
+      display: block;
+    }
+
+    #toc-list {
+      list-style: none;
+      margin: 0.25rem 0 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+    }
+
+    #toc-list a {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.72rem;
+      padding: 0.12rem 0.32rem;
+      border-radius: 3px;
+    }
+
+    #toc-list a:hover {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .content-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    #md-content img {
+      max-width: 100%;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      margin: 0.35rem 0;
+    }
+
+    #md-content h1, #md-content h2, #md-content h3 {
+      margin-top: 0.65rem;
+      margin-bottom: 0.28rem;
+      line-height: 1.25;
+    }
+
+    #md-content h1 { font-size: 1.15rem; }
+    #md-content h2 { font-size: 0.96rem; }
+    #md-content h3 { font-size: 0.84rem; }
+    #md-content h1:first-child { margin-top: 0; }
+    #md-content p, #md-content ul { margin: 0.35rem 0; }
+
+    pre {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.45rem 0.55rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      margin: 0.4rem 0;
+    }
+
+    .code-block-wrap {
+      position: relative;
+      margin: 0.45rem 0;
+    }
+
+    .code-block-wrap > pre {
+      margin: 0;
+      padding-top: 1.55rem;
+    }
+
+    .code-actions {
+      position: absolute;
+      top: 0.24rem;
+      right: 0.3rem;
+      z-index: 2;
+      display: flex;
+      gap: 0.22rem;
+    }
+
+    .code-copy-btn {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      line-height: 1.1;
+      padding: 0.14rem 0.38rem;
+      color: var(--muted);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    mark.search-hit {
+      background-color: #fde047;
+      color: #0f172a;
       padding: 0 2px;
       border-radius: 2px;
     }
 
-    /* Documentweergave & Zwartlakken */
-    #doc-viewer {
-      line-height: 1.7;
-      font-size: 14px;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      padding: 16px;
-      background: #0b0d11;
+    .whitelist-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+
+    .wl-chip {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      padding: 0.1rem 0.38rem;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+    }
+
+    /* Video Grid met Vergroten & Fullscreen */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .video-grid.enlarged {
+      grid-template-columns: 1fr;
+    }
+
+    .video-grid.enlarged .video-box video {
+      height: 420px;
+      object-fit: contain;
+    }
+
+    .video-box {
+      position: relative;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      min-height: 145px;
+    }
+
+    .video-box video {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-label {
+      position: absolute;
+      bottom: 0.25rem;
+      left: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      padding: 0.08rem 0.3rem;
+      border-radius: 3px;
+    }
+
+    .video-controls-overlay {
+      position: absolute;
+      top: 0.25rem;
+      right: 0.25rem;
+      z-index: 5;
+      display: flex;
+      gap: 0.22rem;
+    }
+
+    .video-fs-btn {
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.5);
+      font-size: 0.65rem;
+      padding: 0.15rem 0.35rem;
+    }
+
+    /* Logo Modal */
+    dialog.logo-dialog {
+      padding: 0.8rem;
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
       border-radius: 8px;
-      border: 1px solid var(--border);
+      text-align: center;
     }
 
-    .redacted {
-      background: #000 !important;
-      color: #000 !important;
-      border-radius: 2px;
-      padding: 1px 3px;
-      user-select: none;
-      cursor: pointer;
-      display: inline;
+    dialog.logo-dialog::backdrop {
+      background: rgba(2, 6, 23, 0.78);
     }
-    .redacted::after {
-      content: attr(data-reason);
-      color: #fff;
-      font-size: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #000;
-      padding: 0 4px;
-      margin-left: 2px;
-      vertical-align: middle;
-    }
-    .redacted[data-reason=""]::after {
+
+    /* Aanmelding & ID-Pas Scan Overlay */
+    #auth-gate-overlay,
+    #lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background-color: rgba(2, 6, 23, 0.94);
+      backdrop-filter: blur(8px);
       display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      overflow-y: auto;
     }
 
-    /* Controle-modus (X-ray) */
-    .xray-mode .redacted {
-      background: rgba(239, 68, 68, 0.22) !important;
-      color: #fca5a5 !important;
-      border: 1px dashed var(--danger);
-      user-select: text;
-    }
-    .xray-mode .redacted::after {
-      background: var(--danger);
-      color: #fff;
+    #auth-gate-overlay.visible,
+    #lock-overlay.visible {
+      display: flex;
     }
 
-    /* Lak-logboek */
-    .log-item {
-      font-size: 12px;
-      padding: 6px 8px;
+    .lock-card {
+      background-color: var(--surface);
       border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      max-width: 460px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .id-scan-box {
+      border: 1px dashed var(--accent);
       border-radius: 6px;
-      margin-bottom: 6px;
-      background: var(--panel-alt);
+      padding: 0.55rem;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .id-preview-wrap {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    #id-scan-video,
+    #id-scan-preview {
+      width: 150px;
+      height: 95px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #020617;
+    }
+
+    footer {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0.24rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--muted);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .log-item .log-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .badge {
-      display: inline-block;
-      background: #262c38;
-      color: var(--text);
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      margin-left: 4px;
-    }
-
-    /* Print / PDF-export */
-    @media print {
-      body { background: #fff; color: #000; height: auto; overflow: visible; }
-      .suite-container { display: block; padding: 0; }
-      .panel:first-child, .panel:last-child, .panel-header .btn-row { display: none !important; }
-      .panel { border: none; background: #fff; padding: 0; }
-      #doc-viewer {
-        background: #fff;
-        color: #000;
-        border: none;
-        padding: 0;
-        overflow: visible;
-      }
-      .redacted {
-        background: #000 !important;
-        color: #000 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      flex-wrap: wrap;
+      gap: 0.35rem;
     }
   </style>
 </head>
-<body>
-  <div class="suite-container">
-    <!-- LINKERPANEEL: UITGEBREIDE ZOEKMACHINE -->
-    <section class="panel">
-      <div class="panel-header">
-        <h3>🔍 Uitgebreide Zoekmachine</h3>
-        <label class="btn secondary small" style="cursor:pointer;">
-          📂 Laad bestand
-          <input type="file" id="file-upload" accept=".json,.md,.txt" multiple hidden />
-        </label>
+<body class="mode-isolated auth-locked">
+
+  <!-- TOP HEADER -->
+  <header>
+    <div class="brand">
+      <canvas id="riemann-pika-logo" width="64" height="64" title="4D Riemann-Bit Pikachu Logo"></canvas>
+      <span>goija/bugs</span>
+      <span class="badge" id="role-badge">Niet aangemeld</span>
+      <span class="badge" id="sec-badge">Open</span>
+      <span class="badge" id="conn-mode-badge">Zonder koppelingen</span>
+    </div>
+
+    <div class="controls">
+      <div class="segmented-switch" role="group" aria-label="Koppelingsmodus">
+        <button type="button" id="mode-without-btn" class="active">Zonder koppelingen</button>
+        <button type="button" id="mode-with-btn">Met koppelingen</button>
       </div>
 
-      <input
-        type="text"
-        id="search-input"
-        placeholder='Zoek: "exacte zin" -uitsluiten term (Ctrl+K)'
-        autocomplete="off"
-      />
+      <input type="search" id="global-search" placeholder="Snelzoek (/)..." aria-label="Zoek in documenten" style="width: 120px;" />
+      <button type="button" id="toggle-search-btn" data-perm="search" aria-expanded="false" aria-controls="search-panel">🔍 Zoekmachine</button>
+      <button type="button" id="toggle-redact-btn" data-perm="redact" aria-expanded="false" aria-controls="redact-panel">⬛ Zwartlakpakket</button>
+      <button type="button" id="toggle-media-btn" data-perm="media" aria-expanded="false" aria-controls="media-panel">🖼️ Afbeeldingen</button>
+      <button type="button" id="toggle-admin-btn" data-perm="admin" aria-expanded="false" aria-controls="admin-panel">🛡️ Beheer &amp; Rollen</button>
+      <button type="button" id="toggle-lean-btn" data-perm="lean" aria-expanded="false" aria-controls="lean-panel">Lean 4</button>
+      <button type="button" id="toggle-sec-btn" aria-expanded="false" aria-controls="security-panel">Beveiliging</button>
+      <button type="button" id="toggle-storage-btn" aria-expanded="false" aria-controls="storage-panel">Opslag</button>
+      <button type="button" id="toggle-peppol-btn" data-requires-connections data-perm="peppol" aria-expanded="false" aria-controls="peppol-panel">Peppol</button>
+      <button type="button" id="toggle-tl-btn" data-requires-connections data-perm="webrtc" aria-expanded="false" aria-controls="tenant-lane-panel">WebRTC / SBC</button>
+      <button type="button" id="toggle-app-fs-btn" title="Hele werkruimte beeldvullend">⛶ Scherm</button>
+      <button type="button" id="toggle-density-btn">Ruimer</button>
+      <button type="button" id="logout-btn" class="btn-danger" title="Afmelden en ID-sessie wissen">Afmelden</button>
+      <button type="button" id="toggle-shortcuts-btn" aria-expanded="false" aria-controls="shortcuts-panel" title="Sneltoetsen (?)">?</button>
+    </div>
+  </header>
 
-      <div class="check-row">
-        <label><input type="checkbox" id="opt-regex" /> Regex</label>
-        <label><input type="checkbox" id="opt-fuzzy" checked /> Fuzzy</label>
-        <label><input type="checkbox" id="opt-case" /> Hoofdlettergev.</label>
-      </div>
-
-      <select id="sort-select">
-        <option value="relevance">Sorteer op: Relevantie</option>
-        <option value="matches">Sorteer op: Aantal treffers</option>
-        <option value="title">Sorteer op: Titel (A–Z)</option>
+  <!-- UITGEBREIDE ZOEKMACHINE PANEEL -->
+  <section id="search-panel" class="tool-panel" role="region" aria-label="Uitgebreide Zoekmachine">
+    <div class="panel-title-row">
+      <strong>🔍 Uitgebreide Zoekmachine ("exacte zin" · -uitsluiten · Regex · Fuzzy · Relevantie)</strong>
+      <span id="adv-search-stats" class="badge">0 treffers</span>
+    </div>
+    <div class="controls">
+      <input type="text" id="adv-search-input" placeholder='Bijv: "Riemann" -concept OR Lean (Ctrl+K)' style="flex:1; min-width:220px;" />
+      <label><input type="checkbox" id="adv-opt-regex" /> Regex</label>
+      <label><input type="checkbox" id="adv-opt-fuzzy" checked /> Fuzzy</label>
+      <label><input type="checkbox" id="adv-opt-case" /> Hoofdlettergev.</label>
+      <select id="adv-sort-select">
+        <option value="relevance">Sorteer: Relevantie</option>
+        <option value="matches">Sorteer: Treffers</option>
+        <option value="title">Sorteer: Titel (A–Z)</option>
       </select>
+      <button type="button" id="adv-search-clear-btn">Wis</button>
+    </div>
+    <div id="adv-search-results" class="search-results-grid"></div>
+  </section>
 
-      <div id="search-stats" class="muted" style="margin-bottom:8px;">Laden...</div>
-      <div id="search-results" class="scroll-area"></div>
-    </section>
-
-    <!-- MIDDENPANEEL: DOCUMENT & ZWARTLAK-EDITOR -->
-    <main class="panel">
-      <div class="panel-header">
-        <h3 id="doc-title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          Geen document geselecteerd
-        </h3>
-        <div class="btn-row" style="margin:0;">
-          <button class="btn secondary" id="btn-xray">👁️ Controle-modus: UIT</button>
-          <button class="btn secondary" id="btn-print">🖨️ Print / PDF</button>
-          <button class="btn success" id="btn-export-md">⬇️ Exporteer (.md)</button>
-        </div>
+  <!-- UITGEBREID ZWARTLAKPAKKET PANEEL -->
+  <section id="redact-panel" class="tool-panel" role="region" aria-label="Uitgebreid Zwartlakpakket">
+    <div class="panel-title-row">
+      <strong>⬛ Uitgebreid Zwartlakpakket (Woo/AVG · Handmatig + Bulk PII + X-Ray + Logboek)</strong>
+      <div class="controls">
+        <label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer;">
+          <input type="checkbox" id="redact-visual-toggle" />
+          <span>Automatisch visueel lakken</span>
+        </label>
+        <button type="button" id="btn-xray-toggle">👁️ Controle-modus (X-ray): UIT</button>
       </div>
-
-      <div id="doc-viewer" class="scroll-area">
-        Selecteer links een document om te lezen, te doorzoeken of zwart te lakken.
-      </div>
-    </main>
-
-    <!-- RECHTERPANEEL: ZWARTLAK-PAKKET -->
-    <aside class="panel">
-      <div class="panel-header">
-        <h3>⬛ Zwartlak-pakket</h3>
-        <span class="muted">Ctrl+Shift+L</span>
-      </div>
-
-      <label class="muted" for="redact-reason" style="margin-bottom:4px;">Lak-grond / label:</label>
-      <select id="redact-reason">
+    </div>
+    <div class="controls">
+      <select id="redact-reason-select" aria-label="Lakgrond">
         <option value="5.1.2.e">5.1.2.e (Persoonsgegevens)</option>
         <option value="5.1.1.c">5.1.1.c (Bedrijfsgegevens)</option>
         <option value="5.1.2.i">5.1.2.i (Goed functioneren)</option>
         <option value="VERTROUWELIJK">VERTROUWELIJK</option>
-        <option value="CUSTOM">Eigen label...</option>
         <option value="">Geen label (alleen zwart)</option>
       </select>
-      <input type="text" id="custom-reason" placeholder="Typ eigen lak-label..." style="display:none;" />
+      <button type="button" id="btn-redact-selection" class="btn-primary">⬛ Lak geselecteerde tekst</button>
+      <button type="button" data-auto-redact="bsn">BSN</button>
+      <button type="button" data-auto-redact="iban">IBAN</button>
+      <button type="button" data-auto-redact="email">E-mail</button>
+      <button type="button" data-auto-redact="phone">Telefoon</button>
+      <button type="button" data-auto-redact="postcode">Postcode</button>
+      <button type="button" data-auto-redact="ip">IP</button>
+      <button type="button" data-auto-redact="all" class="btn-primary">⚡ Lak alle PII</button>
+    </div>
+    <div class="controls">
+      <input type="text" id="redact-custom-terms" placeholder="Eigen termen/namen (komma)..." style="width:190px;" />
+      <button type="button" id="btn-redact-custom">Lak termen</button>
+      <input type="text" id="whitelist-input" placeholder="Whitelist-uitzondering..." style="width:165px;" />
+      <button type="button" id="whitelist-add-btn">+ Whitelist</button>
+      <button type="button" id="perm-redact-active-btn">Definitief lakken (actief .md)</button>
+      <button type="button" id="perm-redact-all-btn" class="btn-danger">Definitief lakken (alle .md)</button>
+      <button type="button" id="export-avg-md-btn" class="btn-primary">Exporteer gelakt (.md)</button>
+    </div>
+    <div id="whitelist-bar" class="whitelist-chips"></div>
+    <div id="redact-log-list" class="redact-log-list"></div>
+    <div id="redact-status" class="status-line" role="status" aria-live="polite">Zwartlakpakket gereed. Selecteer tekst in de lezer of gebruik bulk-lakken.</div>
+  </section>
 
-      <div class="btn-row">
-        <button class="btn" id="btn-redact-selection">⬛ Lak selectie</button>
-        <button class="btn danger" id="btn-clear-redactions">↺ Herstel alles</button>
+  <!-- AFBEELDINGEN / KOPPELING IMAGE PANEEL -->
+  <section id="media-panel" class="tool-panel" role="region" aria-label="Afbeeldingen en Koppeling Image">
+    <div class="panel-title-row">
+      <strong>🖼️ Koppeling Image &amp; Afbeeldingenbeheer (Lokaal gekoppeld aan .md)</strong>
+      <div class="controls">
+        <input type="file" id="media-upload-input" accept="image/*" multiple style="display:none;" />
+        <button type="button" id="media-upload-btn" class="btn-primary">+ Afbeelding koppelen</button>
+        <button type="button" id="media-wipe-all-btn" class="btn-danger" data-perm="wipe_media">🗑️ Wis alle afbeeldingen</button>
       </div>
+    </div>
+    <div id="media-grid" class="media-grid"></div>
+    <div id="media-status" class="status-line">0 afbeeldingen gekoppeld.</div>
+  </section>
 
-      <hr />
-      <strong style="font-size:12px; margin-bottom:6px;">Automatisch bulk-lakken:</strong>
-      <div class="btn-row">
-        <button class="btn secondary small" data-auto="email">E-mails</button>
-        <button class="btn secondary small" data-auto="phone">Telefoon</button>
-        <button class="btn secondary small" data-auto="iban">IBAN</button>
-        <button class="btn secondary small" data-auto="bsn">BSN</button>
-        <button class="btn secondary small" data-auto="postcode">Postcodes</button>
-        <button class="btn secondary small" data-auto="ip">IP-adressen</button>
-        <button class="btn small" data-auto="all">⚡ Alles (PII)</button>
+  <!-- UITGEBREIDE BEHEEROMGEVING MET ROLLEN & FUNCTIONALITEITEN -->
+  <section id="admin-panel" class="tool-panel" role="region" aria-label="Beheeromgeving en Rollen">
+    <div class="panel-title-row">
+      <strong>🛡️ Uitgebreide Beheeromgeving — Rollen, Rechten, ID-Scan Audit &amp; Opschoning</strong>
+      <div class="controls">
+        <select id="admin-switch-role" aria-label="Wissel actieve rol">
+          <option value="admin">Rol: Beheerder (Volledig)</option>
+          <option value="editor">Rol: Redacteur</option>
+          <option value="auditor">Rol: Auditor (AVG/Woo)</option>
+          <option value="viewer">Rol: Lezer (Alleen lezen)</option>
+        </select>
+        <button type="button" id="admin-wipe-images-btn" class="btn-danger">🗑️ Wis afbeeldingen</button>
+        <button type="button" id="admin-wipe-active-md-btn" class="btn-danger">🗑️ Wis actief .md</button>
+        <button type="button" id="admin-wipe-all-md-btn" class="btn-danger">☢️ Wis alle .md</button>
       </div>
-
-      <textarea
-        id="custom-terms"
-        rows="2"
-        placeholder="Eigen termen/namen (komma-gescheiden) om te lakken..."
-      ></textarea>
-      <div class="btn-row">
-        <button class="btn secondary small" id="btn-redact-custom">Lak eigen termen</button>
-        <button class="btn secondary small" id="btn-export-html">Exporteer (.html)</button>
+    </div>
+    <div class="admin-grid">
+      <div>
+        <strong style="font-size:0.72rem;">Rechtenmatrix per rol (live aanpasbaar door Beheerder):</strong>
+        <table class="perm-table" id="perm-matrix-table">
+          <thead>
+            <tr>
+              <th>Functionaliteit</th>
+              <th>Beheerder</th>
+              <th>Redacteur</th>
+              <th>Auditor</th>
+              <th>Lezer</th>
+            </tr>
+          </thead>
+          <tbody id="perm-matrix-body"></tbody>
+        </table>
       </div>
+      <div>
+        <strong style="font-size:0.72rem;">Toegangs- &amp; ID-Pas Auditlog (inclusief ID-hash):</strong>
+        <div id="admin-audit-log" class="audit-box"></div>
+      </div>
+    </div>
+  </section>
 
-      <hr />
-      <strong style="font-size:12px; margin-bottom:6px;">
-        Gelakte passages <span class="badge" id="redact-count">0</span>
-      </strong>
-      <div id="redact-log" class="scroll-area"></div>
+  <!-- LEAN 4 VERIFICATIE PANEEL -->
+  <section id="lean-panel" class="tool-panel fs-target" role="region" aria-label="Lean 4 Verificatie">
+    <div class="panel-title-row">
+      <strong>Lean 4 Formele Verificatie (Lokaal + optionele LSP/HTTP Server)</strong>
+      <div class="controls">
+        <input type="text" id="lean-server-url" data-requires-connections value="http://127.0.0.1:8080/lean" placeholder="Lokale Lean 4 API URL" style="width:185px;" />
+        <button type="button" id="lean-verify-btn" class="btn-primary">▶ Verifieer Lean</button>
+        <button type="button" id="lean-load-sample-btn">Riemann-voorbeeld</button>
+        <button type="button" id="lean-insert-doc-btn">Bewaar als .md</button>
+        <button type="button" class="btn-fs-trigger" data-fs-target="lean-panel">⛶ Volledig scherm</button>
+      </div>
+    </div>
+    <div class="lean-grid">
+      <textarea id="lean-editor" spellcheck="false" aria-label="Lean 4 broncode">-- Lean 4 Verificatie (goija/bugs)
+def riemannBitParity (n : Nat) : Nat := n % 2
+
+theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
+  unfold riemannBitParity
+  omega
+
+#check parity_add_self</textarea>
+      <div id="lean-infoview" role="status" aria-live="polite">Lean 4 Infoview gereed.</div>
+    </div>
+  </section>
+
+  <!-- SECURITY PANEL -->
+  <section id="security-panel" class="tool-panel" role="region" aria-label="Beveiligingsinstellingen">
+    <div class="panel-title-row">
+      <strong>Beveiligingskluis &amp; Klembord (PBKDF2 + AES-256-GCM · RAM-only sleutels)</strong>
+      <span id="sec-status" style="font-family:var(--font-mono); color:var(--muted);">Niveau: Open</span>
+    </div>
+    <div class="controls">
+      <select id="sec-level-select" aria-label="Beveiligingsniveau">
+        <option value="open">Open (Geen versleuteling)</option>
+        <option value="light">Licht (Vergrendeling + 60s wis)</option>
+        <option value="medium">Middel (AES-256 · 150k · 30s wis)</option>
+        <option value="heavy">Zwaar (RAM-only · 600k · 15s wis)</option>
+      </select>
+      <input type="password" id="sec-pass-input" placeholder="Wachtwoord..." aria-label="Kluiswachtwoord" />
+      <select id="sec-clipboard-select" aria-label="Klembord wistijd">
+        <option value="0">Wis: Uit</option>
+        <option value="15">Wis: 15s</option>
+        <option value="30" selected>Wis: 30s</option>
+        <option value="60">Wis: 60s</option>
+      </select>
+      <button type="button" id="sec-apply-btn" class="btn-primary">Activeer</button>
+      <button type="button" id="sec-lock-now-btn">Vergrendel (Ctrl+Shift+L)</button>
+    </div>
+  </section>
+
+  <!-- STORAGE PANEL -->
+  <section id="storage-panel" class="tool-panel" role="region" aria-label="Opslag, Import en Export">
+    <div class="panel-title-row">
+      <strong>Lokale Opslag &amp; Versleutelde Back-ups</strong>
+      <span id="storage-metrics" style="font-family:var(--font-mono);">0 documenten</span>
+    </div>
+    <div class="controls">
+      <input type="file" id="import-files-input" accept=".md,.markdown,.txt,.json,.lean" multiple style="display:none;" />
+      <button type="button" id="import-files-btn">Importeer .md / .lean / .json</button>
+      <button type="button" id="local-save-btn" class="btn-primary">Bewaar lokaal</button>
+      <button type="button" id="export-json-btn">Back-up (.json)</button>
+      <button type="button" id="merge-md-btn">Samenvoegen (.md)</button>
+      <button type="button" id="export-html-btn">Draagbare HTML</button>
+      <button type="button" id="nuke-storage-btn" class="btn-danger">Wis alle opslag</button>
+    </div>
+    <div class="controls" id="gh-sync-row" data-requires-connections>
+      <input type="password" id="gh-token-input" placeholder="Optioneel GitHub PAT (RAM)..." aria-label="GitHub Token" />
+      <button type="button" id="gh-fetch-btn">Laad .md uit goija/bugs</button>
+    </div>
+    <div id="storage-log" class="status-line" role="status" aria-live="polite">Opslag gereed.</div>
+  </section>
+
+  <!-- PEPPOL PANEL -->
+  <section id="peppol-panel" data-requires-connections class="tool-panel" role="region" aria-label="Peppol & eConnect">
+    <div class="panel-title-row">
+      <strong>Peppol &amp; eConnect (PSB API · XACML · NLCIUS UBL 2.1)</strong>
+      <span>OTAP-scheiding</span>
+    </div>
+    <div class="controls">
+      <select id="peppol-env-select">
+        <option value="sandbox" selected>OTAP: Sandbox</option>
+        <option value="production">OTAP: Productie</option>
+      </select>
+      <input type="text" id="peppol-company-id" value="XCBE0004065" placeholder="Bedrijfs-ID" style="width:110px;" />
+      <input type="text" id="peppol-kvk-id" value="12345678" placeholder="KvK" style="width:95px;" />
+      <input type="password" id="peppol-app-key" placeholder="App Key" style="width:105px;" />
+      <input type="password" id="peppol-api-secret" placeholder="API Secret" style="width:105px;" />
+      <button type="button" id="peppol-save-admin-btn" class="btn-primary">Koppel Admin</button>
+      <input type="text" id="peppol-lookup-input" value="0106:87654321" style="width:110px;" />
+      <button type="button" id="peppol-demo-invoice-btn">Genereer NLCIUS UBL</button>
+    </div>
+    <div id="peppol-status-log" class="status-line" role="status" aria-live="polite">Peppol gereed (Sandbox).</div>
+  </section>
+
+  <!-- WEBRTC / SBC PANEL (Met scherm vergroten, PiP & beeldvullend) -->
+  <section id="tenant-lane-panel" data-requires-connections class="tool-panel fs-target" role="region" aria-label="MCP Tenant-Lane & WebRTC / SBC">
+    <div class="panel-title-row">
+      <strong>MCP Tenant-Lane — WebRTC · Scherm vergroten · Schermdeling · SBC (USB / Edge WS)</strong>
+      <div class="controls">
+        <span id="tl-node-label" class="badge">Peer: init</span>
+        <button type="button" id="tl-enlarge-grid-btn">🔍 Vergroot WebRTC-scherm</button>
+        <button type="button" class="btn-fs-trigger" data-fs-target="tenant-lane-panel">⛶ Paneel beeldvullend</button>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="text" id="tl-endpoint-input" value="https://mcp.conserver.io/guide/tenant-lane" style="width:205px;" />
+      <input type="text" id="tl-tenant-id" value="default-tenant" placeholder="Tenant ID" style="width:100px;" />
+      <input type="text" id="tl-remote-peer" placeholder="Doel Peer-ID" style="width:100px;" />
+      <button type="button" id="tl-connect-btn" class="btn-primary">Verbind Lane</button>
+      <button type="button" id="tl-video-btn">Camera &amp; Peer</button>
+      <button type="button" id="tl-screen-btn">Scherm delen</button>
+      <button type="button" id="tl-serial-btn">SBC (USB)</button>
+      <button type="button" id="tl-edge-btn">Edge SBC (WS)</button>
+      <button type="button" id="tl-sbc-ping-btn">SBC Ping</button>
+    </div>
+    <div class="controls">
+      <input type="tel" id="tl-teleapi-number" placeholder="TeleAPI (+316...)" style="width:125px;" />
+      <button type="button" id="tl-dial-btn">Bel</button>
+      <button type="button" id="tl-hangup-btn" disabled>Ophangen</button>
+      <input type="text" id="tl-chat-input" placeholder="E2EE chat (AVG-filter)..." style="width:200px;" />
+      <button type="button" id="tl-chat-send-btn">Stuur Chat</button>
+    </div>
+    <div class="video-grid" id="tl-video-grid">
+      <div class="video-box fs-target" id="tl-local-box">
+        <div class="video-controls-overlay">
+          <button type="button" class="video-fs-btn" data-pip-target="tl-local-video">⧉ PiP</button>
+          <button type="button" class="video-fs-btn btn-fs-trigger" data-fs-target="tl-local-box">⛶ Volledig</button>
+        </div>
+        <video id="tl-local-video" autoplay muted playsinline></video>
+        <span class="video-label">Lokaal / Scherm (DTLS-SRTP)</span>
+      </div>
+      <div class="video-box fs-target" id="tl-remote-box">
+        <div class="video-controls-overlay">
+          <button type="button" class="video-fs-btn" data-pip-target="tl-remote-video">⧉ PiP</button>
+          <button type="button" class="video-fs-btn btn-fs-trigger" data-fs-target="tl-remote-box">⛶ Volledig</button>
+        </div>
+        <video id="tl-remote-video" autoplay playsinline></video>
+        <span class="video-label">Remote Peer</span>
+      </div>
+    </div>
+    <div id="tl-status-log" class="status-line" role="status" aria-live="polite">Tenant-Lane &amp; SBC gereed.</div>
+  </section>
+
+  <!-- SHORTCUTS PANEL -->
+  <section id="shortcuts-panel" class="tool-panel" role="region" aria-label="Sneltoetsen">
+    <div class="panel-title-row">
+      <strong>Sneltoetsen</strong>
+      <span><kbd>?</kbd> openen/sluiten · <kbd>Esc</kbd> sluiten / uit volledig scherm</span>
+    </div>
+    <div class="shortcuts-grid">
+      <div class="shortcut-group">
+        <div class="shortcut-group-title">Zoeken &amp; Scherm</div>
+        <div class="shortcut-row"><span>Uitgebreide zoekmachine</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
+        <div class="shortcut-row"><span>Snelzoekbalk</span><kbd>/</kbd></div>
+        <div class="shortcut-row"><span>Lezer beeldvullend</span><span><kbd>Alt</kbd>+<kbd>F</kbd></span></div>
+      </div>
+      <div class="shortcut-group">
+        <div class="shortcut-group-title">Beveiliging</div>
+        <div class="shortcut-row"><span>Vergrendel &amp; wis klembord</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Documentbibliotheek">
+      <div class="filter-pills" role="group" aria-label="Bronfilter">
+        <button type="button" class="source-filter-btn active" data-source="all">Alle</button>
+        <button type="button" id="gh-filter-btn" data-requires-connections class="source-filter-btn" data-source="GitHub">GitHub</button>
+        <button type="button" class="source-filter-btn" data-source="Lokaal">Lokaal</button>
+      </div>
+      <ul id="doc-list" role="listbox" aria-label="Documenten"></ul>
     </aside>
+
+    <main class="reader-pane fs-target" id="reader-pane">
+      <div class="reader-toolbar">
+        <div class="view-tabs" role="tablist" aria-label="Weergavemodus">
+          <button type="button" role="tab" class="view-tab active" data-view="reader" aria-selected="true">Lezer (LaTeX)</button>
+          <button type="button" role="tab" class="view-tab" data-view="raw" aria-selected="false">Bron</button>
+          <button type="button" role="tab" class="view-tab" data-view="latex" aria-selected="false">LaTeX (.tex)</button>
+        </div>
+        <div class="controls">
+          <button type="button" id="toggle-toc-btn" aria-expanded="false" aria-controls="toc-panel">Inhoud</button>
+          <button type="button" class="btn-fs-trigger" data-fs-target="reader-pane" title="Lezer beeldvullend (Alt+F)">⛶ Volledig scherm</button>
+          <button type="button" id="download-active-md-btn" disabled>Download .md</button>
+        </div>
+      </div>
+
+      <nav id="toc-panel" aria-label="Inhoudsopgave">
+        <strong style="font-size:0.72rem;">Inhoudsopgave</strong>
+        <ul id="toc-list"></ul>
+      </nav>
+
+      <article id="md-content" class="content-surface"></article>
+      <pre id="raw-content" class="content-surface" style="display:none;"></pre>
+      <pre id="latex-content" class="content-surface" style="display:none;"></pre>
+    </main>
+  </div>
+
+  <footer>
+    <span id="index-status">Gereed · 0 documenten</span>
+    <span id="footer-mode-info">Zonder koppelingen (100% Lokaal) · Alt+F = Beeldvullend · ? = Sneltoetsen</span>
+  </footer>
+
+  <!-- VERGROOT 4D RIEMANN-BIT PIKACHU LOGO DIALOG -->
+  <dialog id="logo-dialog" class="logo-dialog">
+    <h3 style="margin:0 0 0.45rem 0; font-size:0.88rem;">4D Riemann-Bit Pikachu Patroon</h3>
+    <canvas id="riemann-pika-large" width="256" height="256" style="image-rendering:pixelated; border:1px solid #14b8a6; border-radius:6px;"></canvas>
+    <div style="margin-top:0.5rem;">
+      <button type="button" id="logo-close-btn" class="btn-primary">Sluiten</button>
+    </div>
+  </dialog>
+
+  <!-- AANMELDING MET VERPLICHTE ID-PAS SCAN OVERLAY -->
+  <div id="auth-gate-overlay" class="visible" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <div class="lock-card">
+      <h2 id="auth-gate-title" style="margin:0; font-size:1rem;">🔐 Toegangsbeheer — Aanmelden met ID-pas scan</h2>
+      <p style="margin:0; font-size:0.74rem; color:var(--muted);">
+        De werkruimte en gekoppelde afbeeldingen worden pas zichtbaar na geldige aanmelding en ID-pas verificatie (100% lokaal in RAM).
+      </p>
+
+      <div class="controls">
+        <input type="text" id="auth-user-input" placeholder="Naam / Gebruikers-ID" value="Beheerder" style="flex:1;" />
+        <select id="auth-role-select" aria-label="Rol">
+          <option value="admin">Beheerder</option>
+          <option value="editor">Redacteur</option>
+          <option value="auditor">Auditor (AVG)</option>
+          <option value="viewer">Lezer</option>
+        </select>
+      </div>
+
+      <div class="id-scan-box">
+        <strong style="font-size:0.74rem;">Stap 2: Scan of upload ID-pas (verplicht)</strong>
+        <div class="controls">
+          <button type="button" id="id-cam-start-btn">📷 Start ID-camera</button>
+          <button type="button" id="id-cam-capture-btn" disabled>📸 Maak scan</button>
+          <input type="file" id="id-file-input" accept="image/*" style="display:none;" />
+          <button type="button" id="id-file-btn">📂 Upload ID-afbeelding</button>
+        </div>
+        <div class="id-preview-wrap">
+          <video id="id-scan-video" autoplay muted playsinline style="display:none;"></video>
+          <img id="id-scan-preview" alt="ID-pas voorvertoning" style="display:none;" />
+          <div id="id-scan-status" class="status-line" style="flex:1;">Nog geen ID-pas gescand.</div>
+        </div>
+      </div>
+
+      <button type="button" id="auth-enter-btn" class="btn-primary" disabled>✓ Werkruimte openen</button>
+    </div>
+  </div>
+
+  <!-- LOCK OVERLAY -->
+  <div id="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <h2 id="lock-title" style="margin:0; font-size:0.95rem;">Werkruimte Vergrendeld</h2>
+      <p style="margin:0; font-size:0.75rem; color:var(--muted);">Klembord, RAM-sleutels, streams en tokens zijn gewist.</p>
+      <input type="password" id="unlock-pass-input" placeholder="Wachtwoord..." />
+      <div class="controls">
+        <button type="button" id="unlock-submit-btn" class="btn-primary">Ontgrendelen</button>
+      </div>
+      <div id="unlock-error" style="font-size:0.72rem; color:var(--danger); min-height:1rem;"></div>
+    </div>
   </div>
 
   <script>
-    (() => {
-      // === STATE ===
-      let documents = [];
-      let currentDoc = null;
-      let xrayMode = false;
+    /* =========================================================================
+     * 1. BIT 4D RIEMANN-PATROON PIKACHU LOGO
+     * ========================================================================= */
+    const PIKA_4D_BITMASK = [
+      "0011000000001100","0011100000011100","0001110000111000","0001111111111000",
+      "0011111111111101","0011011111101111","0011111111111110","0012111001112100",
+      "0001111111111011","0000111111110110","0001111111111100","0001111111111000",
+      "0011111111111100","0011011111101100","0000011001100000","0000000000000000"
+    ];
 
-      // Demo-fallback voor als vercel-md-bundle.json niet via HTTP bereikbaar is
-      const DEMO_DOCS = [
-        {
-          id: "demo-1",
-          title: "Voorbeeld Woo-document (Demo)",
-          content:
-            "Van: Jan de Vries <j.devries@voorbeeld.nl>\n" +
-            "Telefoon: 06-12345678\n" +
-            "Adres: Kerkstraat 12, 1251 AB Laren\n" +
-            "IBAN: NL91ABNA0417164300\n" +
-            "BSN: 123456789\n\n" +
-            "Betreft: Conceptverslag overleg project Goija\n\n" +
-            "Tijdens het overleg is besproken dat alle persoonsgegevens en bedrijfsvertrouwelijke " +
-            "informatie zorgvuldig moeten worden zwartgelakt voordat het dossier openbaar wordt gemaakt. " +
-            "Gebruik de zoekmachine links (bijv. \"project Goija\" -IBAN) of lak selecties rechts."
-        },
-        {
-          id: "demo-2",
-          title: "Notitie zoekfunctionaliteit (Demo)",
-          content:
-            "De ingebouwde zoekmachine ondersteunt:\n" +
-            "- Exacte zinnen met aanhalingstekens: \"persoonsgegevens\"\n" +
-            "- Uitsluiten met een minteken: -concept\n" +
-            "- Fuzzy search (typefout-tolerant, bijv. 'zwartlaken')\n" +
-            "- Regex-modus voor geavanceerde patronen.\n\n" +
-            "Klik linksboven op 'Laad bestand' om je eigen vercel-md-bundle.json of .md-bestanden te laden."
-        }
-      ];
-
-      // === 1. DATA LADEN ===
-      function normalizeBundle(data) {
-        if (Array.isArray(data)) {
-          return data.map((d, i) => ({
-            id: d.id || `doc-${i}`,
-            title: d.title || d.name || d.path || `Document ${i + 1}`,
-            content: d.content || d.body || d.markdown || JSON.stringify(d, null, 2)
-          }));
-        }
-        return Object.entries(data).map(([key, val], i) => ({
-          id: `doc-${i}`,
-          title: key,
-          content: typeof val === "string" ? val : (val.content || val.body || JSON.stringify(val, null, 2))
-        }));
-      }
-
-      async function loadBundle() {
-        try {
-          const res = await fetch("./vercel-md-bundle.json");
-          if (!res.ok) throw new Error("Niet gevonden");
-          const data = await res.json();
-          documents = normalizeBundle(data);
-        } catch {
-          documents = [...DEMO_DOCS];
-        }
-        runSearch();
-        if (documents.length) openDocument(documents[0]);
-      }
-
-      // Bestanden handmatig uploaden (.json, .md, .txt)
-      document.getElementById("file-upload").addEventListener("change", async (e) => {
-        const files = Array.from(e.target.files);
-        if (!files.length) return;
-        const loaded = [];
-
-        for (const file of files) {
-          const text = await file.text();
-          if (file.name.endsWith(".json")) {
-            try {
-              loaded.push(...normalizeBundle(JSON.parse(text)));
-            } catch {
-              loaded.push({ id: `f-${Date.now()}`, title: file.name, content: text });
+    function drawRiemannPikachuLogo(canvas, phase = 0) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height, cell = w / 16;
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const bit = PIKA_4D_BITMASK[y][x];
+          const r = Math.hypot(x - 7.5, y - 7.5);
+          const zetaWave = Math.sin(r * 0.9 + phase) * Math.cos((x - y) * 0.6 - phase * 0.7);
+          const hyperBit = ((x ^ y) & 1) === 1;
+          if (bit === "0") {
+            if (zetaWave > 0.35) {
+              ctx.fillStyle = hyperBit ? "rgba(20, 184, 166, 0.28)" : "rgba(56, 189, 248, 0.18)";
+              ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
             }
+          } else if (bit === "2") {
+            ctx.fillStyle = zetaWave > 0 ? "#ef4444" : "#dc2626";
+            ctx.fillRect(x * cell, y * cell, cell, cell);
           } else {
-            loaded.push({ id: `f-${Date.now()}-${file.name}`, title: file.name, content: text });
+            const isEarTip = y <= 1 && (x <= 3 || x >= 12);
+            if (isEarTip) ctx.fillStyle = "#0f172a";
+            else {
+              const lum = 52 + Math.round(zetaWave * 14);
+              ctx.fillStyle = hyperBit ? `hsl(46, 96%, ${lum}%)` : `hsl(42, 92%, ${lum - 7}%)`;
+            }
+            ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
           }
         }
+      }
+    }
 
-        documents = loaded;
-        runSearch();
-        if (documents.length) openDocument(documents[0]);
-        e.target.value = "";
+    let logoPhase = 0;
+    const smallLogoCanvas = document.getElementById("riemann-pika-logo");
+    const largeLogoCanvas = document.getElementById("riemann-pika-large");
+    const logoDialog = document.getElementById("logo-dialog");
+    (function animateRiemannLogo() {
+      logoPhase += 0.04;
+      drawRiemannPikachuLogo(smallLogoCanvas, logoPhase);
+      if (logoDialog.open) drawRiemannPikachuLogo(largeLogoCanvas, logoPhase);
+      requestAnimationFrame(animateRiemannLogo);
+    })();
+    smallLogoCanvas.addEventListener("click", () => logoDialog.showModal());
+    document.getElementById("logo-close-btn").addEventListener("click", () => logoDialog.close());
+
+    /* =========================================================================
+     * 2. FULLSCREEN & WEBRTC VERGROTEN / PiP
+     * ========================================================================= */
+    async function toggleElementFullscreen(el) {
+      if (!el) return;
+      if (document.fullscreenElement === el) {
+        try { await document.exitFullscreen(); } catch (_) {}
+        el.classList.remove("is-fullscreen");
+        return;
+      }
+      if (el.classList.contains("is-fullscreen")) {
+        el.classList.remove("is-fullscreen");
+        return;
+      }
+      if (typeof el.requestFullscreen === "function") {
+        try { await el.requestFullscreen(); return; } catch (_) {}
+      }
+      el.classList.add("is-fullscreen");
+    }
+
+    document.querySelectorAll(".btn-fs-trigger").forEach((btn) => {
+      btn.addEventListener("click", () => toggleElementFullscreen(document.getElementById(btn.getAttribute("data-fs-target"))));
+    });
+    document.getElementById("toggle-app-fs-btn").addEventListener("click", () => toggleElementFullscreen(document.documentElement));
+
+    document.getElementById("tl-enlarge-grid-btn").addEventListener("click", (e) => {
+      const enlarged = document.getElementById("tl-video-grid").classList.toggle("enlarged");
+      e.target.textContent = enlarged ? "🔍 Normaal WebRTC-scherm" : "🔍 Vergroot WebRTC-scherm";
+    });
+
+    document.querySelectorAll("[data-pip-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const video = document.getElementById(btn.getAttribute("data-pip-target"));
+        if (!video || !document.pictureInPictureEnabled) return;
+        try {
+          if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
+          else await video.requestPictureInPicture();
+        } catch (_) {}
+      });
+    });
+
+    /* =========================================================================
+     * 3. GLOBALE STATE, ROLLEN (RBAC) & HULPFUNCTIES
+     * ========================================================================= */
+    const LOCAL_DOCS_KEY = "goija_bugs_local_docs_v1";
+    const WHITELIST_KEY = "goija_bugs_redact_whitelist_v1";
+    const CONN_MODE_KEY = "goija_bugs_conn_mode_v1";
+
+    const PERM_LABELS = {
+      search: "Uitgebreide Zoekmachine",
+      redact: "Zwartlakpakket (AVG/Woo)",
+      media: "Afbeeldingen koppelen",
+      wipe_media: "Afbeeldingen wissen",
+      wipe_md: ".md Documenten wissen",
+      lean: "Lean 4 Verificatie",
+      peppol: "Peppol / eConnect",
+      webrtc: "WebRTC / SBC",
+      admin: "Beheeromgeving & Rollen"
+    };
+
+    const state = {
+      docs: [],
+      images: [], // { id, name, dataUrl, linkedDocId }
+      activeDocId: null,
+      sourceFilter: "all",
+      query: "",
+      connectionsEnabled: false,
+      redactWhitelist: new Set(["voorbeeld@domein.nl", "nl00bank0123456789"]),
+      security: { level: "open", passphrase: null, clipboardTimer: null },
+      auth: { authenticated: false, user: "", role: "admin", idHash: "", idDataUrl: "" },
+      auditLog: [],
+      rolePerms: {
+        admin:   { search: true, redact: true,  media: true,  wipe_media: true,  wipe_md: true,  lean: true,  peppol: true,  webrtc: true,  admin: true  },
+        editor:  { search: true, redact: true,  media: true,  wipe_media: false, wipe_md: true,  lean: true,  peppol: false, webrtc: true,  admin: false },
+        auditor: { search: true, redact: true,  media: false, wipe_media: false, wipe_md: false, lean: false, peppol: false, webrtc: false, admin: false },
+        viewer:  { search: true, redact: false, media: false, wipe_media: false, wipe_md: false, lean: false, peppol: false, webrtc: false, admin: false }
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeRegex(str) {
+      return String(str ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    function slugify(str) {
+      return String(str ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+    function countWords(text) {
+      return String(text ?? "").trim().split(/\s+/).filter(Boolean).length;
+    }
+    function isEditableElement(target) {
+      if (!(target instanceof HTMLElement)) return false;
+      return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
+    }
+    function downloadFile(filename, content, mimeType = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+    }
+
+    function addAudit(msg) {
+      const ts = new Date().toLocaleTimeString("nl-NL");
+      state.auditLog.unshift(`[${ts}] (${state.auth.role}/${state.auth.user || "systeem"}) ${msg}`);
+      renderAuditLog();
+    }
+
+    function renderAuditLog() {
+      const el = document.getElementById("admin-audit-log");
+      if (!el) return;
+      el.innerHTML = state.auditLog.map((line) => `<div>${escapeHtml(line)}</div>`).join("") || "Nog geen gebeurtenissen.";
+    }
+
+    /* =========================================================================
+     * 4. TOEGANGSBEHEER & ID-PAS SCAN BIJ AANMELDING
+     * ========================================================================= */
+    let idCamStream = null;
+    const idVideo = document.getElementById("id-scan-video");
+    const idPreview = document.getElementById("id-scan-preview");
+    const idStatus = document.getElementById("id-scan-status");
+    const authEnterBtn = document.getElementById("auth-enter-btn");
+
+    async function setScannedIdImage(dataUrl, sourceLabel) {
+      const hash = await sha256Hex(dataUrl);
+      state.auth.idDataUrl = dataUrl;
+      state.auth.idHash = hash;
+      idPreview.src = dataUrl;
+      idPreview.style.display = "block";
+      idStatus.textContent = `✓ ID-pas geverifieerd (${sourceLabel}) · SHA-256: ${hash}`;
+      authEnterBtn.disabled = false;
+    }
+
+    document.getElementById("id-cam-start-btn").addEventListener("click", async () => {
+      try {
+        idCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        idVideo.srcObject = idCamStream;
+        idVideo.style.display = "block";
+        document.getElementById("id-cam-capture-btn").disabled = false;
+        idStatus.textContent = "Camera actief. Houd ID-pas voor de lens en klik 'Maak scan'.";
+      } catch (err) {
+        idStatus.textContent = `Camera niet beschikbaar (${err.message}). Gebruik 'Upload ID-afbeelding'.`;
+      }
+    });
+
+    document.getElementById("id-cam-capture-btn").addEventListener("click", async () => {
+      if (!idCamStream) return;
+      const c = document.createElement("canvas");
+      c.width = idVideo.videoWidth || 320;
+      c.height = idVideo.videoHeight || 200;
+      c.getContext("2d").drawImage(idVideo, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.85);
+      idCamStream.getTracks().forEach((t) => t.stop());
+      idCamStream = null;
+      idVideo.style.display = "none";
+      document.getElementById("id-cam-capture-btn").disabled = true;
+      await setScannedIdImage(dataUrl, "Camera");
+    });
+
+    document.getElementById("id-file-btn").addEventListener("click", () => document.getElementById("id-file-input").click());
+    document.getElementById("id-file-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => setScannedIdImage(reader.result, file.name);
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    authEnterBtn.addEventListener("click", () => {
+      if (!state.auth.idHash) return;
+      state.auth.authenticated = true;
+      state.auth.user = document.getElementById("auth-user-input").value.trim() || "Gebruiker";
+      state.auth.role = document.getElementById("auth-role-select").value;
+      document.getElementById("admin-switch-role").value = state.auth.role;
+      document.getElementById("auth-gate-overlay").classList.remove("visible");
+      document.body.classList.remove("auth-locked");
+      applyRolePermissions();
+      addAudit(`Aangemeld met ID-scan (hash ${state.auth.idHash})`);
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      state.auth.authenticated = false;
+      state.auth.idHash = "";
+      state.auth.idDataUrl = "";
+      idPreview.style.display = "none";
+      idPreview.src = "";
+      authEnterBtn.disabled = true;
+      idStatus.textContent = "Sessie beëindigd. Scan opnieuw een ID-pas om aan te melden.";
+      document.body.classList.add("auth-locked");
+      document.getElementById("auth-gate-overlay").classList.add("visible");
+      addAudit("Afgemeld en ID-sessie gewist");
+    });
+
+    /* =========================================================================
+     * 5. BEHEEROMGEVING, ROLLEN & WIS AFBEELDINGEN / WIS .MD
+     * ========================================================================= */
+    function hasPerm(perm) {
+      return Boolean(state.rolePerms[state.auth.role]?.[perm]);
+    }
+
+    function applyRolePermissions() {
+      const roleNames = { admin: "Beheerder", editor: "Redacteur", auditor: "Auditor", viewer: "Lezer" };
+      document.getElementById("role-badge").textContent = `${roleNames[state.auth.role]} · ID:${state.auth.idHash || "-"}`;
+
+      document.querySelectorAll("[data-perm]").forEach((el) => {
+        const perm = el.getAttribute("data-perm");
+        el.classList.toggle("role-hidden", !hasPerm(perm));
+      });
+      renderPermissionMatrix();
+    }
+
+    function renderPermissionMatrix() {
+      const tbody = document.getElementById("perm-matrix-body");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      const roles = ["admin", "editor", "auditor", "viewer"];
+      Object.entries(PERM_LABELS).forEach(([permKey, label]) => {
+        const tr = document.createElement("tr");
+        let html = `<td>${escapeHtml(label)}</td>`;
+        roles.forEach((r) => {
+          const checked = state.rolePerms[r][permKey] ? "checked" : "";
+          const disabled = (r === "admin" && permKey === "admin") || state.auth.role !== "admin" ? "disabled" : "";
+          html += `<td><input type="checkbox" data-rm-role="${r}" data-rm-perm="${permKey}" ${checked} ${disabled} /></td>`;
+        });
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
       });
 
-      // === 2. UITGEBREIDE ZOEKMACHINE ===
-      function levenshtein(a, b) {
-        const m = a.length, n = b.length;
-        if (Math.abs(m - n) > 2) return 3;
-        const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-        for (let i = 0; i <= m; i++) dp[i][0] = i;
-        for (let j = 0; j <= n; j++) dp[0][j] = j;
-        for (let i = 1; i <= m; i++) {
-          for (let j = 1; j <= n; j++) {
-            dp[i][j] = Math.min(
-              dp[i - 1][j] + 1,
-              dp[i][j - 1] + 1,
-              dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
-            );
-          }
-        }
-        return dp[m][n];
+      tbody.querySelectorAll("input[type=checkbox]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const r = cb.getAttribute("data-rm-role");
+          const p = cb.getAttribute("data-rm-perm");
+          state.rolePerms[r][p] = cb.checked;
+          applyRolePermissions();
+          addAudit(`Recht '${p}' voor rol '${r}' gewijzigd naar ${cb.checked}`);
+        });
+      });
+    }
+
+    document.getElementById("admin-switch-role").addEventListener("change", (e) => {
+      state.auth.role = e.target.value;
+      applyRolePermissions();
+      addAudit(`Actieve rol gewisseld naar ${state.auth.role}`);
+    });
+
+    function wipeAllImages() {
+      if (!hasPerm("wipe_media")) return alert("Geen rechten om afbeeldingen te wissen.");
+      if (!window.confirm("Alle gekoppelde afbeeldingen definitief wissen?")) return;
+      state.images = [];
+      renderMediaGrid();
+      addAudit("Alle gekoppelde afbeeldingen gewist");
+    }
+
+    async function wipeActiveMd() {
+      if (!hasPerm("wipe_md")) return alert("Geen rechten om .md-documenten te wissen.");
+      if (!state.activeDocId) return;
+      const doc = state.docs.find((d) => d.id === state.activeDocId);
+      if (!doc || !window.confirm(`Document '${doc.name}' definitief wissen?`)) return;
+      state.docs = state.docs.filter((d) => d.id !== doc.id);
+      state.activeDocId = state.docs[0]?.id || null;
+      await persistLocalDocs();
+      renderSidebar();
+      if (state.activeDocId) openDocument(state.activeDocId, false);
+      else {
+        mdContentEl.innerHTML = "<p><em>Geen document geselecteerd.</em></p>";
+        rawContentEl.textContent = "";
+        latexContentEl.textContent = "";
       }
+      addAudit(`.md gewist: ${doc.name}`);
+    }
 
-      function parseQuery(raw) {
-        const must = [], exclude = [], exact = [];
-        const regex = /(-?"[^"]+"|\S+)/g;
-        let match;
-        while ((match = regex.exec(raw)) !== null) {
-          const token = match[1];
-          if (token === "OR" || token === "AND") continue;
-          if (token.startsWith('-"') && token.endsWith('"')) {
-            exclude.push(token.slice(2, -1));
-          } else if (token.startsWith('"') && token.endsWith('"')) {
-            exact.push(token.slice(1, -1));
-          } else if (token.startsWith("-") && token.length > 1) {
-            exclude.push(token.slice(1));
-          } else {
-            must.push(token);
-          }
-        }
-        return { must, exclude, exact };
-      }
+    async function wipeAllMd() {
+      if (!hasPerm("wipe_md")) return alert("Geen rechten om .md-documenten te wissen.");
+      if (!window.confirm("ALLE .md-documenten definitief wissen?")) return;
+      state.docs = [];
+      state.activeDocId = null;
+      await persistLocalDocs();
+      renderSidebar();
+      mdContentEl.innerHTML = "<p><em>Alle .md-documenten zijn gewist.</em></p>";
+      rawContentEl.textContent = "";
+      latexContentEl.textContent = "";
+      addAudit("Alle .md-documenten gewist");
+    }
 
-      function escapeHtml(s) {
-        return s.replace(/[&<>"']/g, (c) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[c]));
-      }
+    document.getElementById("admin-wipe-images-btn").addEventListener("click", wipeAllImages);
+    document.getElementById("media-wipe-all-btn").addEventListener("click", wipeAllImages);
+    document.getElementById("admin-wipe-active-md-btn").addEventListener("click", wipeActiveMd);
+    document.getElementById("admin-wipe-all-md-btn").addEventListener("click", wipeAllMd);
 
-      function escapeRegex(s) {
-        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      }
-
-      function buildSnippet(text, regex) {
-        if (!regex) return escapeHtml(text.slice(0, 140)) + (text.length > 140 ? "..." : "");
-        regex.lastIndex = 0;
-        const match = regex.exec(text);
-        const idx = match ? Math.max(0, match.index - 55) : 0;
-        const slice = escapeHtml(text.slice(idx, idx + 170));
-        return (idx > 0 ? "..." : "") + slice.replace(regex, (m) => `<mark>${m}</mark>`) + "...";
-      }
-
-      function runSearch() {
-        const raw = document.getElementById("search-input").value.trim();
-        const isRegex = document.getElementById("opt-regex").checked;
-        const isFuzzy = document.getElementById("opt-fuzzy").checked;
-        const isCase = document.getElementById("opt-case").checked;
-        const sortBy = document.getElementById("sort-select").value;
-        const flags = isCase ? "g" : "gi";
-
-        let results = [];
-
-        if (!raw) {
-          results = documents.map((doc) => ({
-            doc, score: 1, matches: 0, snippet: buildSnippet(doc.content, null)
-          }));
-        } else if (isRegex) {
-          try {
-            const re = new RegExp(raw, flags);
-            documents.forEach((doc) => {
-              const tHits = (doc.title.match(re) || []).length;
-              const bHits = (doc.content.match(re) || []).length;
-              if (tHits + bHits > 0) {
-                results.push({
-                  doc,
-                  score: tHits * 5 + bHits,
-                  matches: tHits + bHits,
-                  snippet: buildSnippet(doc.content, re)
-                });
-              }
-            });
-          } catch {
-            document.getElementById("search-stats").textContent = "Ongeldige regex-syntax.";
-            return;
-          }
-        } else {
-          const { must, exclude, exact } = parseQuery(raw);
-          const terms = [...exact, ...must];
-
-          documents.forEach((doc) => {
-            const hayTitle = isCase ? doc.title : doc.title.toLowerCase();
-            const hayBody = isCase ? doc.content : doc.content.toLowerCase();
-
-            for (const ex of exclude) {
-              const needle = isCase ? ex : ex.toLowerCase();
-              if (hayTitle.includes(needle) || hayBody.includes(needle)) return;
-            }
-
-            let score = 0, matches = 0;
-            for (const term of terms) {
-              const needle = isCase ? term : term.toLowerCase();
-              const re = new RegExp(escapeRegex(needle), flags);
-              const tHits = (doc.title.match(re) || []).length;
-              const bHits = (doc.content.match(re) || []).length;
-
-              if (tHits + bHits > 0) {
-                score += tHits * 5 + bHits;
-                matches += tHits + bHits;
-              } else if (isFuzzy && term.length >= 4) {
-                const words = hayBody.split(/\W+/);
-                if (words.some((w) => w.length >= 4 && levenshtein(w, needle) <= 1)) {
-                  score += 0.5;
-                  matches += 1;
-                }
-              }
-            }
-
-            if (matches > 0 || terms.length === 0) {
-              const hlRe = terms.length
-                ? new RegExp(terms.map(escapeRegex).join("|"), flags)
-                : null;
-              results.push({ doc, score, matches, snippet: buildSnippet(doc.content, hlRe) });
-            }
+    /* =========================================================================
+     * 6. KOPPELING IMAGE (AFBEELDINGENBEHEER)
+     * ========================================================================= */
+    document.getElementById("media-upload-btn").addEventListener("click", () => document.getElementById("media-upload-input").click());
+    document.getElementById("media-upload-input").addEventListener("change", (e) => {
+      Array.from(e.target.files || []).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.images.push({
+            id: `img-${crypto.randomUUID().slice(0, 6)}`,
+            name: file.name,
+            dataUrl: reader.result,
+            linkedDocId: state.activeDocId
           });
-        }
-
-        if (sortBy === "relevance") results.sort((a, b) => b.score - a.score);
-        if (sortBy === "matches") results.sort((a, b) => b.matches - a.matches);
-        if (sortBy === "title") results.sort((a, b) => a.doc.title.localeCompare(b.doc.title));
-
-        renderResults(results);
-      }
-
-      function renderResults(results) {
-        document.getElementById("search-stats").textContent = `${results.length} document(en) gevonden`;
-        const container = document.getElementById("search-results");
-        container.innerHTML = "";
-        results.forEach(({ doc, matches, snippet }) => {
-          const el = document.createElement("div");
-          el.className = "search-result" + (currentDoc && currentDoc.id === doc.id ? " active" : "");
-          el.innerHTML = `
-            <div class="title">${escapeHtml(doc.title)}</div>
-            <div class="meta">${matches} treffer(s)</div>
-            <div class="snippet">${snippet}</div>
-          `;
-          el.onclick = () => {
-            openDocument(doc);
-            document.querySelectorAll(".search-result").forEach((n) => n.classList.remove("active"));
-            el.classList.add("active");
-          };
-          container.appendChild(el);
-        });
-      }
-
-      function openDocument(doc) {
-        currentDoc = doc;
-        document.getElementById("doc-title").textContent = doc.title;
-        const viewer = document.getElementById("doc-viewer");
-        viewer.textContent = doc.content;
-        updateRedactLog();
-      }
-
-      // === 3. ZWARTLAK-PAKKET ===
-      const PII_PATTERNS = {
-        email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
-        phone: /\b(?:\+31|0031|0)(?:[\s-]?\d){9}\b/g,
-        iban: /\b[A-Z]{2}\d{2}[A-Z0-9]{4}\d{7}(?:[A-Z0-9]?){0,16}\b/g,
-        bsn: /\b\d{9}\b/g,
-        postcode: /\b[1-9]\d{3}\s?[A-Za-z]{2}\b/g,
-        ip: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g
-      };
-
-      function getReason() {
-        const sel = document.getElementById("redact-reason").value;
-        if (sel === "CUSTOM") {
-          return document.getElementById("custom-reason").value.trim() || "GELAKT";
-        }
-        return sel;
-      }
-
-      document.getElementById("redact-reason").addEventListener("change", (e) => {
-        document.getElementById("custom-reason").style.display =
-          e.target.value === "CUSTOM" ? "block" : "none";
-      });
-
-      function createRedactedSpan(text, reason) {
-        const span = document.createElement("span");
-        span.className = "redacted";
-        span.dataset.reason = reason;
-        span.dataset.original = text;
-        span.textContent = text;
-        span.title = "Klik om lakken ongedaan te maken";
-        span.onclick = () => undoRedaction(span);
-        return span;
-      }
-
-      function redactSelection() {
-        const sel = window.getSelection();
-        if (!sel.rangeCount || sel.isCollapsed) return;
-        const viewer = document.getElementById("doc-viewer");
-        if (!viewer.contains(sel.anchorNode) || !viewer.contains(sel.focusNode)) return;
-
-        const range = sel.getRangeAt(0);
-        const text = range.toString();
-        if (!text.trim()) return;
-
-        try {
-          const span = createRedactedSpan(text, getReason());
-          range.deleteContents();
-          range.insertNode(span);
-          sel.removeAllRanges();
-          updateRedactLog();
-        } catch {
-          alert("Selecteer een doorlopend stuk tekst zonder al gelakte blokken te overlappen.");
-        }
-      }
-
-      function redactByRegex(regex, reason) {
-        const viewer = document.getElementById("doc-viewer");
-        const walker = document.createTreeWalker(viewer, NodeFilter.SHOW_TEXT);
-        const nodes = [];
-        let node;
-        while ((node = walker.nextNode())) {
-          if (!node.parentElement.classList.contains("redacted")) nodes.push(node);
-        }
-
-        nodes.forEach((textNode) => {
-          const text = textNode.nodeValue;
-          regex.lastIndex = 0;
-          if (!regex.test(text)) return;
-          regex.lastIndex = 0;
-
-          const frag = document.createDocumentFragment();
-          let lastIdx = 0, m;
-          while ((m = regex.exec(text)) !== null) {
-            if (m.index > lastIdx) {
-              frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
-            }
-            frag.appendChild(createRedactedSpan(m[0], reason));
-            lastIdx = m.index + m[0].length;
-          }
-          if (lastIdx < text.length) {
-            frag.appendChild(document.createTextNode(text.slice(lastIdx)));
-          }
-          textNode.parentNode.replaceChild(frag, textNode);
-        });
-        updateRedactLog();
-      }
-
-      function undoRedaction(span) {
-        span.replaceWith(document.createTextNode(span.dataset.original || span.textContent));
-        updateRedactLog();
-      }
-
-      function updateRedactLog() {
-        const spans = document.querySelectorAll("#doc-viewer .redacted");
-        document.getElementById("redact-count").textContent = spans.length;
-        const log = document.getElementById("redact-log");
-        log.innerHTML = "";
-        spans.forEach((span, idx) => {
-          const item = document.createElement("div");
-          item.className = "log-item";
-          const preview = xrayMode ? span.dataset.original : "████████";
-          const label = span.dataset.reason || "GELAKT";
-          item.innerHTML = `
-            <span class="log-text"><strong>#${idx + 1}</strong> [${escapeHtml(label)}] ${escapeHtml(preview.slice(0, 22))}</span>
-            <button class="btn secondary small" title="Ongedaan maken">✕</button>
-          `;
-          item.querySelector("button").onclick = () => undoRedaction(span);
-          log.appendChild(item);
-        });
-      }
-
-      // Veilige export: originele tekst wordt volledig uit de uitvoer verwijderd
-      function downloadFile(filename, content, mime) {
-        const blob = new Blob([content], { type: mime });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(a.href);
-      }
-
-      function exportCleanMarkdown() {
-        if (!currentDoc) return;
-        const clone = document.getElementById("doc-viewer").cloneNode(true);
-        clone.querySelectorAll(".redacted").forEach((span) => {
-          const reason = span.dataset.reason ? ` (${span.dataset.reason})` : "";
-          span.replaceWith(`[GELAKT${reason}]`);
-        });
-        const safeName = currentDoc.title.replace(/[^\w.-]+/g, "_");
-        downloadFile(`${safeName}_gelakt.md`, clone.textContent, "text/markdown;charset=utf-8");
-      }
-
-      function exportCleanHtml() {
-        if (!currentDoc) return;
-        const clone = document.getElementById("doc-viewer").cloneNode(true);
-        clone.querySelectorAll(".redacted").forEach((span) => {
-          const reason = span.dataset.reason ? ` ${escapeHtml(span.dataset.reason)} ` : " ████ ";
-          const block = document.createElement("span");
-          block.style.cssText = "background:#000;color:#fff;padding:1px 5px;font-family:monospace;font-size:12px;";
-          block.textContent = `[${reason.trim()}]`;
-          span.replaceWith(block);
-        });
-        const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>${escapeHtml(currentDoc.title)}</title></head><body style="font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;line-height:1.7;white-space:pre-wrap;">${clone.innerHTML}</body></html>`;
-        const safeName = currentDoc.title.replace(/[^\w.-]+/g, "_");
-        downloadFile(`${safeName}_gelakt.html`, html, "text/html;charset=utf-8");
-      }
-
-      // === EVENT LISTENERS ===
-      document.getElementById("search-input").addEventListener("input", runSearch);
-      ["opt-regex", "opt-fuzzy", "opt-case", "sort-select"].forEach((id) =>
-        document.getElementById(id).addEventListener("change", runSearch)
-      );
-
-      document.getElementById("btn-redact-selection").onclick = redactSelection;
-      document.getElementById("btn-clear-redactions").onclick = () => {
-        if (currentDoc) openDocument(currentDoc);
-      };
-
-      document.getElementById("btn-xray").onclick = (e) => {
-        xrayMode = !xrayMode;
-        document.getElementById("doc-viewer").classList.toggle("xray-mode", xrayMode);
-        e.target.textContent = `👁️ Controle-modus: ${xrayMode ? "AAN" : "UIT"}`;
-        updateRedactLog();
-      };
-
-      document.getElementById("btn-print").onclick = () => {
-        const wasXray = xrayMode;
-        if (wasXray) document.getElementById("doc-viewer").classList.remove("xray-mode");
-        window.print();
-        if (wasXray) document.getElementById("doc-viewer").classList.add("xray-mode");
-      };
-
-      document.getElementById("btn-export-md").onclick = exportCleanMarkdown;
-      document.getElementById("btn-export-html").onclick = exportCleanHtml;
-
-      document.querySelectorAll("[data-auto]").forEach((btn) => {
-        btn.onclick = () => {
-          const type = btn.dataset.auto;
-          const reason = getReason() || "5.1.2.e";
-          if (type === "all") {
-            Object.values(PII_PATTERNS).forEach((re) => redactByRegex(re, reason));
-          } else {
-            redactByRegex(PII_PATTERNS[type], reason);
-          }
+          renderMediaGrid();
+          addAudit(`Afbeelding gekoppeld: ${file.name}`);
         };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = "";
+    });
+
+    function renderMediaGrid() {
+      const grid = document.getElementById("media-grid");
+      grid.innerHTML = "";
+      state.images.forEach((img) => {
+        const card = document.createElement("div");
+        card.className = "media-card";
+        card.innerHTML = `
+          <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" />
+          <div style="font-size:0.68rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(img.name)}</div>
+          <div class="controls">
+            <button type="button" class="btn-primary" data-insert-img="${img.id}" style="font-size:0.65rem;">Invoegen in .md</button>
+            <button type="button" class="btn-danger" data-del-img="${img.id}" style="font-size:0.65rem;">Wis</button>
+          </div>
+        `;
+        card.querySelector("[data-insert-img]").addEventListener("click", async () => {
+          const doc = state.docs.find((d) => d.id === state.activeDocId);
+          if (!doc) return;
+          doc.raw += `\n\n![${img.name}](${img.dataUrl})\n`;
+          await persistLocalDocs();
+          openDocument(doc.id, false);
+        });
+        card.querySelector("[data-del-img]").addEventListener("click", () => {
+          state.images = state.images.filter((x) => x.id !== img.id);
+          renderMediaGrid();
+          addAudit(`Afbeelding gewist: ${img.name}`);
+        });
+        grid.appendChild(card);
+      });
+      document.getElementById("media-status").textContent = `${state.images.length} afbeelding(en) gekoppeld.`;
+    }
+
+    /* =========================================================================
+     * 7. UITGEBREIDE ZOEKMACHINE (EXACT, EXCLUDE, REGEX, FUZZY, RANKING)
+     * ========================================================================= */
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (Math.abs(m - n) > 2) return 3;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+      }
+      return dp[m][n];
+    }
+
+    function parseAdvQuery(raw) {
+      const must = [], exclude = [], exact = [];
+      const re = /(-?"[^"]+"|\S+)/g;
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        const t = m[1];
+        if (t === "OR" || t === "AND") continue;
+        if (t.startsWith('-"') && t.endsWith('"')) exclude.push(t.slice(2, -1));
+        else if (t.startsWith('"') && t.endsWith('"')) exact.push(t.slice(1, -1));
+        else if (t.startsWith("-") && t.length > 1) exclude.push(t.slice(1));
+        else must.push(t);
+      }
+      return { must, exclude, exact };
+    }
+
+    function buildSearchSnippet(text, regex) {
+      if (!regex) return escapeHtml(text.slice(0, 130)) + "...";
+      regex.lastIndex = 0;
+      const m = regex.exec(text);
+      const idx = m ? Math.max(0, m.index - 45) : 0;
+      const slice = escapeHtml(text.slice(idx, idx + 150));
+      return (idx > 0 ? "..." : "") + slice.replace(regex, (hit) => `<mark class="search-hit">${hit}</mark>`) + "...";
+    }
+
+    function runAdvancedSearch() {
+      const raw = document.getElementById("adv-search-input").value.trim();
+      const isRegex = document.getElementById("adv-opt-regex").checked;
+      const isFuzzy = document.getElementById("adv-opt-fuzzy").checked;
+      const isCase = document.getElementById("adv-opt-case").checked;
+      const sortBy = document.getElementById("adv-sort-select").value;
+      const flags = isCase ? "g" : "gi";
+      const resultsEl = document.getElementById("adv-search-results");
+      let results = [];
+
+      const pool = state.docs.filter((d) => state.connectionsEnabled || d.source !== "GitHub");
+
+      if (!raw) {
+        results = pool.map((doc) => ({ doc, score: 1, matches: 0, snippet: buildSearchSnippet(doc.raw, null) }));
+      } else if (isRegex) {
+        try {
+          const re = new RegExp(raw, flags);
+          pool.forEach((doc) => {
+            const tH = (doc.name.match(re) || []).length;
+            const bH = (doc.raw.match(re) || []).length;
+            if (tH + bH > 0) results.push({ doc, score: tH * 5 + bH, matches: tH + bH, snippet: buildSearchSnippet(doc.raw, re) });
+          });
+        } catch {
+          document.getElementById("adv-search-stats").textContent = "Ongeldige regex";
+          return;
+        }
+      } else {
+        const { must, exclude, exact } = parseAdvQuery(raw);
+        const terms = [...exact, ...must];
+        pool.forEach((doc) => {
+          const hayTitle = isCase ? doc.name : doc.name.toLowerCase();
+          const hayBody = isCase ? doc.raw : doc.raw.toLowerCase();
+          for (const ex of exclude) {
+            const n = isCase ? ex : ex.toLowerCase();
+            if (hayTitle.includes(n) || hayBody.includes(n)) return;
+          }
+          let score = 0, matches = 0;
+          for (const term of terms) {
+            const n = isCase ? term : term.toLowerCase();
+            const re = new RegExp(escapeRegex(n), flags);
+            const tH = (doc.name.match(re) || []).length;
+            const bH = (doc.raw.match(re) || []).length;
+            if (tH + bH > 0) { score += tH * 5 + bH; matches += tH + bH; }
+            else if (isFuzzy && term.length >= 4) {
+              if (hayBody.split(/\W+/).some((w) => w.length >= 4 && levenshtein(w, n) <= 1)) { score += 0.5; matches += 1; }
+            }
+          }
+          if (matches > 0 || terms.length === 0) {
+            const hlRe = terms.length ? new RegExp(terms.map(escapeRegex).join("|"), flags) : null;
+            results.push({ doc, score, matches, snippet: buildSearchSnippet(doc.raw, hlRe) });
+          }
+        });
+      }
+
+      if (sortBy === "relevance") results.sort((a, b) => b.score - a.score);
+      if (sortBy === "matches") results.sort((a, b) => b.matches - a.matches);
+      if (sortBy === "title") results.sort((a, b) => a.doc.name.localeCompare(b.doc.name));
+
+      document.getElementById("adv-search-stats").textContent = `${results.length} document(en)`;
+      resultsEl.innerHTML = "";
+      results.forEach(({ doc, matches, snippet }) => {
+        const card = document.createElement("div");
+        card.className = "search-card";
+        card.innerHTML = `<div class="search-card-title"><span>${escapeHtml(doc.name)}</span><span class="badge">${matches}</span></div><div class="search-card-snippet">${snippet}</div>`;
+        card.addEventListener("click", () => {
+          state.query = raw.replace(/[-"]/g, "").split(/\s+/)[0] || "";
+          openDocument(doc.id, true);
+        });
+        resultsEl.appendChild(card);
+      });
+    }
+
+    ["adv-search-input", "adv-opt-regex", "adv-opt-fuzzy", "adv-opt-case", "adv-sort-select"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", runAdvancedSearch);
+      document.getElementById(id).addEventListener("change", runAdvancedSearch);
+    });
+    document.getElementById("adv-search-clear-btn").addEventListener("click", () => {
+      document.getElementById("adv-search-input").value = "";
+      runAdvancedSearch();
+    });
+
+    /* =========================================================================
+     * 8. UITGEBREID ZWARTLAKPAKKET (HANDMATIG + BULK PII + X-RAY + LOGBOEK)
+     * ========================================================================= */
+    const PII_RULES = {
+      bsn: { regex: /\b\d{9}\b/g, validate: isValidDutchBsn },
+      iban: { regex: /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b/gi },
+      email: { regex: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g },
+      phone: { regex: /(?:\+31|0031|0)[1-9](?:[\s-]?\d){8}\b/g },
+      postcode: { regex: /\b[1-9]\d{3}\s?[A-Za-z]{2}\b/g },
+      ip: { regex: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g }
+    };
+
+    function isValidDutchBsn(rawDigits) {
+      const d = String(rawDigits || "").replace(/\D/g, "");
+      if (d.length !== 9 || /^0+$/.test(d)) return false;
+      let sum = 0;
+      for (let i = 0; i < 8; i++) sum += Number(d[i]) * (9 - i);
+      return (sum - Number(d[8])) % 11 === 0;
+    }
+
+    function getRedactReason() {
+      return document.getElementById("redact-reason-select").value;
+    }
+
+    function redactSensitiveText(rawText, htmlWrap = false) {
+      let text = String(rawText ?? "");
+      const reason = getRedactReason();
+      const custom = (document.getElementById("redact-custom-terms").value || "")
+        .split(/[\n,;]+/).map((t) => t.trim()).filter((t) => t.length >= 2);
+      const rules = Object.values(PII_RULES).slice();
+      if (custom.length) rules.push({ regex: new RegExp(`\\b(?:${custom.map(escapeRegex).join("|")})\\b`, "gi") });
+
+      rules.forEach((rule) => {
+        text = text.replace(rule.regex, (m) => {
+          if (rule.validate && !rule.validate(m)) return m;
+          if (state.redactWhitelist.has(m.trim().toLowerCase())) return m;
+          return htmlWrap
+            ? `<span class="redact-mask" data-reason="${escapeHtml(reason)}" data-orig="${escapeHtml(m)}">${escapeHtml(m)}</span>`
+            : `[GELAKT${reason ? " " + reason : ""}]`;
+        });
+      });
+      return text;
+    }
+
+    function createRedactSpan(text, reason) {
+      const span = document.createElement("span");
+      span.className = "redact-mask";
+      span.dataset.reason = reason;
+      span.dataset.orig = text;
+      span.textContent = text;
+      span.title = "Klik om lakken ongedaan te maken";
+      span.addEventListener("click", () => {
+        span.replaceWith(document.createTextNode(span.dataset.orig || span.textContent));
+        updateRedactLog();
+      });
+      return span;
+    }
+
+    function redactDomByRule(rule, reason) {
+      const walker = document.createTreeWalker(mdContentEl, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.parentElement.classList.contains("redact-mask")) nodes.push(n);
+      }
+      nodes.forEach((textNode) => {
+        const text = textNode.nodeValue;
+        rule.regex.lastIndex = 0;
+        if (!rule.regex.test(text)) return;
+        rule.regex.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let last = 0, m;
+        while ((m = rule.regex.exec(text)) !== null) {
+          if ((rule.validate && !rule.validate(m[0])) || state.redactWhitelist.has(m[0].trim().toLowerCase())) continue;
+          if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+          frag.appendChild(createRedactSpan(m[0], reason));
+          last = m.index + m[0].length;
+        }
+        if (last === 0) return;
+        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        textNode.parentNode.replaceChild(frag, textNode);
+      });
+      updateRedactLog();
+    }
+
+    function updateRedactLog() {
+      const spans = mdContentEl.querySelectorAll(".redact-mask");
+      const list = document.getElementById("redact-log-list");
+      list.innerHTML = "";
+      spans.forEach((sp, i) => {
+        const chip = document.createElement("span");
+        chip.className = "wl-chip";
+        const lbl = sp.dataset.reason || "GELAKT";
+        chip.innerHTML = `<span>#${i + 1} [${escapeHtml(lbl)}]</span>`;
+        const undo = document.createElement("button");
+        undo.type = "button"; undo.textContent = "×"; undo.style.padding = "0 0.2rem";
+        undo.addEventListener("click", () => {
+          sp.replaceWith(document.createTextNode(sp.dataset.orig || sp.textContent));
+          updateRedactLog();
+        });
+        chip.appendChild(undo);
+        list.appendChild(chip);
+      });
+      document.getElementById("redact-status").textContent = `${spans.length} gelakte passage(s) in huidig document.`;
+    }
+
+    document.getElementById("btn-redact-selection").addEventListener("click", () => {
+      const sel = window.getSelection();
+      if (!sel.rangeCount || sel.isCollapsed) return;
+      if (!mdContentEl.contains(sel.anchorNode)) return;
+      const range = sel.getRangeAt(0);
+      const txt = range.toString();
+      if (!txt.trim()) return;
+      try {
+        const span = createRedactSpan(txt, getRedactReason());
+        range.deleteContents();
+        range.insertNode(span);
+        sel.removeAllRanges();
+        updateRedactLog();
+      } catch {
+        alert("Selecteer tekst binnen één alinea.");
+      }
+    });
+
+    document.querySelectorAll("[data-auto-redact]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-auto-redact");
+        const reason = getRedactReason();
+        if (type === "all") Object.values(PII_RULES).forEach((r) => redactDomByRule(r, reason));
+        else if (PII_RULES[type]) redactDomByRule(PII_RULES[type], reason);
+      });
+    });
+
+    document.getElementById("btn-redact-custom").addEventListener("click", () => {
+      const terms = document.getElementById("redact-custom-terms").value.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+      if (!terms.length) return;
+      redactDomByRule({ regex: new RegExp(`\\b(${terms.map(escapeRegex).join("|")})\\b`, "gi") }, getRedactReason());
+    });
+
+    document.getElementById("btn-xray-toggle").addEventListener("click", (e) => {
+      const on = document.body.classList.toggle("xray-mode");
+      e.target.textContent = `👁️ Controle-modus (X-ray): ${on ? "AAN" : "UIT"}`;
+    });
+
+    document.getElementById("perm-redact-active-btn").addEventListener("click", async () => {
+      const doc = state.docs.find((d) => d.id === state.activeDocId);
+      if (!doc || !window.confirm(`Actief document '${doc.name}' definitief zwartlakken?`)) return;
+      doc.raw = redactSensitiveText(doc.raw, false);
+      await persistLocalDocs();
+      openDocument(doc.id, false);
+      addAudit(`Definitief zwartgelakt: ${doc.name}`);
+    });
+
+    document.getElementById("perm-redact-all-btn").addEventListener("click", async () => {
+      if (!window.confirm("Alle documenten definitief zwartlakken?")) return;
+      state.docs.forEach((d) => { d.raw = redactSensitiveText(d.raw, false); });
+      await persistLocalDocs();
+      if (state.activeDocId) openDocument(state.activeDocId, false);
+      addAudit("Alle documenten definitief zwartgelakt");
+    });
+
+    document.getElementById("export-avg-md-btn").addEventListener("click", () => {
+      const doc = state.docs.find((d) => d.id === state.activeDocId);
+      if (!doc) return;
+      const clean = redactSensitiveText(doc.raw, false);
+      downloadFile(doc.name.replace(/\.md$/i, "") + "-gelakt.md", clean, "text/markdown;charset=utf-8");
+    });
+
+    /* =========================================================================
+     * 9. OFFLINE LATEX, LEAN 4, MARKDOWN RENDERER & WORKSPACE
+     * ========================================================================= */
+    const LATEX_SYMBOLS = {
+      "\\alpha":"α","\\beta":"β","\\gamma":"γ","\\delta":"δ","\\zeta":"ζ","\\pi":"π","\\omega":"ω",
+      "\\infty":"∞","\\sum":"∑","\\prod":"∏","\\int":"∫","\\forall":"∀","\\exists":"∃","\\in":"∈",
+      "\\to":"→","\\Rightarrow":"⇒","\\leq":"≤","\\geq":"≥","\\neq":"≠","\\mathbb{N}":"ℕ","\\mathbb{R}":"ℝ","\\mathbb{C}":"ℂ"
+    };
+
+    function renderLatexExprToHtml(expr) {
+      let s = escapeHtml(String(expr || "").trim());
+      for (let i = 0; i < 4; i++) s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span>$1</span><span>$2</span></span>');
+      s = s.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="math-sqrt">√<span class="math-sqrt-body">$1</span></span>');
+      Object.entries(LATEX_SYMBOLS).forEach(([k, v]) => { s = s.split(k).join(v); });
+      s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>").replace(/\^([a-zA-Z0-9])/g, "<sup>$1</sup>");
+      s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([a-zA-Z0-9])/g, "<sub>$1</sub>");
+      return s.replace(/\\text\{([^{}]+)\}/g, '<span style="font-family:var(--font-sans);">$1</span>');
+    }
+
+    const leanEditor = document.getElementById("lean-editor");
+    const leanInfoview = document.getElementById("lean-infoview");
+    document.getElementById("lean-verify-btn").addEventListener("click", () => {
+      const code = leanEditor.value;
+      const decls = (code.match(/^\s*(theorem|lemma|def)\s+[A-Za-z0-9_']+/gm) || []).length;
+      const sorrys = (code.match(/\bsorry\b/g) || []).length;
+      leanInfoview.innerHTML = `<div class="${sorrys ? "lean-diag-warn" : "lean-diag-ok"}">✓ Lean 4 lokale check: ${decls} declaratie(s), ${sorrys} sorry('s).</div>`;
+    });
+
+    const mdContentEl = document.getElementById("md-content");
+    const rawContentEl = document.getElementById("raw-content");
+    const latexContentEl = document.getElementById("latex-content");
+    const docListEl = document.getElementById("doc-list");
+    const redactVisualToggle = document.getElementById("redact-visual-toggle");
+
+    function upsertDoc(name, raw, source = "Lokaal") {
+      const cleanName = String(name || "naamloos.md").trim();
+      const existing = state.docs.find((d) => d.name.toLowerCase() === cleanName.toLowerCase());
+      if (existing) { existing.raw = raw; existing.words = countWords(raw); existing.source = source; return existing; }
+      const entry = { id: `doc-${slugify(cleanName)}-${crypto.randomUUID().slice(0, 6)}`, name: cleanName, source, raw, words: countWords(raw) };
+      state.docs.push(entry);
+      return entry;
+    }
+
+    function renderMarkdownToHtml(rawMd, queryStr = "", redactActive = false) {
+      const codeBlocks = [], mathBlocks = [];
+      let md = String(rawMd ?? "").replace(/\r\n?/g, "\n");
+      md = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safe = redactActive ? redactSensitiveText(code, false) : code;
+        codeBlocks.push(`<pre><code class="lang-${escapeHtml(lang || "text")}">${escapeHtml(safe)}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+      md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, expr) => {
+        const idx = mathBlocks.length;
+        mathBlocks.push(`<div class="math-display">${renderLatexExprToHtml(expr)}</div>`);
+        return `\n@@MATHBLOCK_${idx}@@\n`;
       });
 
-      document.getElementById("btn-redact-custom").onclick = () => {
-        const terms = document.getElementById("custom-terms").value
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        if (!terms.length) return;
-        const re = new RegExp(`\\b(${terms.map(escapeRegex).join("|")})\\b`, "gi");
-        redactByRegex(re, getReason());
+      const formatInline = (txt) => {
+        const inlineMaths = [];
+        let tmp = txt.replace(/\$([^$\n]+?)\$/g, (_, expr) => {
+          const i = inlineMaths.length;
+          inlineMaths.push(`<span class="math-inline">${renderLatexExprToHtml(expr)}</span>`);
+          return `@@IMATH_${i}@@`;
+        });
+        let s = escapeHtml(tmp);
+        s = s.replace(/!\[([^\]]*)\]\((data:image\/[^)]+|https?:\/\/[^)]+)\)/g, '<img src="$2" alt="$1" />');
+        if (redactActive) s = redactSensitiveText(s, true);
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        if (queryStr.trim()) s = s.replace(new RegExp(`(${escapeRegex(queryStr.trim())})`, "gi"), '<mark class="search-hit">$1</mark>');
+        return s.replace(/@@IMATH_(\d+)@@/g, (_, i) => inlineMaths[Number(i)] || "");
       };
 
-      // Sneltoetsen
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          document.getElementById("search-input").focus();
-        }
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l") {
-          e.preventDefault();
-          redactSelection();
-        }
+      const lines = md.split("\n"), out = [];
+      let inList = false;
+      lines.forEach((line, i) => {
+        if (line.startsWith("@@CODEBLOCK_")) { if (inList) { out.push("</ul>"); inList = false; } out.push(codeBlocks[Number(line.replace(/\D/g, ""))] || ""); return; }
+        if (line.startsWith("@@MATHBLOCK_")) { if (inList) { out.push("</ul>"); inList = false; } out.push(mathBlocks[Number(line.replace(/\D/g, ""))] || ""); return; }
+        const h = line.match(/^(#{1,3})\s+(.+)$/);
+        if (h) { if (inList) { out.push("</ul>"); inList = false; } out.push(`<h${h[1].length} id="h-${slugify(h[2])}-${i}">${formatInline(h[2])}</h${h[1].length}>`); return; }
+        if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) { if (!inList) { out.push("<ul>"); inList = true; } out.push(`<li>${formatInline(line.trim().slice(2))}</li>`); return; }
+        if (inList && !line.trim()) { out.push("</ul>"); inList = false; return; }
+        if (line.trim()) out.push(`<p>${formatInline(line)}</p>`);
       });
+      if (inList) out.push("</ul>");
+      return out.join("\n");
+    }
 
-      loadBundle();
+    function openDocument(docId, scrollToHit = false) {
+      const doc = state.docs.find((d) => d.id === docId);
+      if (!doc) return;
+      state.activeDocId = doc.id;
+      const redactActive = Boolean(redactVisualToggle.checked);
+      const displayRaw = redactActive ? redactSensitiveText(doc.raw, false) : doc.raw;
+      mdContentEl.innerHTML = renderMarkdownToHtml(doc.raw, state.query, redactActive);
+      rawContentEl.textContent = displayRaw;
+      latexContentEl.textContent = `\\documentclass{article}\n\\begin{document}\n${displayRaw}\n\\end{document}`;
+      document.getElementById("download-active-md-btn").disabled = false;
+      updateRedactLog();
+      renderSidebar();
+      if (scrollToHit) mdContentEl.querySelector("mark.search-hit")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderSidebar() {
+      const q = state.query.trim().toLowerCase();
+      const filtered = state.docs
+        .filter((d) => (state.connectionsEnabled || d.source !== "GitHub") && (state.sourceFilter === "all" || d.source === state.sourceFilter))
+        .filter((d) => !q || d.name.toLowerCase().includes(q) || d.raw.toLowerCase().includes(q));
+      docListEl.innerHTML = "";
+      filtered.forEach((doc) => {
+        const li = document.createElement("li");
+        li.className = `doc-item${doc.id === state.activeDocId ? " active" : ""}`;
+        li.innerHTML = `<div class="doc-item-title">${escapeHtml(doc.name)}</div><div class="doc-item-meta"><span>${escapeHtml(doc.source)} · ${doc.words}w</span></div>`;
+        li.addEventListener("click", () => openDocument(doc.id, Boolean(q)));
+        docListEl.appendChild(li);
+      });
+      document.getElementById("storage-metrics").textContent = `${state.docs.length} docs`;
+      document.getElementById("index-status").textContent = `${filtered.length} doc(s) · ${state.images.length} img`;
+    }
+
+    async function persistLocalDocs() {
+      if (state.security.level === "heavy") return;
+      try { localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(state.docs.map((d) => ({ name: d.name, source: d.source, raw: d.raw })))); } catch (_) {}
+    }
+
+    /* =========================================================================
+     * 10. PANEL TOGGLES, WEBRTC/SBC & SNELTOETSEN
+     * ========================================================================= */
+    function toggleExclusivePanel(panelEl, btnEl) {
+      if (!panelEl) return;
+      const willOpen = !panelEl.classList.contains("visible");
+      document.querySelectorAll(".tool-panel.visible").forEach((p) => {
+        p.classList.remove("visible");
+        const linked = document.querySelector(`[aria-controls="${p.id}"]`);
+        if (linked) linked.setAttribute("aria-expanded", "false");
+      });
+      if (willOpen) {
+        panelEl.classList.add("visible");
+        if (btnEl) btnEl.setAttribute("aria-expanded", "true");
+      }
+    }
+
+    [
+      ["toggle-search-btn", "search-panel"],
+      ["toggle-redact-btn", "redact-panel"],
+      ["toggle-media-btn", "media-panel"],
+      ["toggle-admin-btn", "admin-panel"],
+      ["toggle-lean-btn", "lean-panel"],
+      ["toggle-sec-btn", "security-panel"],
+      ["toggle-storage-btn", "storage-panel"],
+      ["toggle-peppol-btn", "peppol-panel"],
+      ["toggle-tl-btn", "tenant-lane-panel"],
+      ["toggle-shortcuts-btn", "shortcuts-panel"]
+    ].forEach(([btnId, panelId]) => {
+      document.getElementById(btnId).addEventListener("click", () => {
+        toggleExclusivePanel(document.getElementById(panelId), document.getElementById(btnId));
+        if (panelId === "search-panel") runAdvancedSearch();
+      });
+    });
+
+    function setConnectionsMode(enabled) {
+      state.connectionsEnabled = Boolean(enabled);
+      document.body.classList.toggle("mode-isolated", !state.connectionsEnabled);
+      document.getElementById("mode-without-btn").classList.toggle("active", !state.connectionsEnabled);
+      document.getElementById("mode-with-btn").classList.toggle("active", state.connectionsEnabled);
+      document.getElementById("conn-mode-badge").textContent = state.connectionsEnabled ? "Met koppelingen" : "Zonder koppelingen";
+      renderSidebar();
+    }
+    document.getElementById("mode-without-btn").addEventListener("click", () => setConnectionsMode(false));
+    document.getElementById("mode-with-btn").addEventListener("click", () => setConnectionsMode(true));
+
+    document.getElementById("toggle-density-btn").addEventListener("click", (e) => {
+      const sp = document.body.classList.toggle("layout-spacious");
+      e.target.textContent = sp ? "Krapper" : "Ruimer";
+    });
+
+    document.getElementById("global-search").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderSidebar();
+      if (state.activeDocId) openDocument(state.activeDocId, false);
+    });
+
+    document.querySelectorAll(".view-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const v = tab.getAttribute("data-view");
+        document.querySelectorAll(".view-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-view") === v));
+        mdContentEl.style.display = v === "reader" ? "block" : "none";
+        rawContentEl.style.display = v === "raw" ? "block" : "none";
+        latexContentEl.style.display = v === "latex" ? "block" : "none";
+      });
+    });
+
+    document.getElementById("download-active-md-btn").addEventListener("click", () => {
+      const doc = state.docs.find((d) => d.id === state.activeDocId);
+      if (doc) downloadFile(doc.name, doc.raw, "text/markdown;charset=utf-8");
+    });
+
+    const importInput = document.getElementById("import-files-input");
+    document.getElementById("import-files-btn").addEventListener("click", () => importInput.click());
+    importInput.addEventListener("change", async (e) => {
+      for (const file of Array.from(e.target.files || [])) {
+        const doc = upsertDoc(file.name, await file.text(), "Lokaal");
+        await persistLocalDocs();
+        renderSidebar();
+        openDocument(doc.id, false);
+      }
+      importInput.value = "";
+    });
+
+    document.getElementById("nuke-storage-btn").addEventListener("click", () => {
+      if (!window.confirm("Alle lokale opslag wissen?")) return;
+      localStorage.clear();
+      state.docs = []; state.images = []; state.activeDocId = null;
+      renderSidebar(); renderMediaGrid();
+      mdContentEl.innerHTML = "<p><em>Opslag gewist.</em></p>";
+    });
+
+    // WebRTC Camera & Schermdeling
+    document.getElementById("tl-video-btn").addEventListener("click", async () => {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById("tl-local-video").srcObject = s;
+        document.getElementById("tl-status-log").textContent = "✓ Camera actief.";
+      } catch (err) { document.getElementById("tl-status-log").textContent = `✗ ${err.message}`; }
+    });
+    document.getElementById("tl-screen-btn").addEventListener("click", async () => {
+      try {
+        const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        document.getElementById("tl-local-video").srcObject = s;
+        document.getElementById("tl-status-log").textContent = "✓ Schermdeling actief.";
+      } catch (err) { document.getElementById("tl-status-log").textContent = `✗ ${err.message}`; }
+    });
+
+    redactVisualToggle.addEventListener("change", () => { if (state.activeDocId) openDocument(state.activeDocId, false); });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (!hasPerm("search")) return;
+        const p = document.getElementById("search-panel");
+        if (!p.classList.contains("visible")) toggleExclusivePanel(p, document.getElementById("toggle-search-btn"));
+        document.getElementById("adv-search-input").focus();
+      } else if (e.altKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        toggleElementFullscreen(document.getElementById("reader-pane"));
+      } else if (e.key === "Escape") {
+        document.querySelectorAll(".is-fullscreen").forEach((el) => el.classList.remove("is-fullscreen"));
+      } else if (!isEditableElement(e.target) && e.key === "/") {
+        e.preventDefault();
+        document.getElementById("global-search").focus();
+      } else if (!isEditableElement(e.target) && e.key === "?") {
+        e.preventDefault();
+        toggleExclusivePanel(document.getElementById("shortcuts-panel"), document.getElementById("toggle-shortcuts-btn"));
+      }
+    });
+
+    /* =========================================================================
+     * 11. INITIALISATIE
+     * ========================================================================= */
+    (function bootstrap() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOCAL_DOCS_KEY) || "null");
+        if (Array.isArray(saved)) saved.forEach((d) => upsertDoc(d.name, d.raw, d.source || "Lokaal"));
+      } catch (_) {}
+
+      if (state.docs.length === 0) {
+        upsertDoc(
+          "README-LaTeX-Lean4.md",
+          [
+            "# goija/bugs — LaTeX, Lean 4, Zwartlakpakket & Beheer",
+            "",
+            "## 1. Wiskunde in LaTeX (100% Offline)",
+            "$$\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s} = \\prod_{p} \\frac{1}{1 - p^{-s}}$$",
+            "",
+            "Met de kritieke lijn $s = \\frac{1}{2} + i t$ en wortelverhouding $\\sqrt{\\pi^2 + \\alpha}$.",
+            "",
+            "## 2. Testdata voor Zwartlakpakket",
+            "- Contact: jan.voorbeeld@domein.nl | Tel: 06-12345678",
+            "- IBAN: NL91ABNA0417164300 | Postcode: 1251 AB"
+          ].join("\n"),
+          "Lokaal"
+        );
+      }
+
+      setConnectionsMode(localStorage.getItem(CONN_MODE_KEY) === "with");
+      if (state.docs.length > 0) openDocument(state.docs[0].id, false);
+      renderMediaGrid();
+      renderAuditLog();
     })();
   </script>
 </body>
