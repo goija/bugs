@@ -457,7 +457,7 @@
     }
 
     /* ==========================================================================
-       6. LEZER-PANEEL & ARTIKELTYPOGRAFIE
+       6. LEZER-PANEEL, TREFFERNAVIGATIE & ARTIKELTYPOGRAFIE
        ========================================================================== */
     .reader-pane {
       background-color: var(--bg);
@@ -512,6 +512,27 @@
       background-color: #fef3c7;
       color: #92400e;
       border: 1px solid #fcd34d;
+    }
+
+    .hit-nav-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .hit-nav-btn {
+      border: none;
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      padding: 0.14rem 0.48rem;
+      font-size: 0.72rem;
+      line-height: 1.2;
+    }
+
+    .hit-nav-btn:last-child {
+      border-right: none;
     }
 
     .toc-box {
@@ -873,6 +894,13 @@
       border-radius: 2px;
     }
 
+    mark.md-hl.active-hit {
+      background-color: var(--accent);
+      color: #ffffff;
+      outline: 2px solid var(--accent);
+      border-radius: 3px;
+    }
+
     footer {
       margin-top: 2rem;
       padding-top: 0.9rem;
@@ -950,7 +978,7 @@
           type="search"
           id="global-search"
           class="global-search-input"
-          placeholder="Zoek over alle geïndexeerde documenten (bijv. Mertens, Redheffer, Riemann)..."
+          placeholder="Zoek (bijv. Mertens, &quot;Mertens conjecture&quot;, Mertens BEFORE/4 conjecture, Reimann)..."
           aria-label="Zoek over alle geïndexeerde Markdown-documenten"
         >
         <div class="filter-group" role="group" aria-label="Filter op bron">
@@ -978,12 +1006,12 @@
     </section>
 
     <!-- ======================================================================
-         OPSLAGPANEEL: GITHUB (goija/bugs) & LOKAAL — ZONDER VERCEL
+         OPSLAGPANEEL: GITHUB (goija/bugs) & LOKAAL — STANDAARD UIT
          ====================================================================== -->
     <section id="storage-panel" class="storage-panel" aria-label="Documenten opslaan in GitHub of lokaal">
       <div>
         <h2>Documenten opslaan in GitHub (goija/bugs) of lokaal</h2>
-        <p>Bewaar je <code>.md</code>-bestanden rechtstreeks in de repository <strong>goija/bugs</strong> (zonder Vercel), sla ze lokaal op in je browser (<code>localStorage</code>) of exporteer ze als offline <code>.json</code>-bundel.</p>
+        <p>Bewaar je <code>.md</code>-bestanden rechtstreeks in de repository <strong>goija/bugs</strong>, sla ze lokaal op in je browser (<code>localStorage</code>) of exporteer ze als offline <code>.json</code>-bundel.</p>
       </div>
       <div class="storage-grid">
         <label class="storage-field">
@@ -1026,6 +1054,10 @@
             <span id="active-doc-source" class="badge badge-accent" style="display:none;">MD</span>
             <span id="active-doc-words" class="badge badge-muted" style="display:none;">0 woorden</span>
             <span id="active-doc-hits" class="badge badge-hit" style="display:none;">0 treffers</span>
+            <span id="hit-nav-group" class="hit-nav-group" style="display:none;" role="group" aria-label="Navigeer door treffers">
+              <button type="button" id="prev-hit-btn" class="hit-nav-btn" title="Vorige treffer (Shift+Enter / Shift+F3)" aria-label="Vorige treffer">&uarr;</button>
+              <button type="button" id="next-hit-btn" class="hit-nav-btn" title="Volgende treffer (Enter / F3)" aria-label="Volgende treffer">&darr;</button>
+            </span>
           </div>
           <div class="controls">
             <button type="button" id="toggle-sidebar" aria-pressed="false">Focusmodus</button>
@@ -1067,6 +1099,7 @@
       const CACHE_KEY = `gh_md_index_${OWNER}_${REPO}`;
       const LOCAL_STORE_KEY = `local_md_docs_${OWNER}_${REPO}`;
       const CACHE_TTL = 10 * 60 * 1000;
+      const BLOCK_SELECTOR = "p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, pre";
 
       const globalSearchInput = document.getElementById("global-search");
       const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
@@ -1097,6 +1130,9 @@
       const activeDocSourceEl = document.getElementById("active-doc-source");
       const activeDocWordsEl = document.getElementById("active-doc-words");
       const activeDocHitsEl = document.getElementById("active-doc-hits");
+      const hitNavGroupEl = document.getElementById("hit-nav-group");
+      const prevHitBtn = document.getElementById("prev-hit-btn");
+      const nextHitBtn = document.getElementById("next-hit-btn");
 
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
       const toggleTocBtn = document.getElementById("toggle-toc");
@@ -1115,11 +1151,17 @@
       const state = {
         docs: [],
         activeDocId: null,
+        activeRawText: "",
+        activeLatexText: "",
         sourceFilter: "all",
         query: "",
         showToc: false,
         viewMode: "rendered",
-        focusMode: false
+        focusMode: false,
+        docHighlightMap: new Map(),
+        lastSidebarResults: [],
+        totalHits: 0,
+        currentHitIdx: -1
       };
 
       /* ======================================================================
@@ -1224,9 +1266,6 @@
         });
       }
 
-      /**
-       * Markeert matches op ruwe tekst VOOR HTML-escaping zodat entiteiten (&amp;, &quot;) nooit breken.
-       */
       function highlightPlainTextToHtml(rawText, regex) {
         regex.lastIndex = 0;
         let out = "";
@@ -1247,7 +1286,627 @@
       }
 
       /* ======================================================================
-         3. DIRECTE LATEX-RENDERER IN MD + AUTOMATISCHE WOLFRAM-VERWIJZINGEN
+         3. WEB WORKER: POSITIONELE ZOEKINDEX, FUZZY (OSA) & NABIJHEIDSZOEKEN
+         ====================================================================== */
+      function searchWorkerMain() {
+        let docStore = new Map();
+        let indexMap = new Map();
+        let sortedVocab = [];
+
+        const WORD_CLASS = "[a-zA-ZÀ-ÿ0-9_-]";
+        const SEP_CLASS = "[^a-zA-ZÀ-ÿ0-9_-]";
+
+        function escapeRegex(str) {
+          return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+
+        function normalizeToken(str) {
+          return str
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function accentInsensitivePattern(normalizedToken) {
+          const charMap = {
+            a: "[aàáâãäå]",
+            e: "[eèéêë]",
+            i: "[iìíîï]",
+            o: "[oòóôõö]",
+            u: "[uùúûü]",
+            c: "[cç]",
+            n: "[nñ]",
+            y: "[yýÿ]"
+          };
+          return escapeRegex(normalizedToken).replace(
+            /[aeioucny]/gi,
+            (ch) => charMap[ch.toLowerCase()] || ch
+          );
+        }
+
+        function buildDirectionalSpanPattern(termA, termB, maxDist) {
+          const patA = accentInsensitivePattern(termA);
+          const patB = accentInsensitivePattern(termB);
+          const gap =
+            maxDist <= 1
+              ? `${SEP_CLASS}+`
+              : `${SEP_CLASS}+(?:${WORD_CLASS}+${SEP_CLASS}+){0,${maxDist - 1}}`;
+          return `(?<!${WORD_CLASS})${patA}${gap}${patB}(?!${WORD_CLASS})`;
+        }
+
+        // 3-rij Optimal String Alignment (Damerau-Levenshtein) met vroege afbreek
+        function boundedDamerauLevenshtein(a, b, maxDist) {
+          const lenA = a.length;
+          const lenB = b.length;
+          if (Math.abs(lenA - lenB) > maxDist) return maxDist + 1;
+          if (lenA === 0) return lenB;
+          if (lenB === 0) return lenA;
+
+          if (lenA > lenB) {
+            const tmp = a;
+            a = b;
+            b = tmp;
+          }
+
+          const m = a.length;
+          const n = b.length;
+          let prevPrevRow = new Uint16Array(m + 1);
+          let prevRow = new Uint16Array(m + 1);
+          let currRow = new Uint16Array(m + 1);
+
+          for (let i = 0; i <= m; i++) prevRow[i] = i;
+
+          for (let j = 1; j <= n; j++) {
+            currRow[0] = j;
+            let rowMin = j;
+            const charB = b.charCodeAt(j - 1);
+            const prevCharB = j > 1 ? b.charCodeAt(j - 2) : -1;
+
+            for (let i = 1; i <= m; i++) {
+              const charA = a.charCodeAt(i - 1);
+              const cost = charA === charB ? 0 : 1;
+
+              const del = prevRow[i] + 1;
+              const ins = currRow[i - 1] + 1;
+              const sub = prevRow[i - 1] + cost;
+              let val = del < ins ? (del < sub ? del : sub) : (ins < sub ? ins : sub);
+
+              if (i > 1 && j > 1 && charA === prevCharB && a.charCodeAt(i - 2) === charB) {
+                const trans = prevPrevRow[i - 2] + 1;
+                if (trans < val) val = trans;
+              }
+
+              currRow[i] = val;
+              if (val < rowMin) rowMin = val;
+            }
+
+            if (rowMin > maxDist) return maxDist + 1;
+
+            const swap = prevPrevRow;
+            prevPrevRow = prevRow;
+            prevRow = currRow;
+            currRow = swap;
+          }
+
+          return prevRow[m];
+        }
+
+        function maxEditDistance(len) {
+          if (len <= 3) return 0;
+          if (len <= 7) return 1;
+          return 2;
+        }
+
+        function lowerBound(arr, target) {
+          let low = 0;
+          let high = arr.length;
+          while (low < high) {
+            const mid = (low + high) >>> 1;
+            if (arr[mid] < target) low = mid + 1;
+            else high = mid;
+          }
+          return low;
+        }
+
+        function findPositionIndex(sortedPositions, targetPos) {
+          let low = 0;
+          let high = sortedPositions.length - 1;
+          while (low <= high) {
+            const mid = (low + high) >>> 1;
+            const val = sortedPositions[mid];
+            if (val === targetPos) return mid;
+            if (val < targetPos) low = mid + 1;
+            else high = mid - 1;
+          }
+          return -1;
+        }
+
+        function addPosting(token, docId, wordPos, charOffset, weight) {
+          let postings = indexMap.get(token);
+          if (!postings) {
+            postings = new Map();
+            indexMap.set(token, postings);
+          }
+
+          let entry = postings.get(docId);
+          if (!entry) {
+            entry = {
+              count: 0,
+              firstOffset: charOffset,
+              positions: [],
+              offsets: []
+            };
+            postings.set(docId, entry);
+          }
+
+          entry.count += weight;
+          if (charOffset < entry.firstOffset) {
+            entry.firstOffset = charOffset;
+          }
+          entry.positions.push(wordPos);
+          entry.offsets.push(charOffset);
+        }
+
+        function buildIndex(docs) {
+          docStore = new Map();
+          indexMap = new Map();
+          const tokenRe = /[a-zA-ZÀ-ÿ0-9_-]+/g;
+
+          for (const doc of docs) {
+            docStore.set(doc.id, doc);
+            let wordPos = 0;
+
+            const titleText = doc.name.replace(/\.md$/i, "");
+            tokenRe.lastIndex = 0;
+            let match;
+
+            while ((match = tokenRe.exec(titleText)) !== null) {
+              const token = normalizeToken(match[0]);
+              if (!token) continue;
+              addPosting(token, doc.id, wordPos++, 0, 3);
+            }
+
+            // Kloof voorkomt valse zinsmatches tussen bestandsnaam en tekstbegin
+            wordPos += 100;
+
+            tokenRe.lastIndex = 0;
+            while ((match = tokenRe.exec(doc.plainText)) !== null) {
+              const token = normalizeToken(match[0]);
+              if (!token) continue;
+              addPosting(token, doc.id, wordPos++, match.index, 1);
+            }
+          }
+
+          sortedVocab = Array.from(indexMap.keys()).sort();
+        }
+
+        function parseQuery(rawQuery) {
+          const proximities = [];
+          const phrases = [];
+          let text = String(rawQuery || "");
+
+          // 1. Ongeordende nabijheid: "woordA woordB"~N
+          text = text.replace(/"([^"]+)"~(\d+)/g, (_, inner, distStr) => {
+            const tokens = inner.trim().split(/\s+/).map(normalizeToken).filter(Boolean);
+            const maxDist = Math.max(1, parseInt(distStr, 10));
+            if (tokens.length === 2) {
+              proximities.push({ termA: tokens[0], termB: tokens[1], maxDist, ordered: false });
+              return " ";
+            }
+            if (tokens.length > 0) phrases.push(tokens);
+            return " ";
+          });
+
+          // 2. Directionele nabijheid: woordA BEFORE/N woordB
+          text = text.replace(
+            /([a-zA-ZÀ-ÿ0-9_-]+)\s+BEFORE\/(\d+)\s+([a-zA-ZÀ-ÿ0-9_-]+)/gi,
+            (_, rawA, distStr, rawB) => {
+              const termA = normalizeToken(rawA);
+              const termB = normalizeToken(rawB);
+              const maxDist = Math.max(1, parseInt(distStr, 10));
+              if (termA && termB) {
+                proximities.push({ termA, termB, maxDist, ordered: true });
+              }
+              return " ";
+            }
+          );
+
+          // 3. Ongeordende nabijheid: woordA NEAR/N woordB
+          text = text.replace(
+            /([a-zA-ZÀ-ÿ0-9_-]+)\s+NEAR\/(\d+)\s+([a-zA-ZÀ-ÿ0-9_-]+)/gi,
+            (_, rawA, distStr, rawB) => {
+              const termA = normalizeToken(rawA);
+              const termB = normalizeToken(rawB);
+              const maxDist = Math.max(1, parseInt(distStr, 10));
+              if (termA && termB) {
+                proximities.push({ termA, termB, maxDist, ordered: false });
+              }
+              return " ";
+            }
+          );
+
+          // 4. Exacte geciteerde zinnen: "woordA woordB"
+          text = text.replace(/"([^"]+)"/g, (_, inner) => {
+            const phraseTokens = inner.trim().split(/\s+/).map(normalizeToken).filter(Boolean);
+            if (phraseTokens.length > 0) phrases.push(phraseTokens);
+            return " ";
+          });
+
+          // 5. Losse zoektermen
+          const terms = text.trim().split(/\s+/).map(normalizeToken).filter(Boolean);
+          return { proximities, phrases, terms };
+        }
+
+        function queryProximity({ termA, termB, maxDist, ordered }, sourceFilter) {
+          const matches = new Map();
+          const postingsA = indexMap.get(termA);
+          const postingsB = indexMap.get(termB);
+          if (!postingsA || !postingsB) return matches;
+
+          const [smallerMap, largerMap, isSwapped] =
+            postingsA.size <= postingsB.size
+              ? [postingsA, postingsB, false]
+              : [postingsB, postingsA, true];
+
+          const highlightSet = ordered
+            ? new Set([buildDirectionalSpanPattern(termA, termB, maxDist)])
+            : new Set([accentInsensitivePattern(termA), accentInsensitivePattern(termB)]);
+
+          for (const [docId, smallEntry] of smallerMap.entries()) {
+            const largeEntry = largerMap.get(docId);
+            if (!largeEntry) continue;
+
+            if (sourceFilter !== "all") {
+              const doc = docStore.get(docId);
+              if (!doc || doc.source !== sourceFilter) continue;
+            }
+
+            const entryA = isSwapped ? largeEntry : smallEntry;
+            const entryB = isSwapped ? smallEntry : largeEntry;
+            const posA = entryA.positions;
+            const posB = entryB.positions;
+
+            let i = 0;
+            let j = 0;
+            let proximityHits = 0;
+            let bestScore = 0;
+            let firstProxOffset = Infinity;
+            let firstPairEndOffset = 0;
+
+            while (i < posA.length && j < posB.length) {
+              const pA = posA[i];
+              const pB = posB[j];
+
+              if (ordered) {
+                const forwardDist = pB - pA;
+                if (forwardDist <= 0) {
+                  j++;
+                } else if (forwardDist > maxDist) {
+                  i++;
+                } else {
+                  proximityHits++;
+                  bestScore += 1 + (maxDist - forwardDist + 1) / maxDist;
+                  const startOff = entryA.offsets[i];
+                  const endOff = entryB.offsets[j] + termB.length;
+                  if (startOff < firstProxOffset) {
+                    firstProxOffset = startOff;
+                    firstPairEndOffset = endOff;
+                  }
+                  i++;
+                }
+              } else {
+                const diff = Math.abs(pA - pB);
+                if (diff > 0 && diff <= maxDist) {
+                  proximityHits++;
+                  bestScore += 1 + (maxDist - diff + 1) / maxDist;
+                  const startOff = Math.min(entryA.offsets[i], entryB.offsets[j]);
+                  const endOff = Math.max(
+                    entryA.offsets[i] + termA.length,
+                    entryB.offsets[j] + termB.length
+                  );
+                  if (startOff < firstProxOffset) {
+                    firstProxOffset = startOff;
+                    firstPairEndOffset = endOff;
+                  }
+                }
+                if (pA < pB) i++;
+                else j++;
+              }
+            }
+
+            if (proximityHits > 0) {
+              matches.set(docId, {
+                count: bestScore,
+                firstOffset: firstProxOffset,
+                endOffset: firstPairEndOffset,
+                matchedTokens: highlightSet
+              });
+            }
+          }
+
+          return matches;
+        }
+
+        function queryPhrase(phraseTokens, sourceFilter) {
+          const matches = new Map();
+          const postingMaps = phraseTokens.map((tok) => indexMap.get(tok));
+          if (postingMaps.some((pm) => !pm)) return matches;
+
+          const phrasePattern = phraseTokens
+            .map(accentInsensitivePattern)
+            .join(`${SEP_CLASS}+`);
+
+          const byRarity = [...postingMaps].sort((a, b) => a.size - b.size);
+          const firstWordPostings = postingMaps[0];
+          const lastWordPostings = postingMaps[postingMaps.length - 1];
+          const lastTokenLen = phraseTokens[phraseTokens.length - 1].length;
+
+          for (const docId of byRarity[0].keys()) {
+            if (sourceFilter !== "all") {
+              const doc = docStore.get(docId);
+              if (!doc || doc.source !== sourceFilter) continue;
+            }
+
+            let hasAllWords = true;
+            for (let i = 1; i < byRarity.length; i++) {
+              if (!byRarity[i].has(docId)) {
+                hasAllWords = false;
+                break;
+              }
+            }
+            if (!hasAllWords) continue;
+
+            const anchor = firstWordPostings.get(docId);
+            const lastEntry = lastWordPostings.get(docId);
+            let phraseHits = 0;
+            let firstPhraseOffset = Infinity;
+            let firstPhraseEndOffset = 0;
+
+            for (let idx = 0; idx < anchor.positions.length; idx++) {
+              const startPos = anchor.positions[idx];
+              let isConsecutive = true;
+              let endPosIdx = idx;
+
+              for (let offsetIdx = 1; offsetIdx < postingMaps.length; offsetIdx++) {
+                const nextEntry = postingMaps[offsetIdx].get(docId);
+                const foundIdx = findPositionIndex(nextEntry.positions, startPos + offsetIdx);
+                if (foundIdx === -1) {
+                  isConsecutive = false;
+                  break;
+                }
+                endPosIdx = foundIdx;
+              }
+
+              if (isConsecutive) {
+                phraseHits++;
+                const charOff = anchor.offsets[idx];
+                const endOff = lastEntry.offsets[endPosIdx] + lastTokenLen;
+                if (charOff < firstPhraseOffset) {
+                  firstPhraseOffset = charOff;
+                  firstPhraseEndOffset = endOff;
+                }
+              }
+            }
+
+            if (phraseHits > 0) {
+              matches.set(docId, {
+                count: phraseHits * 2,
+                firstOffset: firstPhraseOffset,
+                endOffset: firstPhraseEndOffset,
+                matchedTokens: new Set([phrasePattern])
+              });
+            }
+          }
+
+          return matches;
+        }
+
+        function queryPrefix(prefix, sourceFilter) {
+          const matches = new Map();
+          let idx = lowerBound(sortedVocab, prefix);
+
+          while (idx < sortedVocab.length && sortedVocab[idx].startsWith(prefix)) {
+            const candidate = sortedVocab[idx];
+            const pat = accentInsensitivePattern(candidate);
+            const postings = indexMap.get(candidate);
+
+            for (const [docId, info] of postings.entries()) {
+              if (sourceFilter !== "all") {
+                const doc = docStore.get(docId);
+                if (!doc || doc.source !== sourceFilter) continue;
+              }
+              const prev = matches.get(docId);
+              if (prev) {
+                prev.count += info.count;
+                if (info.firstOffset < prev.firstOffset) {
+                  prev.firstOffset = info.firstOffset;
+                  prev.endOffset = info.firstOffset + candidate.length;
+                }
+                prev.matchedTokens.add(pat);
+              } else {
+                matches.set(docId, {
+                  count: info.count,
+                  firstOffset: info.firstOffset,
+                  endOffset: info.firstOffset + candidate.length,
+                  matchedTokens: new Set([pat])
+                });
+              }
+            }
+            idx++;
+          }
+          return matches;
+        }
+
+        function queryFuzzy(term, sourceFilter) {
+          const maxDist = maxEditDistance(term.length);
+          const matches = new Map();
+          if (maxDist === 0) return matches;
+
+          for (let i = 0; i < sortedVocab.length; i++) {
+            const candidate = sortedVocab[i];
+            if (Math.abs(candidate.length - term.length) > maxDist) continue;
+
+            const dist = boundedDamerauLevenshtein(term, candidate, maxDist);
+            if (dist > maxDist) continue;
+
+            const penalty = dist === 1 ? 0.6 : 0.35;
+            const pat = accentInsensitivePattern(candidate);
+            const postings = indexMap.get(candidate);
+
+            for (const [docId, info] of postings.entries()) {
+              if (sourceFilter !== "all") {
+                const doc = docStore.get(docId);
+                if (!doc || doc.source !== sourceFilter) continue;
+              }
+              const weightedCount = info.count * penalty;
+              const prev = matches.get(docId);
+              if (prev) {
+                prev.count += weightedCount;
+                if (info.firstOffset < prev.firstOffset) {
+                  prev.firstOffset = info.firstOffset;
+                  prev.endOffset = info.firstOffset + candidate.length;
+                }
+                prev.matchedTokens.add(pat);
+              } else {
+                matches.set(docId, {
+                  count: weightedCount,
+                  firstOffset: info.firstOffset,
+                  endOffset: info.firstOffset + candidate.length,
+                  matchedTokens: new Set([pat])
+                });
+              }
+            }
+          }
+          return matches;
+        }
+
+        function executeSearch(query, sourceFilter) {
+          const { proximities, phrases, terms } = parseQuery(query);
+
+          if (!proximities.length && !phrases.length && !terms.length) {
+            const all = [];
+            for (const doc of docStore.values()) {
+              if (sourceFilter === "all" || doc.source === sourceFilter) {
+                all.push({ id: doc.id, hits: 0, rawSlice: "", highlightPatterns: [] });
+              }
+            }
+            return all;
+          }
+
+          const clauseMaps = [];
+
+          for (const prox of proximities) {
+            clauseMaps.push(queryProximity(prox, sourceFilter));
+          }
+          for (const phraseTokens of phrases) {
+            clauseMaps.push(queryPhrase(phraseTokens, sourceFilter));
+          }
+          for (const term of terms) {
+            const prefixHits = queryPrefix(term, sourceFilter);
+            clauseMaps.push(prefixHits.size > 0 ? prefixHits : queryFuzzy(term, sourceFilter));
+          }
+
+          clauseMaps.sort((a, b) => a.size - b.size);
+          if (clauseMaps[0].size === 0) return [];
+
+          const results = [];
+          for (const [docId, baseInfo] of clauseMaps[0].entries()) {
+            let totalHits = baseInfo.count;
+            let earliestOffset = baseInfo.firstOffset;
+            let earliestEndOffset = baseInfo.endOffset || baseInfo.firstOffset;
+            const mergedPatterns = new Set(baseInfo.matchedTokens);
+            let matchesAllClauses = true;
+
+            for (let i = 1; i < clauseMaps.length; i++) {
+              const other = clauseMaps[i].get(docId);
+              if (!other) {
+                matchesAllClauses = false;
+                break;
+              }
+              totalHits += other.count;
+              if (other.firstOffset < earliestOffset) {
+                earliestOffset = other.firstOffset;
+                earliestEndOffset = other.endOffset || other.firstOffset;
+              } else if (
+                other.firstOffset === earliestOffset &&
+                (other.endOffset || 0) > earliestEndOffset
+              ) {
+                earliestEndOffset = other.endOffset;
+              }
+              for (const pat of other.matchedTokens) mergedPatterns.add(pat);
+            }
+
+            if (!matchesAllClauses) continue;
+
+            const doc = docStore.get(docId);
+            const start = Math.max(0, earliestOffset - 55);
+            const minEnd = Math.max(earliestOffset + 115, earliestEndOffset + 45);
+            const end = Math.min(doc.plainText.length, minEnd);
+            const rawSlice =
+              (start > 0 ? "…" : "") +
+              doc.plainText.slice(start, end).trim() +
+              (end < doc.plainText.length ? "…" : "");
+
+            results.push({
+              id: docId,
+              hits: Math.max(1, Math.round(totalHits)),
+              rawSlice,
+              highlightPatterns: Array.from(mergedPatterns)
+            });
+          }
+
+          results.sort((a, b) => b.hits - a.hits || a.id.localeCompare(b.id, "nl"));
+          return results;
+        }
+
+        function handleMessage(data) {
+          const { type, payload } = data;
+          if (type === "SYNC_DOCS") {
+            buildIndex(payload);
+            return null;
+          }
+          if (type === "SEARCH") {
+            const { reqId, query, sourceFilter } = payload;
+            const results = executeSearch(query, sourceFilter);
+            return { reqId, results };
+          }
+          return null;
+        }
+
+        if (typeof self !== "undefined" && typeof window === "undefined") {
+          self.onmessage = (e) => {
+            const reply = handleMessage(e.data);
+            if (reply) self.postMessage(reply);
+          };
+        }
+
+        return handleMessage;
+      }
+
+      // Initialiseer Web Worker met automatische fallback bij strikte CSP
+      function createSearchEngine(onSearchResults) {
+        try {
+          const blob = new Blob([`(${searchWorkerMain.toString()})()`], {
+            type: "application/javascript"
+          });
+          const worker = new Worker(URL.createObjectURL(blob));
+          worker.onmessage = (e) => onSearchResults(e.data);
+          return {
+            postMessage: (msg) => worker.postMessage(msg)
+          };
+        } catch (_) {
+          const localEngine = searchWorkerMain();
+          return {
+            postMessage: (msg) => {
+              const reply = localEngine(msg);
+              if (reply) onSearchResults(reply);
+            }
+          };
+        }
+      }
+
+      /* ======================================================================
+         4. DIRECTE LATEX-RENDERER IN MD + AUTOMATISCHE WOLFRAM-VERWIJZINGEN
          ====================================================================== */
       const LATEX_SYMBOLS = {
         mu: "μ", zeta: "ζ", pi: "π", sigma: "σ", epsilon: "ε", varepsilon: "ε",
@@ -1499,7 +2158,7 @@
       }
 
       /* ======================================================================
-         4. MARKDOWN-PARSER (MET DOORLOPENDE GENUMMERDE LIJSTEN)
+         5. MARKDOWN-PARSER & COMPILEERBARE LATEX-CONVERTER (.tex)
          ====================================================================== */
       function parseInline(raw) {
         const codeTokens = [];
@@ -1532,7 +2191,6 @@
           return `${prefix}\u0000MATH${idx}\u0000`;
         });
 
-        // Escaped dollar \$ weer leesbaar maken
         text = text.replace(/\\\$/g, "$");
         text = escapeHtml(text);
 
@@ -1581,7 +2239,6 @@
           const line = lines[i];
           if (/^\s*$/.test(line)) { i++; continue; }
 
-          // Display LaTeX-blokken ($$ ... $$)
           if (/^\s*\$\$/.test(line)) {
             const singleLineMatch = line.match(/^\s*\$\$(.+?)\$\$\s*$/);
             if (singleLineMatch) {
@@ -1606,7 +2263,6 @@
             continue;
           }
 
-          // Fenced codeblok
           const fenceMatch = line.match(/^```([\w+-]*)\s*$/);
           if (fenceMatch) {
             const lang = fenceMatch[1] || "code";
@@ -1629,7 +2285,6 @@
             continue;
           }
 
-          // Koppen
           const headingMatch = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
           if (headingMatch) {
             const level = headingMatch[1].length;
@@ -1644,14 +2299,12 @@
             continue;
           }
 
-          // Horizontale lijn
           if (/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(line)) {
             out.push("<hr>");
             i++;
             continue;
           }
 
-          // Tabel
           if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
             const headers = parseTableCells(line);
             const aligns = parseTableCells(lines[i + 1]).map((cell) => {
@@ -1682,7 +2335,6 @@
             continue;
           }
 
-          // Blockquote
           if (/^\s*>\s?/.test(line)) {
             const quoteLines = [];
             while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
@@ -1693,7 +2345,6 @@
             continue;
           }
 
-          // Ongeordende lijst
           if (/^\s*[-*+]\s+/.test(line)) {
             const items = [];
             while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
@@ -1714,7 +2365,6 @@
             continue;
           }
 
-          // Genummerde lijst (behoudt startnummer via <ol start="...">)
           const olStartMatch = line.match(/^\s*(\d+)\.\s+/);
           if (olStartMatch) {
             const startNum = parseInt(olStartMatch[1], 10);
@@ -1722,7 +2372,6 @@
             while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
               const itemParts = [lines[i].replace(/^\s*\d+\.\s+/, "")];
               i++;
-              // Neem ingesprongen vervolgregels direct mee in hetzelfde lijstitem
               while (
                 i < lines.length &&
                 /^\s{2,}\S/.test(lines[i]) &&
@@ -1739,7 +2388,6 @@
             continue;
           }
 
-          // Alinea
           const paraLines = [];
           while (
             i < lines.length &&
@@ -1761,9 +2409,6 @@
         return { html: out.join("\n"), headings };
       }
 
-      /* ======================================================================
-         4B. MARKDOWN NAAR COMPILEERBARE LATEX (.tex)
-         ====================================================================== */
       function escapeLatex(str) {
         return String(str || "")
           .replace(/\\/g, "\\textbackslash{}")
@@ -1810,7 +2455,6 @@
         });
 
         text = escapeLatex(text);
-
         text = text.replace(/\*\*\*([^*]+)\*\*\*/g, "\\textbf{\\textit{$1}}");
         text = text.replace(/\*\*([^*]+)\*\*/g, "\\textbf{$1}");
         text = text.replace(/__([^_]+)__/g, "\\textbf{$1}");
@@ -1986,8 +2630,65 @@
       }
 
       /* ======================================================================
-         5. MULTI-DOCUMENT INDEX & FULL-TEXT ZOEKMACHINE
+         6. MULTI-DOCUMENT INDEX BEHEER & WORKER SYNCHRONISATIE
          ====================================================================== */
+      let latestReqId = 0;
+
+      const searchEngine = createSearchEngine(({ reqId, results }) => {
+        if (reqId !== latestReqId) return;
+
+        state.docHighlightMap.clear();
+        const docMap = new Map(state.docs.map((d) => [d.id, d]));
+
+        const hydrated = results
+          .map(({ id, hits, rawSlice, highlightPatterns }) => {
+            const doc = docMap.get(id);
+            if (!doc) return null;
+
+            const patterns = Array.isArray(highlightPatterns) ? highlightPatterns : [];
+            state.docHighlightMap.set(id, patterns);
+
+            let snippetHtml = "";
+            if (rawSlice && patterns.length > 0) {
+              try {
+                const hlRegex = new RegExp(patterns.join("|"), "gi");
+                snippetHtml = highlightPlainTextToHtml(rawSlice, hlRegex);
+              } catch (_) {
+                snippetHtml = escapeHtml(rawSlice);
+              }
+            }
+            return { doc, hits, snippetHtml };
+          })
+          .filter(Boolean);
+
+        state.lastSidebarResults = hydrated;
+        renderSidebar();
+
+        if (state.activeDocId) {
+          clearAllHighlights();
+          highlightActiveView(false);
+        }
+      });
+
+      function syncWorkerDocs() {
+        const slimDocs = state.docs.map(({ id, name, source, plainText, words }) => ({
+          id, name, source, plainText, words
+        }));
+        searchEngine.postMessage({ type: "SYNC_DOCS", payload: slimDocs });
+      }
+
+      function requestSidebarSearch() {
+        const reqId = ++latestReqId;
+        searchEngine.postMessage({
+          type: "SEARCH",
+          payload: {
+            reqId,
+            query: state.query,
+            sourceFilter: state.sourceFilter
+          }
+        });
+      }
+
       function upsertDoc(name, raw, source) {
         const cleanName = String(name || "document.md").trim();
         const id = `${source}::${cleanName}`;
@@ -2019,10 +2720,16 @@
 
       function resetReaderPane() {
         state.activeDocId = null;
+        state.activeRawText = "";
+        state.activeLatexText = "";
+        state.totalHits = 0;
+        state.currentHitIdx = -1;
+
         activeDocTitleEl.textContent = "Geen document geselecteerd";
         activeDocSourceEl.style.display = "none";
         activeDocWordsEl.style.display = "none";
-        activeDocHitsEl.style.display = "none";
+        updateHitCounterBadge();
+
         copyTexBtn.style.display = "none";
         downloadTexBtn.style.display = "none";
         mdContentEl.innerHTML = '<p style="color:var(--muted);">Geen Markdown-document geladen. Voeg lokale .md/.json-bestanden toe of indexeer goija/bugs.</p>';
@@ -2063,25 +2770,27 @@
         if (idx === -1) return;
         const removed = state.docs.splice(idx, 1)[0];
         if (removed.source === "Lokaal") persistLocalDocs();
+        syncWorkerDocs();
         indexStatusEl.textContent = `Bestand "${removed.name}" verwijderd uit de index.`;
 
         if (state.activeDocId === docId) {
           if (state.docs.length > 0) {
-            openDocument(state.docs[0].id);
+            openDocument(state.docs[0].id, false);
           } else {
             resetReaderPane();
-            renderSidebar();
           }
-        } else {
-          renderSidebar();
         }
+        requestSidebarSearch();
       }
 
       function clearAllDocs() {
         const count = state.docs.length;
         state.docs = [];
+        state.lastSidebarResults = [];
+        state.docHighlightMap.clear();
         safeStorageRemove(sessionStorage, CACHE_KEY);
         safeStorageRemove(localStorage, LOCAL_STORE_KEY);
+        syncWorkerDocs();
         resetReaderPane();
         renderSidebar();
         indexStatusEl.textContent = count
@@ -2089,64 +2798,225 @@
           : "Er waren geen .md-bestanden om te verwijderen.";
       }
 
-      function searchDocuments() {
-        const q = state.query.trim();
-        const terms = q ? q.split(/\s+/).filter(Boolean) : [];
-        const baseDocs = state.sourceFilter === "all"
-          ? state.docs
-          : state.docs.filter((d) => d.source === state.sourceFilter);
-
-        if (!terms.length) {
-          return baseDocs.map((doc) => ({ doc, hits: 0, snippetHtml: "" }));
-        }
-
-        const termRegexes = terms.map((t) => new RegExp(escapeRegex(t), "gi"));
-        const combinedRe = new RegExp(terms.map(escapeRegex).join("|"), "gi");
-        const results = [];
-
-        baseDocs.forEach((doc) => {
-          const haystack = `${doc.name}\n${doc.plainText}`;
-          let allMatch = true;
-          let totalHits = 0;
-
-          for (const re of termRegexes) {
-            const matches = haystack.match(re);
-            if (!matches) {
-              allMatch = false;
-              break;
-            }
-            totalHits += matches.length;
-          }
-
-          if (!allMatch) return;
-
-          combinedRe.lastIndex = 0;
-          const firstMatch = combinedRe.exec(doc.plainText);
-          let snippetHtml = "";
-          if (firstMatch) {
-            const idx = firstMatch.index;
-            const start = Math.max(0, idx - 55);
-            const end = Math.min(doc.plainText.length, idx + 115);
-            const rawSlice =
-              (start > 0 ? "…" : "") +
-              doc.plainText.slice(start, end).trim() +
-              (end < doc.plainText.length ? "…" : "");
-
-            snippetHtml = highlightPlainTextToHtml(rawSlice, combinedRe);
-          }
-
-          results.push({ doc, hits: totalHits, snippetHtml });
-        });
-
-        results.sort((a, b) => b.hits - a.hits || a.doc.name.localeCompare(b.doc.name, "nl"));
-        return results;
+      /* ======================================================================
+         7. UNIVERSELE TREFFERMARKERING, NAVIGATIE & LEZER-WEERGAVE
+         ====================================================================== */
+      function getActiveViewContainer() {
+        if (state.viewMode === "raw") return rawContentEl;
+        if (state.viewMode === "latex") return latexContentEl;
+        return mdContentEl;
       }
 
-      /* ======================================================================
-         6. RENDERING VAN BIBLIOTHEEK, LEZER & VEILIGE DOM-MARKERING
-         ====================================================================== */
+      function updateHitCounterBadge() {
+        if (state.totalHits <= 0) {
+          activeDocHitsEl.style.display = "none";
+          hitNavGroupEl.style.display = "none";
+          return;
+        }
+
+        const label = state.totalHits === 1 ? "treffer" : "treffers";
+        activeDocHitsEl.textContent =
+          state.currentHitIdx >= 0
+            ? `${state.currentHitIdx + 1} / ${state.totalHits} ${label}`
+            : `${state.totalHits} ${label}`;
+
+        activeDocHitsEl.style.display = "inline-block";
+        hitNavGroupEl.style.display = "inline-flex";
+      }
+
+      function jumpToHit(targetIdx, shouldScroll = true) {
+        if (state.totalHits <= 0) return;
+
+        const container = getActiveViewContainer();
+        const wrappedIdx = ((targetIdx % state.totalHits) + state.totalHits) % state.totalHits;
+        state.currentHitIdx = wrappedIdx;
+
+        container.querySelectorAll("mark.md-hl.active-hit").forEach((el) => {
+          el.classList.remove("active-hit");
+        });
+
+        const activeMarks = container.querySelectorAll(
+          `mark.md-hl[data-hit-idx="${wrappedIdx}"]`
+        );
+        activeMarks.forEach((el) => el.classList.add("active-hit"));
+
+        if (shouldScroll && activeMarks.length > 0) {
+          activeMarks[0].scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        updateHitCounterBadge();
+      }
+
+      function clearAllHighlights() {
+        mdContentEl.querySelectorAll("mark.md-hl").forEach((mark) => {
+          const parent = mark.parentNode;
+          if (!parent) return;
+          while (mark.firstChild) {
+            parent.insertBefore(mark.firstChild, mark);
+          }
+          parent.removeChild(mark);
+          parent.normalize();
+        });
+
+        if (state.activeDocId) {
+          rawContentEl.textContent = state.activeRawText;
+          latexContentEl.textContent = state.activeLatexText;
+        }
+      }
+
+      function highlightBlockElement(blockEl, regex, hitCounter) {
+        const walker = document.createTreeWalker(blockEl, NodeFilter.SHOW_TEXT, null);
+        const segments = [];
+        let fullText = "";
+        let node;
+
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent) continue;
+          if (parent.closest(BLOCK_SELECTOR) !== blockEl) continue;
+          if (parent.closest("button, .wolfram-ref, script, style")) continue;
+
+          const val = node.nodeValue;
+          if (!val) continue;
+
+          const start = fullText.length;
+          fullText += val;
+          segments.push({ node, start, end: fullText.length });
+        }
+
+        if (!fullText || segments.length === 0) return 0;
+
+        regex.lastIndex = 0;
+        const matches = [];
+        let m;
+        while ((m = regex.exec(fullText)) !== null) {
+          if (m[0].length === 0) {
+            regex.lastIndex++;
+            continue;
+          }
+          matches.push({
+            start: m.index,
+            end: m.index + m[0].length,
+            hitIdx: hitCounter.value++
+          });
+        }
+
+        if (matches.length === 0) return 0;
+
+        for (let i = matches.length - 1; i >= 0; i--) {
+          const { start: mStart, end: mEnd, hitIdx } = matches[i];
+
+          for (let s = segments.length - 1; s >= 0; s--) {
+            const seg = segments[s];
+            if (seg.end <= mStart || seg.start >= mEnd) continue;
+
+            const localStart = Math.max(0, mStart - seg.start);
+            const localEnd = Math.min(seg.end - seg.start, mEnd - seg.start);
+            if (localStart >= localEnd) continue;
+
+            let targetNode = seg.node;
+            if (localEnd < targetNode.nodeValue.length) {
+              targetNode.splitText(localEnd);
+            }
+            if (localStart > 0) {
+              targetNode = targetNode.splitText(localStart);
+            }
+
+            const mark = document.createElement("mark");
+            mark.className = "md-hl";
+            mark.dataset.hitIdx = String(hitIdx);
+            targetNode.parentNode.replaceChild(mark, targetNode);
+            mark.appendChild(targetNode);
+          }
+        }
+
+        return matches.length;
+      }
+
+      function highlightPreElement(preEl, sourceText, regex) {
+        preEl.textContent = sourceText;
+        if (!sourceText || !regex) return 0;
+
+        regex.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        let hitIdx = 0;
+        let match;
+
+        while ((match = regex.exec(sourceText)) !== null) {
+          if (match[0].length === 0) {
+            regex.lastIndex++;
+            continue;
+          }
+          if (match.index > lastIdx) {
+            frag.appendChild(document.createTextNode(sourceText.slice(lastIdx, match.index)));
+          }
+          const mark = document.createElement("mark");
+          mark.className = "md-hl";
+          mark.dataset.hitIdx = String(hitIdx++);
+          mark.textContent = match[0];
+          frag.appendChild(mark);
+          lastIdx = match.index + match[0].length;
+        }
+
+        if (hitIdx === 0) return 0;
+
+        if (lastIdx < sourceText.length) {
+          frag.appendChild(document.createTextNode(sourceText.slice(lastIdx)));
+        }
+
+        preEl.textContent = "";
+        preEl.appendChild(frag);
+        return hitIdx;
+      }
+
+      function highlightActiveView(autoJumpFirst = false) {
+        const query = state.query.trim();
+        state.totalHits = 0;
+        state.currentHitIdx = -1;
+
+        if (!query || !state.activeDocId) {
+          updateHitCounterBadge();
+          return;
+        }
+
+        let patterns = state.docHighlightMap.get(state.activeDocId);
+        if (!patterns || patterns.length === 0) {
+          patterns = query.split(/\s+/).filter(Boolean).map(escapeRegex);
+        }
+        if (!patterns.length) {
+          updateHitCounterBadge();
+          return;
+        }
+
+        let re;
+        try {
+          re = new RegExp(patterns.join("|"), "gi");
+        } catch (_) {
+          re = new RegExp(query.split(/\s+/).filter(Boolean).map(escapeRegex).join("|"), "gi");
+        }
+
+        if (state.viewMode === "raw") {
+          state.totalHits = highlightPreElement(rawContentEl, state.activeRawText, re);
+        } else if (state.viewMode === "latex") {
+          state.totalHits = highlightPreElement(latexContentEl, state.activeLatexText, re);
+        } else {
+          const hitCounter = { value: 0 };
+          mdContentEl.querySelectorAll(BLOCK_SELECTOR).forEach((block) => {
+            highlightBlockElement(block, re, hitCounter);
+          });
+          state.totalHits = hitCounter.value;
+        }
+
+        updateHitCounterBadge();
+
+        if (autoJumpFirst && state.totalHits > 0) {
+          jumpToHit(0, true);
+        }
+      }
+
       function renderSidebar() {
-        const results = searchDocuments();
+        const results = state.lastSidebarResults;
         const hasQuery = state.query.trim().length > 0;
         clearSearchBtn.style.display = hasQuery ? "inline-flex" : "none";
 
@@ -2230,56 +3100,7 @@
         tocList.appendChild(frag);
       }
 
-      function highlightActiveArticle(terms) {
-        if (!terms.length) {
-          activeDocHitsEl.style.display = "none";
-          return;
-        }
-
-        const re = new RegExp(terms.map(escapeRegex).join("|"), "gi");
-        let totalHits = 0;
-
-        const walker = document.createTreeWalker(mdContentEl, NodeFilter.SHOW_TEXT, null);
-        const textNodes = [];
-        let node;
-        while ((node = walker.nextNode())) {
-          const parent = node.parentElement;
-          if (!parent) continue;
-          if (parent.tagName === "BUTTON" || parent.closest(".wolfram-ref")) continue;
-          textNodes.push(node);
-        }
-
-        textNodes.forEach((textNode) => {
-          const val = textNode.nodeValue;
-          if (!re.test(val)) return;
-          re.lastIndex = 0;
-
-          const frag = document.createDocumentFragment();
-          let lastIdx = 0;
-          let match;
-          while ((match = re.exec(val)) !== null) {
-            if (match[0].length === 0) { re.lastIndex++; continue; }
-            if (match.index > lastIdx) {
-              frag.appendChild(document.createTextNode(val.slice(lastIdx, match.index)));
-            }
-            const mark = document.createElement("mark");
-            mark.className = "md-hl";
-            mark.textContent = match[0];
-            frag.appendChild(mark);
-            totalHits++;
-            lastIdx = match.index + match[0].length;
-          }
-          if (lastIdx < val.length) {
-            frag.appendChild(document.createTextNode(val.slice(lastIdx)));
-          }
-          textNode.parentNode.replaceChild(frag, textNode);
-        });
-
-        activeDocHitsEl.textContent = `${totalHits} ${totalHits === 1 ? "treffer" : "treffers"}`;
-        activeDocHitsEl.style.display = totalHits > 0 ? "inline-block" : "none";
-      }
-
-      function applyViewMode() {
+      function applyViewMode(autoJumpFirst = false) {
         const isLatex = state.viewMode === "latex";
         const isRaw = state.viewMode === "raw";
         const hasDoc = Boolean(state.activeDocId);
@@ -2293,6 +3114,9 @@
 
         copyTexBtn.style.display = isLatex && hasDoc ? "inline-flex" : "none";
         downloadTexBtn.style.display = isLatex && hasDoc ? "inline-flex" : "none";
+
+        clearAllHighlights();
+        highlightActiveView(autoJumpFirst);
       }
 
       function openDocument(docId, scrollToHit = false) {
@@ -2300,15 +3124,15 @@
         if (!doc) return;
 
         state.activeDocId = doc.id;
-        rawContentEl.textContent = doc.raw;
-        latexContentEl.textContent = convertMarkdownToLatex(doc.raw, doc.name);
+        state.activeRawText = doc.raw;
+        state.activeLatexText = convertMarkdownToLatex(doc.raw, doc.name);
+
+        rawContentEl.textContent = state.activeRawText;
+        latexContentEl.textContent = state.activeLatexText;
 
         const { html, headings } = renderMarkdownToHtml(doc.raw);
         mdContentEl.innerHTML = html;
         renderToc(headings);
-
-        const terms = state.query.trim() ? state.query.trim().split(/\s+/).filter(Boolean) : [];
-        highlightActiveArticle(terms);
 
         activeDocTitleEl.textContent = doc.name;
         activeDocSourceEl.textContent = doc.source;
@@ -2317,19 +3141,12 @@
         activeDocWordsEl.style.display = "inline-block";
         document.title = `${doc.name} — Doorzoekbaar MD-systeem`;
 
-        applyViewMode();
+        applyViewMode(scrollToHit);
         renderSidebar();
-
-        if (scrollToHit && state.viewMode === "rendered") {
-          const firstMark = mdContentEl.querySelector("mark.md-hl");
-          if (firstMark) {
-            firstMark.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        }
       }
 
       /* ======================================================================
-         7. GITHUB REPOSITORY INDEXEREN (goija/bugs: .md + JSON-bundels)
+         8. GITHUB REPOSITORY INDEXEREN (goija/bugs: .md + JSON-bundels)
          ====================================================================== */
       async function indexGithubRepository(forceRefresh = false) {
         indexStatusEl.textContent = `Documenten ophalen uit ${OWNER}/${REPO} (.md & bundels)...`;
@@ -2353,7 +3170,6 @@
             mdItems = [];
             let filePaths = [];
 
-            // Recursief alle bestanden ophalen via Git Trees API
             const treeRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/HEAD?recursive=1`);
             if (treeRes.ok) {
               const treeData = await treeRes.json();
@@ -2402,6 +3218,7 @@
           }
 
           mdItems.forEach((item) => upsertDoc(item.name, item.raw, "GitHub"));
+          syncWorkerDocs();
 
           indexStatusEl.textContent = mdItems.length
             ? `${mdItems.length} document(en) geïndexeerd uit ${OWNER}/${REPO}.`
@@ -2411,26 +3228,26 @@
           if (urlFile) {
             const match = state.docs.find((d) => d.name.toLowerCase() === urlFile.toLowerCase());
             if (match) {
-              openDocument(match.id);
+              openDocument(match.id, false);
+              requestSidebarSearch();
               return;
             }
           }
 
           if (!state.activeDocId && state.docs.length > 0) {
-            openDocument(state.docs[0].id);
-          } else {
-            renderSidebar();
+            openDocument(state.docs[0].id, false);
           }
+          requestSidebarSearch();
         } catch (err) {
           indexStatusEl.textContent = `Kon ${OWNER}/${REPO} niet indexeren (${err.message}). Sleep lokale .md/.json-bestanden om te starten.`;
-          renderSidebar();
+          requestSidebarSearch();
         } finally {
           indexGithubBtn.disabled = false;
         }
       }
 
       /* ======================================================================
-         8. LOKALE MULTI-FILE IMPORT & DIRECT OPSLAAN NAAR GITHUB / LOKAAL
+         9. LOKALE MULTI-FILE IMPORT & DIRECT OPSLAAN NAAR GITHUB / LOKAAL
          ====================================================================== */
       function loadLocalFiles(fileList) {
         const files = Array.from(fileList || []).filter((f) => /\.(md|markdown|txt|json)$/i.test(f.name));
@@ -2439,7 +3256,6 @@
           return;
         }
 
-        // Zorg dat lokaal toegevoegde bestanden nooit verborgen blijven achter het GitHub-filter
         if (state.sourceFilter === "GitHub") {
           setSourceFilter("all");
         }
@@ -2452,9 +3268,10 @@
           processed++;
           if (processed === files.length) {
             persistLocalDocs();
+            syncWorkerDocs();
             indexStatusEl.textContent = `${addedDocs} document${addedDocs === 1 ? "" : "en"} toegevoegd aan de zoekindex.`;
-            if (lastEntry) openDocument(lastEntry.id);
-            else renderSidebar();
+            if (lastEntry) openDocument(lastEntry.id, false);
+            requestSidebarSearch();
           }
         };
 
@@ -2554,25 +3371,56 @@
       }
 
       /* ======================================================================
-         9. EVENT LISTENERS & INITIALISATIE
+         10. EVENT LISTENERS & INITIALISATIE
          ====================================================================== */
+      let searchTimeout = null;
       globalSearchInput.addEventListener("input", () => {
+        clearTimeout(searchTimeout);
         state.query = globalSearchInput.value;
-        renderSidebar();
-        if (state.activeDocId) openDocument(state.activeDocId, false);
+        searchTimeout = setTimeout(() => {
+          requestSidebarSearch();
+        }, 150);
+      });
+
+      globalSearchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && state.totalHits > 0) {
+          e.preventDefault();
+          const delta = e.shiftKey ? -1 : 1;
+          const base = state.currentHitIdx < 0 ? (e.shiftKey ? 0 : -1) : state.currentHitIdx;
+          jumpToHit(base + delta, true);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "F3" && state.totalHits > 0) {
+          e.preventDefault();
+          const delta = e.shiftKey ? -1 : 1;
+          const base = state.currentHitIdx < 0 ? (e.shiftKey ? 0 : -1) : state.currentHitIdx;
+          jumpToHit(base + delta, true);
+        }
+      });
+
+      prevHitBtn.addEventListener("click", () => {
+        const startIdx = state.currentHitIdx <= 0 ? state.totalHits - 1 : state.currentHitIdx - 1;
+        jumpToHit(startIdx, true);
+      });
+
+      nextHitBtn.addEventListener("click", () => {
+        const startIdx = state.currentHitIdx < 0 ? 0 : state.currentHitIdx + 1;
+        jumpToHit(startIdx, true);
       });
 
       clearSearchBtn.addEventListener("click", () => {
+        clearTimeout(searchTimeout);
         state.query = "";
         globalSearchInput.value = "";
-        renderSidebar();
-        if (state.activeDocId) openDocument(state.activeDocId, false);
+        requestSidebarSearch();
       });
 
       filterBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           setSourceFilter(btn.getAttribute("data-source") || "all");
-          renderSidebar();
+          requestSidebarSearch();
         });
       });
 
@@ -2663,23 +3511,23 @@
 
       toggleLatexBtn.addEventListener("click", () => {
         state.viewMode = state.viewMode === "latex" ? "rendered" : "latex";
-        applyViewMode();
+        applyViewMode(false);
       });
 
       toggleRawBtn.addEventListener("click", () => {
         state.viewMode = state.viewMode === "raw" ? "rendered" : "raw";
-        applyViewMode();
+        applyViewMode(false);
       });
 
       copyTexBtn.addEventListener("click", () => {
-        copyTextSafe(latexContentEl.textContent || "", copyTexBtn);
+        copyTextSafe(state.activeLatexText || "", copyTexBtn);
       });
 
       downloadTexBtn.addEventListener("click", () => {
         const doc = state.docs.find((d) => d.id === state.activeDocId);
         if (!doc) return;
         const texName = doc.name.replace(/\.(md|markdown|txt)$/i, "") + ".tex";
-        downloadFile(texName, latexContentEl.textContent || "", "application/x-tex;charset=utf-8");
+        downloadFile(texName, state.activeLatexText || "", "application/x-tex;charset=utf-8");
       });
 
       mdContentEl.addEventListener("click", (e) => {
@@ -2692,11 +3540,11 @@
       // Start schoon: herstel eerst eventuele lokaal bewaarde documenten en indexeer daarna goija/bugs
       resetReaderPane();
       const restoredCount = restoreLocalDocs();
+      syncWorkerDocs();
       if (restoredCount > 0) {
-        openDocument(state.docs[0].id);
-      } else {
-        renderSidebar();
+        openDocument(state.docs[0].id, false);
       }
+      requestSidebarSearch();
       indexGithubRepository(false);
     })();
   </script>
