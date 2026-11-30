@@ -1019,7 +1019,9 @@
       <div class="controls">
         <button type="button" id="vercel-save-btn" class="btn-primary">Sla alle .md op op Vercel</button>
         <button type="button" id="vercel-export-json-btn">Download Vercel-bundel (.json)</button>
-        <button type="button" id="vercel-show-code-btn" aria-pressed="false">Toon Vercel API-code (api/save-md.js)</button>
+        <button type="button" id="vercel-dl-api-btn">Download api/save-md.js</button>
+        <button type="button" id="vercel-dl-pkg-btn">Download package.json</button>
+        <button type="button" id="vercel-show-code-btn" aria-pressed="false">Toon Vercel API-code</button>
       </div>
       <div id="vercel-log" class="vercel-log" aria-live="polite">Klaar om documenten naar Vercel te versturen.</div>
       <pre id="vercel-api-code" class="vercel-code-box" aria-label="Voorbeeldcode voor Vercel Serverless Function"></pre>
@@ -1104,6 +1106,8 @@
       const vercelTokenInput = document.getElementById("vercel-token");
       const vercelSaveBtn = document.getElementById("vercel-save-btn");
       const vercelExportJsonBtn = document.getElementById("vercel-export-json-btn");
+      const vercelDlApiBtn = document.getElementById("vercel-dl-api-btn");
+      const vercelDlPkgBtn = document.getElementById("vercel-dl-pkg-btn");
       const vercelShowCodeBtn = document.getElementById("vercel-show-code-btn");
       const vercelLogEl = document.getElementById("vercel-log");
       const vercelApiCodeEl = document.getElementById("vercel-api-code");
@@ -2313,13 +2317,20 @@
       }
 
       const VERCEL_API_SNIPPET = [
-        "// api/save-md.js — Plaats dit bestand in je Vercel-project (npm i @vercel/blob)",
+        "// api/save-md.js — Plaats dit bestand in de map /api/ van je Vercel-project",
+        "// Vereist: package.json met \"type\": \"module\" en \"@vercel/blob\", plus een gekoppelde Vercel Blob Store.",
         "import { put } from '@vercel/blob';",
         "",
         "export default async function handler(req, res) {",
+        "  res.setHeader('Access-Control-Allow-Origin', '*');",
+        "  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');",
+        "  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');",
+        "  if (req.method === 'OPTIONS') return res.status(200).end();",
         "  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });",
+        "",
         "  try {",
-        "    const { files } = req.body || {};",
+        "    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});",
+        "    const { files } = body;",
         "    if (!Array.isArray(files) || !files.length) {",
         "      return res.status(400).json({ error: 'Geen .md-bestanden ontvangen.' });",
         "    }",
@@ -2329,7 +2340,8 @@
         "      const blob = await put(`md-archief/${safeName}`, String(file.content || ''), {",
         "        access: 'public',",
         "        contentType: 'text/markdown; charset=utf-8',",
-        "        addRandomSuffix: false",
+        "        addRandomSuffix: false,",
+        "        allowOverwrite: true",
         "      });",
         "      saved.push({ name: safeName, url: blob.url });",
         "    }",
@@ -2339,6 +2351,15 @@
         "  }",
         "}"
       ].join("\n");
+
+      const VERCEL_PKG_SNIPPET = JSON.stringify({
+        name: "datananalyses-md-reader",
+        private: true,
+        type: "module",
+        dependencies: {
+          "@vercel/blob": "^0.27.0"
+        }
+      }, null, 2);
 
       vercelApiCodeEl.textContent = VERCEL_API_SNIPPET;
 
@@ -2377,6 +2398,11 @@
             body: JSON.stringify(payload)
           });
           const text = await res.text();
+          if (res.status === 404) {
+            throw new Error(
+              `HTTP 404 (route niet gevonden op Vercel). Plaats api/save-md.js in de map /api/ en package.json in de root van je repo, koppel Vercel Blob Storage en deploy opnieuw.`
+            );
+          }
           if (!res.ok) {
             throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
           }
@@ -2391,8 +2417,8 @@
           }
         } catch (err) {
           vercelLogEl.textContent =
-            `Kon niet direct verbinden met ${endpoint} (${err.message}).\n` +
-            `Tip: deploy api/save-md.js op je Vercel-project of gebruik 'Download Vercel-bundel (.json)'.`;
+            `Kon niet direct verbinden met ${endpoint}:\n${err.message}\n` +
+            `Gebruik de knoppen 'Download api/save-md.js' en 'Download package.json' hierboven om de route op Vercel te activeren.`;
         } finally {
           vercelSaveBtn.disabled = false;
         }
@@ -2485,6 +2511,16 @@
       vercelShowCodeBtn.addEventListener("click", () => {
         const visible = vercelApiCodeEl.classList.toggle("visible");
         vercelShowCodeBtn.setAttribute("aria-pressed", String(visible));
+      });
+
+      vercelDlApiBtn.addEventListener("click", () => {
+        downloadFile("save-md.js", VERCEL_API_SNIPPET, "application/javascript;charset=utf-8");
+        vercelLogEl.textContent = "save-md.js gedownload. Plaats dit bestand in de map /api/save-md.js van je GitHub/Vercel-project.";
+      });
+
+      vercelDlPkgBtn.addEventListener("click", () => {
+        downloadFile("package.json", VERCEL_PKG_SNIPPET, "application/json;charset=utf-8");
+        vercelLogEl.textContent = "package.json gedownload. Plaats dit bestand in de hoofdmap (root) van je GitHub/Vercel-project.";
       });
 
       dropzone.addEventListener("dragover", (e) => {
