@@ -639,6 +639,126 @@
 
     .raw-view.visible { display: block; }
 
+    /* Verwijderknop per document in de zijbalk */
+    .doc-item-row {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .doc-item-row .doc-card-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .doc-delete-btn {
+      flex: 0 0 auto;
+      border: none;
+      border-left: 1px solid #ececef;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 0.65rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .doc-delete-btn:hover,
+    .doc-delete-btn:focus-visible {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: #ececef;
+    }
+
+    /* Vercel Opslagpaneel */
+    .vercel-panel {
+      display: none;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .vercel-panel.visible {
+      display: flex;
+    }
+
+    .vercel-panel h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .vercel-panel p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .vercel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .vercel-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .vercel-input {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .vercel-input:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .vercel-log {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.75rem;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .vercel-code-box {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0;
+    }
+
+    .vercel-code-box.visible {
+      display: block;
+    }
+
     mark.md-hl {
       background-color: #fde68a;
       color: #111111;
@@ -738,7 +858,8 @@
         <div class="dropzone-actions">
           <button type="button" id="pick-files-btn">+ Voeg .md-bestanden toe</button>
           <button type="button" id="index-github-btn">Indexeer GitHub-repo</button>
-          <button type="button" id="load-demo-btn">Laad voorbeeldset</button>
+          <button type="button" id="toggle-vercel-btn" aria-pressed="false">Opslaan op Vercel</button>
+          <button type="button" id="clear-all-btn">Verwijder alle .md</button>
         </div>
         <input type="file" id="file-input" class="file-input-hidden" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple>
       </div>
@@ -747,6 +868,33 @@
         <span id="index-status">Index wordt geladen...</span>
         <span id="search-summary"></span>
       </div>
+    </section>
+
+    <!-- ======================================================================
+         VERCEL OPSLAG- & SYNCHRONISATIEPANEEL (STANDAARD UIT)
+         ====================================================================== -->
+    <section id="vercel-panel" class="vercel-panel" aria-label="Alle Markdown-bestanden opslaan op Vercel">
+      <div>
+        <h2>Alle .md-bestanden opslaan op Vercel</h2>
+        <p>Verstuur alle geïndexeerde Markdown-bestanden als JSON naar je eigen Vercel Serverless Function (bijv. <code>/api/save-md</code> met <code>@vercel/blob</code>) of download een kant-en-klaar Vercel-exportpakket.</p>
+      </div>
+      <div class="vercel-grid">
+        <label class="vercel-field">
+          <span>Vercel API-endpoint URL</span>
+          <input type="url" id="vercel-endpoint" class="vercel-input" value="/api/save-md" placeholder="https://jouw-app.vercel.app/api/save-md">
+        </label>
+        <label class="vercel-field">
+          <span>Optionele Bearer-token (alleen in geheugen)</span>
+          <input type="password" id="vercel-token" class="vercel-input" placeholder="Optioneel: API-sleutel of Blob-token" autocomplete="off">
+        </label>
+      </div>
+      <div class="controls">
+        <button type="button" id="vercel-save-btn" class="btn-primary">Sla alle .md op op Vercel</button>
+        <button type="button" id="vercel-export-json-btn">Download Vercel-bundel (.json)</button>
+        <button type="button" id="vercel-show-code-btn" aria-pressed="false">Toon Vercel API-code (api/save-md.js)</button>
+      </div>
+      <div id="vercel-log" class="vercel-log" aria-live="polite">Klaar om documenten naar Vercel te versturen.</div>
+      <pre id="vercel-api-code" class="vercel-code-box" aria-label="Voorbeeldcode voor Vercel Serverless Function"></pre>
     </section>
 
     <!-- ======================================================================
@@ -774,6 +922,9 @@
           <div class="controls">
             <button type="button" id="toggle-sidebar" aria-pressed="false">Focusmodus</button>
             <button type="button" id="toggle-toc" aria-pressed="false">Inhoudsopgave</button>
+            <button type="button" id="toggle-latex" aria-pressed="false">LaTeX-code</button>
+            <button type="button" id="copy-tex-btn" style="display:none;">Kopieer LaTeX</button>
+            <button type="button" id="download-tex-btn" style="display:none;">Download .tex</button>
             <button type="button" id="toggle-raw" aria-pressed="false">Ruwe MD</button>
             <button type="button" id="print-btn">Afdrukken</button>
           </div>
@@ -787,6 +938,7 @@
 
         <article id="md-content" class="md-article"></article>
         <pre id="raw-content" class="raw-view" aria-label="Ruwe Markdown-broncode"></pre>
+        <pre id="latex-content" class="raw-view" aria-label="Gegenereerde LaTeX-code"></pre>
       </main>
     </div>
 
@@ -814,9 +966,19 @@
       const pickFilesBtn = document.getElementById("pick-files-btn");
       const fileInput = document.getElementById("file-input");
       const indexGithubBtn = document.getElementById("index-github-btn");
-      const loadDemoBtn = document.getElementById("load-demo-btn");
+      const toggleVercelBtn = document.getElementById("toggle-vercel-btn");
+      const clearAllBtn = document.getElementById("clear-all-btn");
       const indexStatusEl = document.getElementById("index-status");
       const searchSummaryEl = document.getElementById("search-summary");
+
+      const vercelPanel = document.getElementById("vercel-panel");
+      const vercelEndpointInput = document.getElementById("vercel-endpoint");
+      const vercelTokenInput = document.getElementById("vercel-token");
+      const vercelSaveBtn = document.getElementById("vercel-save-btn");
+      const vercelExportJsonBtn = document.getElementById("vercel-export-json-btn");
+      const vercelShowCodeBtn = document.getElementById("vercel-show-code-btn");
+      const vercelLogEl = document.getElementById("vercel-log");
+      const vercelApiCodeEl = document.getElementById("vercel-api-code");
 
       const workspaceEl = document.getElementById("workspace");
       const sidebarTitleEl = document.getElementById("sidebar-title");
@@ -830,6 +992,9 @@
 
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
       const toggleTocBtn = document.getElementById("toggle-toc");
+      const toggleLatexBtn = document.getElementById("toggle-latex");
+      const copyTexBtn = document.getElementById("copy-tex-btn");
+      const downloadTexBtn = document.getElementById("download-tex-btn");
       const toggleRawBtn = document.getElementById("toggle-raw");
       const printBtn = document.getElementById("print-btn");
 
@@ -837,6 +1002,7 @@
       const tocList = document.getElementById("toc-list");
       const mdContentEl = document.getElementById("md-content");
       const rawContentEl = document.getElementById("raw-content");
+      const latexContentEl = document.getElementById("latex-content");
 
       /**
        * Centrale documentindex:
@@ -848,7 +1014,7 @@
         sourceFilter: "all",
         query: "",
         showToc: false,
-        showRaw: false,
+        viewMode: "rendered", // "rendered" | "latex" | "raw"
         focusMode: false
       };
 
@@ -1104,6 +1270,194 @@
       }
 
       /* ======================================================================
+         4B. MARKDOWN NAAR LATEX CONVERTER (ZELFSTANDIG, COMPILEERBAAR)
+         ====================================================================== */
+      function escapeLatex(str) {
+        return String(str || "")
+          .replace(/\\/g, "\\textbackslash{}")
+          .replace(/([&%$#_{}])/g, "\\$1")
+          .replace(/~/g, "\\textasciitilde{}")
+          .replace(/\^/g, "\\textasciicircum{}");
+      }
+
+      function parseInlineLatex(raw) {
+        const codeTokens = [];
+        let text = String(raw || "").replace(/`([^`]+)`/g, (_, code) => {
+          const idx = codeTokens.length;
+          codeTokens.push(`\\texttt{${escapeLatex(code)}}`);
+          return `\u0000TEXCODE${idx}\u0000`;
+        });
+
+        // Links [label](url) -> \href{url}{label}
+        const linkTokens = [];
+        text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+          const idx = linkTokens.length;
+          linkTokens.push(`\\href{${escapeLatex(url)}}{${escapeLatex(label)}}`);
+          return `\u0000TEXLINK${idx}\u0000`;
+        });
+
+        text = escapeLatex(text);
+
+        text = text.replace(/\*\*\*([^*]+)\*\*\*/g, "\\textbf{\\textit{$1}}");
+        text = text.replace(/\*\*([^*]+)\*\*/g, "\\textbf{$1}");
+        text = text.replace(/__([^_]+)__/g, "\\textbf{$1}");
+        text = text.replace(/(^|[^\w])\*([^*\n]+)\*(?=[^\w]|$)/g, "$1\\textit{$2}");
+        text = text.replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, "$1\\textit{$2}");
+        text = text.replace(/~~([^~]+)~~/g, "$1");
+
+        text = text.replace(/\u0000TEXLINK(\d+)\u0000/g, (_, i) => linkTokens[Number(i)]);
+        text = text.replace(/\u0000TEXCODE(\d+)\u0000/g, (_, i) => codeTokens[Number(i)]);
+        return text;
+      }
+
+      /**
+       * Zet een Markdown-document om naar een volledig zelfstandig LaTeX-document (.tex)
+       */
+      function convertMarkdownToLatex(mdText, docTitle = "Document") {
+        const lines = String(mdText || "").replace(/\r\n?/g, "\n").split("\n");
+        const body = [];
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+          if (/^\s*$/.test(line)) { i++; continue; }
+
+          // Fenced codeblok -> verbatim
+          if (/^```/.test(line)) {
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !/^```\s*$/.test(lines[i])) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            i++;
+            body.push("\\begin{verbatim}\n" + codeLines.join("\n") + "\n\\end{verbatim}");
+            continue;
+          }
+
+          // Koppen # t/m ######
+          const headingMatch = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+          if (headingMatch) {
+            const lvl = headingMatch[1].length;
+            const titleText = parseInlineLatex(headingMatch[2]);
+            const cmd = lvl === 1 ? "section" : lvl === 2 ? "subsection" : lvl === 3 ? "subsubsection" : "paragraph";
+            body.push(`\\${cmd}{${titleText}}`);
+            i++;
+            continue;
+          }
+
+          // Horizontale lijn
+          if (/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(line)) {
+            body.push("\\noindent\\hrulefill");
+            i++;
+            continue;
+          }
+
+          // Tabel -> booktabs tabular
+          if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+            const headers = parseTableCells(line);
+            const aligns = parseTableCells(lines[i + 1]).map((cell) => {
+              if (cell.startsWith(":") && cell.endsWith(":")) return "c";
+              if (cell.endsWith(":")) return "r";
+              return "l";
+            });
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].includes("|") && !/^\s*$/.test(lines[i])) {
+              rows.push(parseTableCells(lines[i]));
+              i++;
+            }
+            const colSpec = aligns.join("");
+            const tblLines = [
+              "\\begin{table}[htbp]",
+              "  \\centering",
+              `  \\begin{tabular}{${colSpec}}`,
+              "    \\toprule",
+              "    " + headers.map((h) => `\\textbf{${parseInlineLatex(h)}}`).join(" & ") + " \\\\",
+              "    \\midrule"
+            ];
+            rows.forEach((row) => {
+              tblLines.push("    " + headers.map((_, idx) => parseInlineLatex(row[idx] || "")).join(" & ") + " \\\\");
+            });
+            tblLines.push("    \\bottomrule", "  \\end{tabular}", "\\end{table}");
+            body.push(tblLines.join("\n"));
+            continue;
+          }
+
+          // Blockquote
+          if (/^\s*>\s?/.test(line)) {
+            const qLines = [];
+            while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+              qLines.push(parseInlineLatex(lines[i].replace(/^\s*>\s?/, "")));
+              i++;
+            }
+            body.push("\\begin{quote}\n" + qLines.join(" \\\\\n") + "\n\\end{quote}");
+            continue;
+          }
+
+          // Ongeordende lijst
+          if (/^\s*[-*+]\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+              const rawItem = lines[i].replace(/^\s*[-*+]\s+/, "").replace(/^\[([ xX])\]\s+/, (_, c) => c.toLowerCase() === "x" ? "[x] " : "[ ] ");
+              items.push("  \\item " + parseInlineLatex(rawItem));
+              i++;
+            }
+            body.push("\\begin{itemize}\n" + items.join("\n") + "\n\\end{itemize}");
+            continue;
+          }
+
+          // Genummerde lijst
+          if (/^\s*\d+\.\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+              items.push("  \\item " + parseInlineLatex(lines[i].replace(/^\s*\d+\.\s+/, "")));
+              i++;
+            }
+            body.push("\\begin{enumerate}\n" + items.join("\n") + "\n\\end{enumerate}");
+            continue;
+          }
+
+          // Alinea
+          const paraLines = [];
+          while (
+            i < lines.length &&
+            !/^\s*$/.test(lines[i]) &&
+            !/^```/.test(lines[i]) &&
+            !/^#{1,6}\s+/.test(lines[i]) &&
+            !/^\s*>\s?/.test(lines[i]) &&
+            !/^\s*[-*+]\s+/.test(lines[i]) &&
+            !/^\s*\d+\.\s+/.test(lines[i]) &&
+            !/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(lines[i])
+          ) {
+            paraLines.push(lines[i]);
+            i++;
+          }
+          body.push(parseInlineLatex(paraLines.join(" ")));
+        }
+
+        const cleanTitle = escapeLatex(docTitle.replace(/\.md$/i, ""));
+        return [
+          "\\documentclass[11pt, a4paper]{article}",
+          "\\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.2cm, right=2.2cm]{geometry}",
+          "\\usepackage[dutch]{babel}",
+          "\\usepackage{amsmath}",
+          "\\usepackage{booktabs}",
+          "\\usepackage{hyperref}",
+          "",
+          `\\title{${cleanTitle}}`,
+          "\\date{\\today}",
+          "",
+          "\\begin{document}",
+          "\\maketitle",
+          "",
+          body.join("\n\n"),
+          "",
+          "\\end{document}"
+        ].join("\n");
+      }
+
+      /* ======================================================================
          5. MULTI-DOCUMENT INDEX & FULL-TEXT ZOEKMACHINE
          ====================================================================== */
       function upsertDoc(name, raw, source) {
@@ -1118,6 +1472,53 @@
         } else {
           state.docs.push(entry);
         }
+        state.docs.sort((a, b) => a.name.localeCompare(b.name, "nl"));
+        return entry;
+      }
+
+      function resetReaderPane() {
+        state.activeDocId = null;
+        activeDocTitleEl.textContent = "Geen document geselecteerd";
+        activeDocSourceEl.style.display = "none";
+        activeDocWordsEl.style.display = "none";
+        activeDocHitsEl.style.display = "none";
+        copyTexBtn.style.display = "none";
+        downloadTexBtn.style.display = "none";
+        mdContentEl.innerHTML = '<p style="color:var(--muted);">Geen Markdown-document geladen. Voeg lokale .md-bestanden toe of indexeer GitHub.</p>';
+        rawContentEl.textContent = "";
+        latexContentEl.textContent = "";
+        tocList.innerHTML = "";
+        document.title = "Doorzoekbaar MD-systeem — Datananalyses";
+      }
+
+      function removeDoc(docId) {
+        const idx = state.docs.findIndex((d) => d.id === docId);
+        if (idx === -1) return;
+        const removed = state.docs.splice(idx, 1)[0];
+        indexStatusEl.textContent = `Bestand "${removed.name}" verwijderd uit de index.`;
+
+        if (state.activeDocId === docId) {
+          if (state.docs.length > 0) {
+            openDocument(state.docs[0].id);
+          } else {
+            resetReaderPane();
+            renderSidebar();
+          }
+        } else {
+          renderSidebar();
+        }
+      }
+
+      function clearAllDocs() {
+        const count = state.docs.length;
+        state.docs = [];
+        sessionStorage.removeItem(CACHE_KEY);
+        resetReaderPane();
+        renderSidebar();
+        indexStatusEl.textContent = count
+          ? `Alle ${count} .md-bestand(en) verwijderd uit de werkruimte.`
+          : "Er waren geen .md-bestanden om te verwijderen.";
+      }
         state.docs.sort((a, b) => a.name.localeCompare(b.name, "nl"));
         return entry;
       }
@@ -1217,6 +1618,9 @@
           const li = document.createElement("li");
           li.className = "doc-item";
 
+          const row = document.createElement("div");
+          row.className = "doc-item-row";
+
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "doc-card-btn" + (doc.id === state.activeDocId ? " active" : "");
@@ -1234,7 +1638,17 @@
             `</div>` +
             (snippetHtml ? `<div class="snippet-box">${snippetHtml}</div>` : "");
 
-          li.appendChild(btn);
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "doc-delete-btn";
+          delBtn.setAttribute("data-delete-id", doc.id);
+          delBtn.setAttribute("title", `Verwijder ${doc.name}`);
+          delBtn.setAttribute("aria-label", `Verwijder ${doc.name}`);
+          delBtn.textContent = "×";
+
+          row.appendChild(btn);
+          row.appendChild(delBtn);
+          li.appendChild(row);
           frag.appendChild(li);
         });
 
@@ -1289,22 +1703,20 @@
           while ((match = re.exec(val)) !== null) {
             if (match.index > lastIdx) {
               frag.appendChild(document.createTextNode(val.slice(lastIdx, match.index)));
-            }
-            const mark = document.createElement("mark");
-            mark.className = "md-hl";
-            mark.textContent = match[0];
-            frag.appendChild(mark);
-            totalHits++;
-            lastIdx = match.index + match[0].length;
-          }
-          if (lastIdx < val.length) {
-            frag.appendChild(document.createTextNode(val.slice(lastIdx)));
-          }
-          textNode.parentNode.replaceChild(frag, textNode);
-        });
+      function applyViewMode() {
+        const isLatex = state.viewMode === "latex";
+        const isRaw = state.viewMode === "raw";
+        const hasDoc = Boolean(state.activeDocId);
 
-        activeDocHitsEl.textContent = `${totalHits} ${totalHits === 1 ? "treffer" : "treffers"}`;
-        activeDocHitsEl.style.display = "inline-block";
+        toggleLatexBtn.setAttribute("aria-pressed", String(isLatex));
+        toggleRawBtn.setAttribute("aria-pressed", String(isRaw));
+
+        mdContentEl.style.display = state.viewMode === "rendered" ? "block" : "none";
+        rawContentEl.classList.toggle("visible", isRaw);
+        latexContentEl.classList.toggle("visible", isLatex);
+
+        copyTexBtn.style.display = isLatex && hasDoc ? "inline-flex" : "none";
+        downloadTexBtn.style.display = isLatex && hasDoc ? "inline-flex" : "none";
       }
 
       function openDocument(docId, scrollToHit = false) {
@@ -1313,6 +1725,7 @@
 
         state.activeDocId = doc.id;
         rawContentEl.textContent = doc.raw;
+        latexContentEl.textContent = convertMarkdownToLatex(doc.raw, doc.name);
 
         const { html, headings } = renderMarkdownToHtml(doc.raw);
         mdContentEl.innerHTML = html;
@@ -1328,9 +1741,10 @@
         activeDocWordsEl.style.display = "inline-block";
         document.title = `${doc.name} — Doorzoekbaar MD-systeem`;
 
+        applyViewMode();
         renderSidebar();
 
-        if (scrollToHit && !state.showRaw) {
+        if (scrollToHit && state.viewMode === "rendered") {
           const firstMark = mdContentEl.querySelector("mark.md-hl");
           if (firstMark) {
             firstMark.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1339,81 +1753,7 @@
       }
 
       /* ======================================================================
-         7. GITHUB BATCH-INDEXER (goija/datananalyses)
-         ====================================================================== */
-      async function indexGithubRepository(forceRefresh = false) {
-        indexGithubBtn.disabled = true;
-        indexStatusEl.textContent = `GitHub-documenten uit ${OWNER}/${REPO} ophalen en indexeren...`;
-
-        try {
-          if (!forceRefresh) {
-            const cached = sessionStorage.getItem(CACHE_KEY);
-            if (cached) {
-              const { ts, items } = JSON.parse(cached);
-              if (Date.now() - ts < CACHE_TTL && Array.isArray(items)) {
-                items.forEach((it) => upsertDoc(it.name, it.raw, "GitHub"));
-                indexStatusEl.textContent = `${items.length} GitHub-document(en) geladen uit cache.`;
-                finalizeAfterIndex();
-                indexGithubBtn.disabled = false;
-                return;
-              }
-            }
-          }
-
-          const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
-          if (!res.ok) throw new Error(`GitHub API gaf status ${res.status}`);
-          const list = await res.json();
-          const mdFiles = list.filter((item) => item.type === "file" && /\.md$/i.test(item.name));
-
-          if (!mdFiles.length) {
-            indexStatusEl.textContent = `Geen .md-bestanden gevonden in ${OWNER}/${REPO}.`;
-            indexGithubBtn.disabled = false;
-            return;
-          }
-
-          // Download alle .md-bestanden parallel zodat ze direct full-text doorzoekbaar zijn
-          const fetched = await Promise.all(
-            mdFiles.map(async (f) => {
-              const url = f.download_url || `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${encodeURIComponent(f.name)}`;
-              const r = await fetch(url);
-              if (!r.ok) return null;
-              const raw = await r.text();
-              return { name: f.name, raw };
-            })
-          );
-
-          const valid = fetched.filter(Boolean);
-          valid.forEach((it) => upsertDoc(it.name, it.raw, "GitHub"));
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: valid }));
-
-          indexStatusEl.textContent = `${valid.length} GitHub-document(en) volledig geïndexeerd uit ${OWNER}/${REPO}.`;
-          finalizeAfterIndex();
-        } catch (err) {
-          indexStatusEl.textContent = `GitHub niet bereikbaar (${err.message}). Lokale documenten blijven volledig doorzoekbaar.`;
-        } finally {
-          indexGithubBtn.disabled = false;
-        }
-      }
-
-      function finalizeAfterIndex() {
-        const params = new URLSearchParams(window.location.search);
-        const requested = params.get("file");
-        if (requested) {
-          const match = state.docs.find((d) => d.name.toLowerCase() === requested.toLowerCase());
-          if (match) {
-            openDocument(match.id);
-            return;
-          }
-        }
-        if (!state.activeDocId && state.docs.length) {
-          openDocument(state.docs[0].id);
-        } else {
-          renderSidebar();
-        }
-      }
-
-      /* ======================================================================
-         8. LOKALE MULTI-FILE IMPORT & VOORBEELDSET (3 DOCUMENTEN)
+         8. LOKALE MULTI-FILE IMPORT & VERCEL OPSLAG / EXPORT
          ====================================================================== */
       function loadLocalFiles(fileList) {
         const files = Array.from(fileList || []).filter((f) => /\.(md|markdown|txt)$/i.test(f.name));
@@ -1435,66 +1775,102 @@
         });
       }
 
-      function loadDemoCollection() {
-        const demos = [
-          {
-            name: "01_riemann_en_mertens.md",
-            raw: [
-              "# Riemann-hypothese & Mertensfunctie",
-              "",
-              "De **Möbiusfunctie** `μ(n)` kent aan elk natuurlijk getal een waarde uit `{-1, 0, 1}` toe op basis van zijn priemfactoren.",
-              "",
-              "## Het lopende totaal M(x)",
-              "",
-              "Wanneer alle waarden van `μ(n)` worden opgeteld ontstaat de **Mertensfunctie** `M(x)`. De Riemann-hypothese is wiskundig equivalent aan de asymptotische grens:",
-              "",
-              "> `M(x) = O(x^(1/2 + ε))` voor elke willekeurig kleine `ε > 0`.",
-              "",
-              "| Getal n | Priemfactoren | μ(n) | M(n) |",
-              "| :---: | :--- | :---: | :---: |",
-              "| 1 | eenheid | +1 | +1 |",
-              "| 19 | 19 (priem) | -1 | -3 |",
-              "| 55 | 5 × 11 | +1 | -2 |"
-            ].join("\n")
-          },
-          {
-            name: "02_redheffer_matrix.md",
-            raw: [
-              "# De Redheffer-matrix en det(R_n)",
-              "",
-              "De **Redheffer-matrix** `R_n` is een binaire `n × n`-matrix met `R(i, j) = 1` wanneer `j = 1` of wanneer `i` een deler is van `j`.",
-              "",
-              "## Exacte koppeling met Mertens",
-              "",
-              "Een beroemde stelling verbindt lineaire algebra direct aan de getaltheorie:",
-              "",
-              "```text",
-              "det(R_n) = M(n)",
-              "```",
-              "",
-              "Met behulp van het breukvrije **Bareiss-algoritme** (`BigInt`) kan deze determinant zonder afrondingsfouten worden gecontroleerd voor `n = 19` (`M(19) = -3`) en `n = 55` (`M(55) = -2`)."
-            ].join("\n")
-          },
-          {
-            name: "03_handleiding_zoeksysteem.md",
-            raw: [
-              "# Handleiding: Doorzoekbaar MD-systeem",
-              "",
-              "Met dit systeem doorzoek je meerdere **Markdown-documenten** tegelijk, zowel uit `goija/datananalyses` als vanaf je eigen computer.",
-              "",
-              "## Functies",
-              "",
-              "- [x] **Full-text zoeken:** typ één of meerdere trefwoorden (bijv. `Mertens 55` of `Bareiss`) om direct over alle documenten te filteren.",
-              "- [x] **Contextfragmenten:** in de linkerkolom verschijnen direct de relevante tekstregels met gemarkeerde treffers.",
-              "- [x] **Meerdere lokale bestanden:** sleep een reeks `.md`-bestanden tegelijk in de dropzone.",
-              "- [x] **Focusmodus & Inhoudsopgave:** klap de zijbalk weg of schakel de inhoudsopgave in bij lange rapporten."
-            ].join("\n")
-          }
-        ];
+      const VERCEL_API_SNIPPET = [
+        "// api/save-md.js — Plaats dit bestand in je Vercel-project (npm i @vercel/blob)",
+        "import { put } from '@vercel/blob';",
+        "",
+        "export default async function handler(req, res) {",
+        "  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });",
+        "  try {",
+        "    const { files } = req.body || {};",
+        "    if (!Array.isArray(files) || !files.length) {",
+        "      return res.status(400).json({ error: 'Geen .md-bestanden ontvangen.' });",
+        "    }",
+        "    const saved = [];",
+        "    for (const file of files) {",
+        "      const safeName = String(file.name || 'document.md').replace(/[^a-zA-Z0-9._-]/g, '_');",
+        "      const blob = await put(`md-archief/${safeName}`, String(file.content || ''), {",
+        "        access: 'public',",
+        "        contentType: 'text/markdown; charset=utf-8',",
+        "        addRandomSuffix: false",
+        "      });",
+        "      saved.push({ name: safeName, url: blob.url });",
+        "    }",
+        "    return res.status(200).json({ ok: true, count: saved.length, saved });",
+        "  } catch (err) {",
+        "    return res.status(500).json({ error: err.message });",
+        "  }",
+        "}"
+      ].join("\n");
 
-        demos.forEach((d) => upsertDoc(d.name, d.raw, "Lokaal"));
-        indexStatusEl.textContent = "Voorbeeldset van 3 doorzoekbare Markdown-documenten geladen.";
-        openDocument(state.docs[0].id);
+      vercelApiCodeEl.textContent = VERCEL_API_SNIPPET;
+
+      async function saveAllMdToVercel() {
+        if (!state.docs.length) {
+          vercelLogEl.textContent = "Geen .md-bestanden in de index om op te slaan.";
+          return;
+        }
+        const endpoint = vercelEndpointInput.value.trim();
+        if (!endpoint) {
+          vercelLogEl.textContent = "Vul eerst een geldige Vercel API-endpoint URL in (bijv. /api/save-md).";
+          return;
+        }
+
+        vercelSaveBtn.disabled = true;
+        vercelLogEl.textContent = `Bezig met opslaan van ${state.docs.length} .md-bestand(en) naar ${endpoint}...`;
+
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          files: state.docs.map((d) => ({
+            name: d.name,
+            source: d.source,
+            content: d.raw,
+            latex: convertMarkdownToLatex(d.raw, d.name)
+          }))
+        };
+
+        const headers = { "Content-Type": "application/json" };
+        const token = vercelTokenInput.value.trim();
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+          });
+          const text = await res.text();
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
+          }
+          let parsed = null;
+          try { parsed = JSON.parse(text); } catch (_) {}
+          if (parsed && Array.isArray(parsed.saved)) {
+            vercelLogEl.textContent =
+              `Succesvol ${parsed.saved.length} bestand(en) opgeslagen op Vercel:\n` +
+              parsed.saved.map((s) => `- ${s.name} -> ${s.url}`).join("\n");
+          } else {
+            vercelLogEl.textContent = `Opgeslagen op Vercel (${state.docs.length} bestanden).\nAntwoord: ${text.slice(0, 300)}`;
+          }
+        } catch (err) {
+          vercelLogEl.textContent =
+            `Kon niet direct verbinden met ${endpoint} (${err.message}).\n` +
+            `Tip: deploy api/save-md.js op je Vercel-project of gebruik 'Download Vercel-bundel (.json)'.`;
+        } finally {
+          vercelSaveBtn.disabled = false;
+        }
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
       }
 
       /* ======================================================================
@@ -1522,6 +1898,12 @@
       });
 
       docListEl.addEventListener("click", (e) => {
+        const delBtn = e.target.closest(".doc-delete-btn");
+        if (delBtn) {
+          const delId = delBtn.getAttribute("data-delete-id");
+          if (delId) removeDoc(delId);
+          return;
+        }
         const card = e.target.closest(".doc-card-btn");
         if (!card) return;
         const id = card.getAttribute("data-doc-id");
@@ -1535,8 +1917,38 @@
       });
 
       indexGithubBtn.addEventListener("click", () => indexGithubRepository(true));
-      loadDemoBtn.addEventListener("click", loadDemoCollection);
+      clearAllBtn.addEventListener("click", clearAllDocs);
       printBtn.addEventListener("click", () => window.print());
+
+      toggleVercelBtn.addEventListener("click", () => {
+        const open = vercelPanel.classList.toggle("visible");
+        toggleVercelBtn.setAttribute("aria-pressed", String(open));
+      });
+
+      vercelSaveBtn.addEventListener("click", saveAllMdToVercel);
+      vercelExportJsonBtn.addEventListener("click", () => {
+        if (!state.docs.length) {
+          vercelLogEl.textContent = "Geen .md-bestanden aanwezig om te exporteren.";
+          return;
+        }
+        const bundle = {
+          exportedAt: new Date().toISOString(),
+          count: state.docs.length,
+          files: state.docs.map((d) => ({
+            name: d.name,
+            source: d.source,
+            content: d.raw,
+            latex: convertMarkdownToLatex(d.raw, d.name)
+          }))
+        };
+        downloadFile("vercel-md-bundle.json", JSON.stringify(bundle, null, 2), "application/json;charset=utf-8");
+        vercelLogEl.textContent = `Vercel-bundel met ${state.docs.length} bestand(en) gedownload als vercel-md-bundle.json.`;
+      });
+
+      vercelShowCodeBtn.addEventListener("click", () => {
+        const visible = vercelApiCodeEl.classList.toggle("visible");
+        vercelShowCodeBtn.setAttribute("aria-pressed", String(visible));
+      });
 
       dropzone.addEventListener("dragover", (e) => {
         e.preventDefault();
@@ -1561,11 +1973,25 @@
         tocBox.classList.toggle("visible", state.showToc);
       });
 
+      toggleLatexBtn.addEventListener("click", () => {
+        state.viewMode = state.viewMode === "latex" ? "rendered" : "latex";
+        applyViewMode();
+      });
+
       toggleRawBtn.addEventListener("click", () => {
-        state.showRaw = !state.showRaw;
-        toggleRawBtn.setAttribute("aria-pressed", String(state.showRaw));
-        rawContentEl.classList.toggle("visible", state.showRaw);
-        mdContentEl.style.display = state.showRaw ? "none" : "block";
+        state.viewMode = state.viewMode === "raw" ? "rendered" : "raw";
+        applyViewMode();
+      });
+
+      copyTexBtn.addEventListener("click", () => {
+        copyTextSafe(latexContentEl.textContent || "", copyTexBtn);
+      });
+
+      downloadTexBtn.addEventListener("click", () => {
+        const doc = state.docs.find((d) => d.id === state.activeDocId);
+        if (!doc) return;
+        const texName = doc.name.replace(/\.(md|markdown|txt)$/i, "") + ".tex";
+        downloadFile(texName, latexContentEl.textContent || "", "application/x-tex;charset=utf-8");
       });
 
       mdContentEl.addEventListener("click", (e) => {
@@ -1575,8 +2001,9 @@
         if (pre) copyTextSafe(pre.textContent || "", btn);
       });
 
-      // Start met de 3 voorbeelddocumenten én indexeer automatisch de GitHub-repository
-      loadDemoCollection();
+      // Start schoon zonder voorbeeld-.md-bestanden en indexeer de GitHub-repository
+      resetReaderPane();
+      renderSidebar();
       indexGithubRepository(false);
     })();
   </script>
