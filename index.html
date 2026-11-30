@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Datananalyses — Doorzoekbaar MD-systeem</title>
+  <title>goija/bugs — Doorzoekbaar MD-systeem</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & BASISSTIJLEN (Aansluitend op Datananalyses index.html)
@@ -952,7 +952,7 @@
     <header>
       <div>
         <h1>Doorzoekbaar MD-systeem</h1>
-        <p>Full-text zoekmachine &amp; bibliotheek voor <strong>.md</strong>-documenten uit <strong>goija/datananalyses</strong> en lokale bestanden</p>
+        <p>Full-text zoekmachine &amp; bibliotheek voor <strong>.md</strong>-documenten uit <strong>goija/bugs</strong> en lokale bestanden</p>
       </div>
       <div class="controls" aria-label="Tekstgrootte en navigatie">
         <a href="./index.html" class="btn-link" title="Terug naar het overzicht">&larr; Overzicht</a>
@@ -1073,7 +1073,7 @@
     </div>
 
     <footer>
-      <span>Bron: <a href="https://github.com/goija/datananalyses" target="_blank" rel="noopener noreferrer">github.com/goija/datananalyses</a></span>
+      <span>Bron: <a href="https://github.com/goija/bugs" target="_blank" rel="noopener noreferrer">github.com/goija/bugs</a></span>
       <span>Zelfstandig doorzoekbaar MD-systeem (0 externe bibliotheken)</span>
     </footer>
   </div>
@@ -1086,7 +1086,7 @@
          1. CONFIGURATIE, STATE & DOM-REFERENTIES
          ====================================================================== */
       const OWNER = "goija";
-      const REPO = "datananalyses";
+      const REPO = "bugs";
       const CACHE_KEY = `gh_md_index_${OWNER}_${REPO}`;
       const CACHE_TTL = 10 * 60 * 1000; // 10 minuten
 
@@ -1951,7 +1951,7 @@
         rawContentEl.textContent = "";
         latexContentEl.textContent = "";
         tocList.innerHTML = "";
-        document.title = "Doorzoekbaar MD-systeem — Datananalyses";
+        document.title = "Doorzoekbaar MD-systeem — goija/bugs";
       }
 
       function removeDoc(docId) {
@@ -2231,7 +2231,7 @@
       }
 
       /* ======================================================================
-         7. GITHUB REPOSITORY INDEXEREN (goija/datananalyses)
+         7. GITHUB REPOSITORY INDEXEREN (goija/bugs — root & submappen)
          ====================================================================== */
       async function indexGithubRepository(forceRefresh = false) {
         indexStatusEl.textContent = `Markdown-bestanden ophalen uit ${OWNER}/${REPO}...`;
@@ -2250,16 +2250,32 @@
           }
 
           if (!mdItems) {
-            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
-            if (!res.ok) throw new Error(`GitHub API status ${res.status}`);
-            const list = await res.json();
-            const mdFiles = list.filter((f) => f.type === "file" && /\.md$/i.test(f.name));
-
             mdItems = [];
-            for (const file of mdFiles) {
-              const rawRes = await fetch(file.download_url);
-              if (rawRes.ok) {
-                mdItems.push({ name: file.name, raw: await rawRes.text() });
+            // Probeer eerst recursief alle .md-bestanden (ook in submappen) via Git Trees API
+            const treeRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/HEAD?recursive=1`);
+            if (treeRes.ok) {
+              const treeData = await treeRes.json();
+              const mdEntries = (treeData.tree || []).filter(
+                (item) => item.type === "blob" && /\.md$/i.test(item.path)
+              );
+              for (const entry of mdEntries) {
+                const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/HEAD/${entry.path.split("/").map(encodeURIComponent).join("/")}`;
+                const rawRes = await fetch(rawUrl);
+                if (rawRes.ok) {
+                  mdItems.push({ name: entry.path, raw: await rawRes.text() });
+                }
+              }
+            } else {
+              // Fallback naar root-map via Contents API
+              const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
+              if (!res.ok) throw new Error(`GitHub API status ${res.status}`);
+              const list = await res.json();
+              const mdFiles = list.filter((f) => f.type === "file" && /\.md$/i.test(f.name));
+              for (const file of mdFiles) {
+                const rawRes = await fetch(file.download_url);
+                if (rawRes.ok) {
+                  mdItems.push({ name: file.name, raw: await rawRes.text() });
+                }
               }
             }
             sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: mdItems }));
@@ -2353,7 +2369,7 @@
       ].join("\n");
 
       const VERCEL_PKG_SNIPPET = JSON.stringify({
-        name: "datananalyses-md-reader",
+        name: "bugs-md-reader",
         private: true,
         type: "module",
         dependencies: {
