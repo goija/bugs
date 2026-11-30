@@ -759,6 +759,134 @@
       display: block;
     }
 
+    /* ==========================================================================
+       5B. DIRECTE WISKUNDE-WEERGAVE (LATEX IN MD) & WOLFRAM-VERWIJZINGEN
+       ========================================================================== */
+    .math-inline {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      font-size: 1.04em;
+      padding: 0 0.14rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .math-display {
+      display: block;
+      margin: 1rem 0;
+      padding: 0.85rem 1.1rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      font-size: 1.12em;
+      text-align: center;
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.18em;
+      font-size: 0.9em;
+      line-height: 1.15;
+    }
+
+    .math-num {
+      border-bottom: 1px solid currentColor;
+      padding: 0 0.22em 0.08em;
+    }
+
+    .math-den {
+      padding: 0.08em 0.22em 0;
+    }
+
+    .math-sqrt {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .math-sqrt-body {
+      border-top: 1px solid currentColor;
+      padding: 0 0.15em;
+      margin-left: 0.04em;
+    }
+
+    .math-under {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.12em;
+    }
+
+    .math-under-brace {
+      border-top: 1.5px solid var(--muted);
+      font-size: 0.72em;
+      color: var(--muted);
+      padding-top: 0.08em;
+      margin-top: 0.12em;
+    }
+
+    .math-op {
+      font-style: normal;
+      margin: 0 0.06em;
+    }
+
+    .math-fallback {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 5px;
+      padding: 0.08rem 0.42rem;
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      color: var(--text);
+      white-space: normal;
+    }
+
+    .math-display .math-fallback {
+      display: inline-flex;
+      padding: 0.35rem 0.65rem;
+    }
+
+    .wolfram-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ffffff !important;
+      background-color: var(--accent);
+      text-decoration: none !important;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .wolfram-ref:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff !important;
+    }
+
+    .wolfram-ref-secondary {
+      background-color: #ffffff;
+      color: var(--accent) !important;
+      border: 1px solid var(--accent-border);
+    }
+
+    .wolfram-ref-secondary:hover {
+      background-color: var(--accent-soft);
+      color: var(--accent-hover) !important;
+    }
+
     mark.md-hl {
       background-color: #fde68a;
       color: #111111;
@@ -1083,15 +1211,305 @@
       }
 
       /* ======================================================================
-         4. ZELFSTANDIGE MARKDOWN-PARSER
+         4. ZELFSTANDIGE MARKDOWN-PARSER & DIRECTE LATEX-RENDERER MET WOLFRAM-LINK
          ====================================================================== */
+      const LATEX_SYMBOLS = {
+        mu: "μ", zeta: "ζ", pi: "π", sigma: "σ", epsilon: "ε", varepsilon: "ε",
+        gamma: "γ", alpha: "α", beta: "β", delta: "δ", lambda: "λ", theta: "θ",
+        phi: "φ", varphi: "φ", omega: "ω", tau: "τ", rho: "ρ", eta: "η",
+        Gamma: "Γ", Delta: "Δ", Sigma: "Σ", Pi: "Π", Omega: "Ω", Lambda: "Λ",
+        infty: "∞", sum: "∑", int: "∫", prod: "∏", partial: "∂",
+        cdot: "·", times: "×", pm: "±", mp: "∓", div: "÷",
+        le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠",
+        approx: "≈", equiv: "≡", sim: "∼", simeq: "≃", propto: "∝",
+        to: "→", rightarrow: "→", leftarrow: "←", leftrightarrow: "↔",
+        Rightarrow: "⇒", Leftrightarrow: "⇔", mapsto: "↦",
+        in: "∈", notin: "∉", subset: "⊂", subseteq: "⊆", mid: "∣",
+        dots: "…", ldots: "…", cdots: "⋯", forall: "∀", exists: "∃",
+        Re: "Re", Im: "Im", ell: "ℓ", prime: "′"
+      };
+
+      const LATEX_OPERATORS = new Set([
+        "det", "ln", "log", "exp", "sin", "cos", "tan", "lim", "limsup",
+        "liminf", "sup", "inf", "max", "min", "arg", "gcd", "mod", "deg", "li"
+      ]);
+
+      const MATHWORLD_MAP = [
+        { re: /\\zeta|zeta/i, label: "MathWorld: Zeta", url: "https://mathworld.wolfram.com/RiemannZetaFunction.html" },
+        { re: /\\mu|mobius|mertens/i, label: "MathWorld: Mertens/Möbius", url: "https://mathworld.wolfram.com/MertensConjecture.html" },
+        { re: /redheffer|\\det\s*\(\s*R/i, label: "MathWorld: Redheffer", url: "https://mathworld.wolfram.com/RedhefferMatrix.html" },
+        { re: /\\pi\s*\(|\\text\{li\}|\bli\(/i, label: "MathWorld: Prime Counting", url: "https://mathworld.wolfram.com/PrimeCountingFunction.html" }
+      ];
+
+      function extractBraceGroup(str, startIdx) {
+        if (str[startIdx] !== "{") return null;
+        let depth = 0;
+        for (let i = startIdx; i < str.length; i++) {
+          if (str[i] === "{") depth++;
+          else if (str[i] === "}") {
+            depth--;
+            if (depth === 0) {
+              return { content: str.slice(startIdx + 1, i), endIdx: i + 1 };
+            }
+          }
+        }
+        return null;
+      }
+
+      function buildWolframLinks(rawLatex) {
+        const waUrl = `https://www.wolframalpha.com/input?i=${encodeURIComponent(rawLatex.trim())}`;
+        let links = `<a class="wolfram-ref" href="${waUrl}" target="_blank" rel="noopener noreferrer" title="Open deze formule in Wolfram|Alpha">Wolfram|Alpha &nearr;</a>`;
+        const mw = MATHWORLD_MAP.find((item) => item.re.test(rawLatex));
+        if (mw) {
+          links += `<a class="wolfram-ref wolfram-ref-secondary" href="${mw.url}" target="_blank" rel="noopener noreferrer" title="Bekijk achtergrond op Wolfram MathWorld">${mw.label} &nearr;</a>`;
+        }
+        return links;
+      }
+
+      /**
+       * Zet een LaTeX-expressie direct om naar leesbare HTML.
+       * Detecteert niet-ondersteunde / onleesbare functies (zoals \begin{...} of onbekende \commando's)
+       * en voegt in dat geval automatisch een directe verwijzing naar Wolfram toe.
+       */
+      function renderLatexExpression(rawLatex, isDisplay = false) {
+        const cleanedRaw = String(rawLatex || "").trim();
+        if (!cleanedRaw) return "";
+
+        let unreadable = /\\(begin|end|matrix|pmatrix|bmatrix|cases|binom|choose|oint|iint|iiint|mathcal|mathfrak|mathscr|stackrel|overset|underset)\b/.test(cleanedRaw);
+        const unknownCommands = [];
+
+        function parseTexFragment(src) {
+          let out = "";
+          let i = 0;
+          while (i < src.length) {
+            const ch = src[i];
+
+            // Backslash-commando's
+            if (ch === "\\") {
+              // Spatie- en opmaakcommando's
+              const nextCh = src[i + 1];
+              if (nextCh && ",;:! ".includes(nextCh)) {
+                out += nextCh === "!" ? "" : "&thinsp;";
+                i += 2;
+                continue;
+              }
+              if (nextCh && "{}%$&_#|".includes(nextCh)) {
+                out += escapeHtml(nextCh);
+                i += 2;
+                continue;
+              }
+
+              const cmdMatch = src.slice(i + 1).match(/^[a-zA-Z]+/);
+              if (!cmdMatch) {
+                i++;
+                continue;
+              }
+              const cmd = cmdMatch[0];
+              i += 1 + cmd.length;
+
+              // Negeer \left en \right (houd wel het volgende haakje)
+              if (cmd === "left" || cmd === "right") {
+                while (i < src.length && src[i] === " ") i++;
+                if (src[i] === ".") i++;
+                continue;
+              }
+              if (cmd === "quad" || cmd === "qquad") {
+                out += "&emsp;";
+                continue;
+              }
+
+              // \frac{teller}{noemer}
+              if (cmd === "frac" || cmd === "dfrac" || cmd === "tfrac") {
+                while (i < src.length && src[i] === " ") i++;
+                const g1 = extractBraceGroup(src, i);
+                if (g1) {
+                  i = g1.endIdx;
+                  while (i < src.length && src[i] === " ") i++;
+                  const g2 = extractBraceGroup(src, i);
+                  if (g2) {
+                    i = g2.endIdx;
+                    out += `<span class="math-frac"><span class="math-num">${parseTexFragment(g1.content)}</span><span class="math-den">${parseTexFragment(g2.content)}</span></span>`;
+                    continue;
+                  }
+                }
+                unreadable = true;
+                unknownCommands.push("\\" + cmd);
+                continue;
+              }
+
+              // \sqrt{...}
+              if (cmd === "sqrt") {
+                while (i < src.length && src[i] === " ") i++;
+                const g = extractBraceGroup(src, i);
+                if (g) {
+                  i = g.endIdx;
+                  out += `<span class="math-sqrt">&radic;<span class="math-sqrt-body">${parseTexFragment(g.content)}</span></span>`;
+                  continue;
+                }
+                out += "&radic;";
+                continue;
+              }
+
+              // \underbrace{expr}_{label}
+              if (cmd === "underbrace") {
+                while (i < src.length && src[i] === " ") i++;
+                const g1 = extractBraceGroup(src, i);
+                if (g1) {
+                  i = g1.endIdx;
+                  let subHtml = "";
+                  while (i < src.length && src[i] === " ") i++;
+                  if (src[i] === "_") {
+                    i++;
+                    const g2 = extractBraceGroup(src, i);
+                    if (g2) {
+                      i = g2.endIdx;
+                      subHtml = parseTexFragment(g2.content);
+                    }
+                  }
+                  out += `<span class="math-under"><span>${parseTexFragment(g1.content)}</span>${subHtml ? `<span class="math-under-brace">${subHtml}</span>` : ""}</span>`;
+                  continue;
+                }
+              }
+
+              // \text{...}, \mathrm{...}, \operatorname{...}, \mathbf{...}
+              if (cmd === "text" || cmd === "mathrm" || cmd === "operatorname" || cmd === "mathbf" || cmd === "mathbb") {
+                while (i < src.length && src[i] === " ") i++;
+                const g = extractBraceGroup(src, i);
+                if (g) {
+                  i = g.endIdx;
+                  if (cmd === "mathbb") {
+                    const bb = { R: "ℝ", C: "ℂ", N: "ℕ", Z: "ℤ", Q: "ℚ", P: "ℙ" }[g.content.trim()];
+                    out += bb || `<span class="math-op"><strong>${escapeHtml(g.content)}</strong></span>`;
+                  } else if (cmd === "mathbf") {
+                    out += `<strong>${escapeHtml(g.content)}</strong>`;
+                  } else {
+                    out += `<span class="math-op">${escapeHtml(g.content)}</span>`;
+                  }
+                  continue;
+                }
+              }
+
+              if (LATEX_SYMBOLS[cmd]) {
+                out += LATEX_SYMBOLS[cmd];
+                continue;
+              }
+
+              if (LATEX_OPERATORS.has(cmd)) {
+                out += `<span class="math-op">${cmd}</span>`;
+                continue;
+              }
+
+              // Onbekend / niet-ondersteund LaTeX-commando aangetroffen
+              unreadable = true;
+              unknownCommands.push("\\" + cmd);
+              out += escapeHtml("\\" + cmd);
+              continue;
+            }
+
+            // Superscript ^ en subscript _
+            if (ch === "^" || ch === "_") {
+              const tag = ch === "^" ? "sup" : "sub";
+              i++;
+              while (i < src.length && src[i] === " ") i++;
+              if (src[i] === "{") {
+                const g = extractBraceGroup(src, i);
+                if (g) {
+                  i = g.endIdx;
+                  out += `<${tag}>${parseTexFragment(g.content)}</${tag}>`;
+                  continue;
+                }
+              } else if (src[i] === "\\") {
+                const m = src.slice(i + 1).match(/^[a-zA-Z]+/);
+                if (m) {
+                  const sym = src.slice(i, i + 1 + m[0].length);
+                  i += 1 + m[0].length;
+                  out += `<${tag}>${parseTexFragment(sym)}</${tag}>`;
+                  continue;
+                }
+              } else if (i < src.length) {
+                out += `<${tag}>${escapeHtml(src[i])}</${tag}>`;
+                i++;
+                continue;
+              }
+              continue;
+            }
+
+            // Losse groeperingsaccolades { ... }
+            if (ch === "{") {
+              const g = extractBraceGroup(src, i);
+              if (g) {
+                i = g.endIdx;
+                out += parseTexFragment(g.content);
+                continue;
+              }
+            }
+
+            // Minteken mooier weergeven
+            if (ch === "-") {
+              out += "&minus;";
+              i++;
+              continue;
+            }
+
+            out += escapeHtml(ch);
+            i++;
+          }
+          return out;
+        }
+
+        const renderedHtml = parseTexFragment(cleanedRaw);
+
+        // Als er onleesbare / niet-ondersteunde functies zijn aangetroffen -> Wolfram-verwijzing toevoegen
+        if (unreadable || unknownCommands.length > 0) {
+          const fallbackInner =
+            `<span class="math-fallback" title="Onleesbare of geavanceerde LaTeX-functie gedetecteerd">` +
+              `<span>${escapeHtml(cleanedRaw)}</span>` +
+              buildWolframLinks(cleanedRaw) +
+            `</span>`;
+          return isDisplay ? `<div class="math-display">${fallbackInner}</div>` : fallbackInner;
+        }
+
+        if (isDisplay) {
+          return `<div class="math-display">${renderedHtml}</div>`;
+        }
+        return `<span class="math-inline">${renderedHtml}</span>`;
+      }
+
       function parseInline(raw) {
         const codeTokens = [];
-        let text = escapeHtml(raw).replace(/`([^`]+)`/g, (_, code) => {
+        const mathTokens = [];
+
+        // 1. Bescherm inline code `...` eerst (daarin mag geen LaTeX worden omgezet)
+        let text = String(raw || "").replace(/`([^`]+)`/g, (_, code) => {
           const idx = codeTokens.length;
-          codeTokens.push(`<code>${code}</code>`);
+          codeTokens.push(`<code>${escapeHtml(code)}</code>`);
           return `\u0000CODE${idx}\u0000`;
         });
+
+        // 2. Zet inline/display LaTeX direct om vóór Markdown-accentuering (* en _)
+        //    Ondersteunt $$...$$, \[...\], \(...\) en $...$
+        text = text.replace(/\$\$([^$]+?)\$\$/g, (_, expr) => {
+          const idx = mathTokens.length;
+          mathTokens.push(renderLatexExpression(expr, true));
+          return `\u0000MATH${idx}\u0000`;
+        });
+        text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => {
+          const idx = mathTokens.length;
+          mathTokens.push(renderLatexExpression(expr, true));
+          return `\u0000MATH${idx}\u0000`;
+        });
+        text = text.replace(/\\\((.+?)\\\)/g, (_, expr) => {
+          const idx = mathTokens.length;
+          mathTokens.push(renderLatexExpression(expr, false));
+          return `\u0000MATH${idx}\u0000`;
+        });
+        text = text.replace(/(^|[^\\])\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, prefix, expr) => {
+          const idx = mathTokens.length;
+          mathTokens.push(renderLatexExpression(expr, false));
+          return `${prefix}\u0000MATH${idx}\u0000`;
+        });
+
+        text = escapeHtml(text);
 
         text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => {
           const safeUrl = /^(https?:|\/|\.\/|\.\.\/)/i.test(url) ? url : "#";
@@ -1111,6 +1529,7 @@
         text = text.replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, "$1<em>$2</em>");
         text = text.replace(/~~([^~]+)~~/g, "<del>$1</del>");
 
+        text = text.replace(/\u0000MATH(\d+)\u0000/g, (_, i) => mathTokens[Number(i)]);
         text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeTokens[Number(i)]);
         return text;
       }
@@ -1136,6 +1555,31 @@
         while (i < lines.length) {
           const line = lines[i];
           if (/^\s*$/.test(line)) { i++; continue; }
+
+          // Meerregelige of enkelregelige display-LaTeX blokken ($$ ... $$)
+          if (/^\s*\$\$/.test(line)) {
+            const singleLineMatch = line.match(/^\s*\$\$(.+?)\$\$\s*$/);
+            if (singleLineMatch) {
+              out.push(renderLatexExpression(singleLineMatch[1], true));
+              i++;
+              continue;
+            }
+            const mathLines = [];
+            const firstRest = line.replace(/^\s*\$\$/, "").trim();
+            if (firstRest) mathLines.push(firstRest);
+            i++;
+            while (i < lines.length && !/\$\$\s*$/.test(lines[i])) {
+              mathLines.push(lines[i]);
+              i++;
+            }
+            if (i < lines.length) {
+              const lastPart = lines[i].replace(/\$\$\s*$/, "").trim();
+              if (lastPart) mathLines.push(lastPart);
+              i++;
+            }
+            out.push(renderLatexExpression(mathLines.join(" "), true));
+            continue;
+          }
 
           const fenceMatch = line.match(/^```([\w+-]*)\s*$/);
           if (fenceMatch) {
@@ -1253,6 +1697,7 @@
           while (
             i < lines.length &&
             !/^\s*$/.test(lines[i]) &&
+            !/^\s*\$\$/.test(lines[i]) &&
             !/^```/.test(lines[i]) &&
             !/^#{1,6}\s+/.test(lines[i]) &&
             !/^\s*>\s?/.test(lines[i]) &&
@@ -1282,10 +1727,23 @@
 
       function parseInlineLatex(raw) {
         const codeTokens = [];
+        const mathTokens = [];
         let text = String(raw || "").replace(/`([^`]+)`/g, (_, code) => {
           const idx = codeTokens.length;
           codeTokens.push(`\\texttt{${escapeLatex(code)}}`);
           return `\u0000TEXCODE${idx}\u0000`;
+        });
+
+        // Behoud bestaande LaTeX-formules ($...$, $$...$$, \(...\)) ongewijzigd in de .tex-export
+        text = text.replace(/\$\$([^$]+?)\$\$/g, (full) => {
+          const idx = mathTokens.length;
+          mathTokens.push(full);
+          return `\u0000TEXMATH${idx}\u0000`;
+        });
+        text = text.replace(/(^|[^\\])\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, prefix, expr) => {
+          const idx = mathTokens.length;
+          mathTokens.push(`$${expr}$`);
+          return `${prefix}\u0000TEXMATH${idx}\u0000`;
         });
 
         // Links [label](url) -> \href{url}{label}
@@ -1305,6 +1763,7 @@
         text = text.replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, "$1\\textit{$2}");
         text = text.replace(/~~([^~]+)~~/g, "$1");
 
+        text = text.replace(/\u0000TEXMATH(\d+)\u0000/g, (_, i) => mathTokens[Number(i)]);
         text = text.replace(/\u0000TEXLINK(\d+)\u0000/g, (_, i) => linkTokens[Number(i)]);
         text = text.replace(/\u0000TEXCODE(\d+)\u0000/g, (_, i) => codeTokens[Number(i)]);
         return text;
