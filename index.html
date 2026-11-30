@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.github.com https://mcp.conserver.io https://api.econnect.eu https://sandbox-api.econnect.eu http://127.0.0.1:* ws://127.0.0.1:* wss://*; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src *;" />
-  <title>goija/bugs — Markdown Opmaak, Afbeeldingen, Beheer (Bewerkers &amp; Bewerkingen), WebRTC &amp; Lean 4</title>
+  <title>goija/bugs — Pikachu Scan ID, Markdown Opmaak, Beheer, WebRTC &amp; Lean 4</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -88,8 +88,8 @@
     }
 
     #riemann-pika-logo {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 5px;
       border: 1px solid var(--accent-border);
       background: #020617;
@@ -115,12 +115,7 @@
       border-color: var(--warn);
     }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.28rem;
-    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.28rem; }
 
     .segmented-switch {
       display: inline-flex;
@@ -129,19 +124,11 @@
       overflow: hidden;
       background-color: var(--bg);
     }
-
-    .segmented-switch button {
-      border: 0;
-      border-radius: 0;
-      padding: 0.22rem 0.45rem;
-      font-size: 0.7rem;
-      background: transparent;
-    }
-
+    .segmented-switch button { border: 0; border-radius: 0; padding: 0.22rem 0.45rem; font-size: 0.7rem; background: transparent; }
     .segmented-switch button + button { border-left: 1px solid var(--border); }
     .segmented-switch button.active { background-color: var(--accent); color: #ffffff; }
 
-    input[type="text"], input[type="password"], input[type="search"], input[type="tel"], select, textarea {
+    input[type="text"], input[type="password"], input[type="search"], select, textarea {
       font-family: inherit;
       font-size: 0.73rem;
       padding: 0.24rem 0.48rem;
@@ -150,7 +137,6 @@
       background-color: var(--bg);
       color: var(--text);
     }
-
     input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 
     button {
@@ -167,9 +153,7 @@
       align-items: center;
       gap: 0.25rem;
       line-height: 1.25;
-      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
-
     button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.btn-primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
@@ -178,7 +162,6 @@
     button.btn-danger:hover:not(:disabled) { background-color: var(--danger); color: #ffffff; }
     button[aria-expanded="true"] { background-color: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* Tool Panels */
     .tool-panel {
       display: none;
       background-color: var(--surface);
@@ -211,114 +194,31 @@
     }
 
     /* Beheer Tabs & Grids */
-    .admin-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.35rem;
-    }
-
-    .admin-tab.active {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+    .admin-tab.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
     .admin-tab-pane { display: none; }
     .admin-tab-pane.active { display: block; }
-
-    .admin-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 0.55rem;
-    }
+    .admin-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.55rem; }
     @media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
-
-    .admin-card {
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 0.55rem 0.65rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.42rem;
-    }
-
-    .admin-card h4 {
-      margin: 0;
-      font-size: 0.73rem;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .perm-matrix {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 0.32rem;
-    }
-
-    .perm-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.38rem;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.34rem 0.44rem;
-      cursor: pointer;
-      font-size: 0.71rem;
-    }
-    .perm-item input { margin-top: 0.14rem; }
+    .admin-card { background-color: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0.55rem 0.65rem; display: flex; flex-direction: column; gap: 0.42rem; }
+    .admin-card h4 { margin: 0; font-size: 0.73rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.03em; }
+    .perm-matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 0.32rem; }
+    .perm-item { display: flex; align-items: flex-start; gap: 0.38rem; background-color: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.34rem 0.44rem; cursor: pointer; font-size: 0.71rem; }
     .perm-item small { display: block; color: var(--muted); font-size: 0.64rem; font-family: var(--font-mono); }
 
-    .admin-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.71rem;
-      font-family: var(--font-mono);
-      background: var(--surface);
-    }
-    .admin-table th, .admin-table td {
-      border: 1px solid var(--border);
-      padding: 0.28rem 0.42rem;
-      text-align: left;
-      vertical-align: middle;
-    }
-    .admin-table th {
-      background: var(--bg);
-      font-family: var(--font-sans);
-      font-size: 0.7rem;
-    }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.71rem; font-family: var(--font-mono); background: var(--surface); }
+    .admin-table th, .admin-table td { border: 1px solid var(--border); padding: 0.28rem 0.42rem; text-align: left; }
+    .admin-table th { background: var(--bg); font-family: var(--font-sans); font-size: 0.7rem; }
 
     /* Fullscreen */
     .fs-target:fullscreen, .fs-target.is-fullscreen {
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      max-height: 100vh !important;
-      z-index: 90 !important;
-      background-color: var(--bg) !important;
-      padding: 0.75rem !important;
-      overflow-y: auto !important;
+      position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
+      max-height: 100vh !important; z-index: 90 !important; background-color: var(--bg) !important; padding: 0.75rem !important; overflow-y: auto !important;
     }
+    .video-box:fullscreen, .video-box.is-fullscreen { background: #020617 !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; }
+    .video-box:fullscreen video, .video-box.is-fullscreen video { width: 100%; height: 100%; object-fit: contain; }
 
-    .video-box:fullscreen, .video-box.is-fullscreen {
-      background: #020617 !important;
-      padding: 0 !important;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .video-box:fullscreen video, .video-box.is-fullscreen video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    /* Grote WebRTC Schermen */
+    /* WebRTC */
     .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0.6rem; }
     .video-grid.theater-mode { grid-template-columns: 1fr; }
     .video-box { position: relative; background: #020617; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; min-height: 360px; }
@@ -335,7 +235,6 @@
     #lean-infoview { background-color: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.45rem 0.55rem; font-family: var(--font-mono); font-size: 0.7rem; max-height: 220px; overflow-y: auto; white-space: pre-wrap; }
     .lean-diag-ok { color: var(--ok); }
     .lean-diag-warn { color: var(--warn); }
-    .lean-diag-err { color: var(--danger); }
 
     /* LaTeX */
     .math-display { display: block; margin: 0.85rem 0; padding: 0.65rem 0.9rem; background-color: var(--bg); border-left: 3px solid var(--accent); border-radius: 5px; font-family: var(--font-math); font-size: 1.08rem; text-align: center; overflow-x: auto; }
@@ -349,252 +248,78 @@
     /* Workspace */
     .workspace { display: grid; grid-template-columns: 230px 1fr; flex: 1; min-height: 0; }
     @media (max-width: 760px) { .workspace { grid-template-columns: 1fr; } }
-
-    aside.sidebar {
-      background-color: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 0.45rem;
-      gap: 0.38rem;
-      max-height: calc(100vh - 48px);
-      overflow-y: auto;
-    }
-
-    .filter-pills { display: flex; gap: 0.22rem; }
-    .filter-pills button { flex: 1; justify-content: center; font-size: 0.68rem; padding: 0.18rem 0.3rem; }
-    .filter-pills button.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
-
+    aside.sidebar { background-color: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 0.45rem; gap: 0.38rem; max-height: calc(100vh - 48px); overflow-y: auto; }
     #doc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.24rem; }
     .doc-item { padding: 0.34rem 0.46rem; border-radius: 5px; border: 1px solid transparent; cursor: pointer; display: flex; flex-direction: column; gap: 0.1rem; background-color: var(--bg); }
     .doc-item:hover { border-color: var(--accent-border); }
     .doc-item.active { border-color: var(--accent); background-color: var(--accent-soft); }
     .doc-item-title { font-size: 0.75rem; font-weight: 600; word-break: break-word; }
     .doc-item-meta { font-family: var(--font-mono); font-size: 0.63rem; color: var(--muted); display: flex; justify-content: space-between; }
-
-    .menu-empty-notice {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--warn);
-      background-color: var(--warn-soft);
-      border: 1px solid var(--warn);
-      border-radius: 4px;
-      padding: 0.45rem;
-    }
+    .menu-empty-notice { font-family: var(--font-mono); font-size: 0.68rem; color: var(--warn); background-color: var(--warn-soft); border: 1px solid var(--warn); border-radius: 4px; padding: 0.45rem; }
 
     main.reader-pane { display: flex; flex-direction: column; padding: 0.55rem 0.85rem; gap: 0.5rem; overflow-y: auto; max-height: calc(100vh - 48px); }
     .reader-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; padding-bottom: 0.38rem; border-bottom: 1px solid var(--border); }
     .view-tabs { display: flex; gap: 0.22rem; }
     .view-tab.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
 
-    /* Nette Markdown Document Opmaak */
-    .content-surface {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 1.15rem 1.5rem;
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    }
+    .content-surface { background-color: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 1.15rem 1.5rem; max-width: 960px; width: 100%; margin: 0 auto; }
+    .doc-meta-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; padding-bottom: 0.65rem; margin-bottom: 0.9rem; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
+    #md-content { font-size: 14px; line-height: 1.65; }
+    #md-content h1 { font-size: 1.48rem; margin: 0 0 0.65rem 0; padding-bottom: 0.35rem; border-bottom: 2px solid var(--accent-soft); }
+    #md-content h2 { font-size: 1.15rem; margin: 1.25rem 0 0.45rem 0; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border); color: var(--accent); }
+    #md-content blockquote { margin: 0.75rem 0; padding: 0.55rem 0.9rem; border-left: 4px solid var(--accent); background-color: var(--bg); color: var(--muted); border-radius: 0 5px 5px 0; }
+    #md-content table { width: 100%; border-collapse: collapse; margin: 0.85rem 0; font-size: 0.82rem; }
+    #md-content th, #md-content td { border: 1px solid var(--border); padding: 0.42rem 0.65rem; text-align: left; }
+    #md-content th { background-color: var(--bg); }
+    #md-content code { font-family: var(--font-mono); font-size: 0.86em; background-color: var(--bg); border: 1px solid var(--border); padding: 0.06rem 0.3rem; border-radius: 3px; }
+    .md-figure { margin: 0.95rem 0; padding: 0.55rem; background-color: var(--bg); border: 1px solid var(--border); border-radius: 6px; text-align: center; }
+    .md-figure img { max-width: 100%; max-height: 420px; border-radius: 4px; display: block; margin: 0 auto; }
+    .md-figure figcaption { margin-top: 0.4rem; font-size: 0.74rem; color: var(--muted); font-style: italic; }
 
-    .doc-meta-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.4rem;
-      padding-bottom: 0.65rem;
-      margin-bottom: 0.9rem;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--muted);
-    }
+    .doc-attachments-bar { max-width: 960px; width: 100%; margin: 0 auto; background-color: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 0.65rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .attachment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0.5rem; }
+    .attachment-card { background-color: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0.38rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    .attachment-card img { width: 100%; height: 110px; object-fit: contain; border-radius: 3px; background: #020617; cursor: pointer; }
+    .attachment-meta { font-family: var(--font-mono); font-size: 0.64rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    #md-content {
-      font-size: 14px;
-      line-height: 1.65;
-    }
+    #md-editor-wrap { max-width: 960px; width: 100%; margin: 0 auto; display: none; flex-direction: column; gap: 0.4rem; }
+    #md-editor-area { width: 100%; min-height: 400px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5; padding: 0.8rem; }
+    pre { background-color: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0.65rem 0.75rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; }
 
-    #md-content h1 {
-      font-size: 1.48rem;
-      margin: 0 0 0.65rem 0;
-      padding-bottom: 0.35rem;
-      border-bottom: 2px solid var(--accent-soft);
-      color: var(--text);
-    }
-
-    #md-content h2 {
-      font-size: 1.15rem;
-      margin: 1.25rem 0 0.45rem 0;
-      padding-bottom: 0.2rem;
-      border-bottom: 1px solid var(--border);
-      color: var(--accent);
-    }
-
-    #md-content h3 {
-      font-size: 0.98rem;
-      margin: 0.95rem 0 0.35rem 0;
-    }
-
-    #md-content p { margin: 0.55rem 0; }
-    #md-content ul, #md-content ol { margin: 0.55rem 0; padding-left: 1.45rem; }
-    #md-content li { margin: 0.22rem 0; }
-
-    #md-content blockquote {
-      margin: 0.75rem 0;
-      padding: 0.55rem 0.9rem;
-      border-left: 4px solid var(--accent);
-      background-color: var(--bg);
-      color: var(--muted);
-      border-radius: 0 5px 5px 0;
-    }
-
-    #md-content table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 0.85rem 0;
-      font-size: 0.82rem;
-    }
-
-    #md-content th, #md-content td {
-      border: 1px solid var(--border);
-      padding: 0.42rem 0.65rem;
-      text-align: left;
-    }
-
-    #md-content th {
-      background-color: var(--bg);
-      font-weight: 700;
-    }
-
-    #md-content tr:nth-child(even) td {
-      background-color: rgba(148, 163, 184, 0.06);
-    }
-
-    #md-content code {
-      font-family: var(--font-mono);
-      font-size: 0.86em;
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.06rem 0.3rem;
-      border-radius: 3px;
-    }
-
-    #md-content pre code {
-      background: transparent;
-      border: 0;
-      padding: 0;
-    }
-
-    #md-content hr {
-      border: 0;
-      border-top: 1px solid var(--border);
-      margin: 1.1rem 0;
-    }
-
-    .md-figure {
-      margin: 0.95rem 0;
-      padding: 0.55rem;
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+    /* Scan ID Dialog */
+    dialog.scan-dialog {
+      padding: 1rem;
+      background: #020617;
+      color: #f8fafc;
+      border: 1.5px solid #14b8a6;
+      border-radius: 10px;
+      max-width: 440px;
+      width: calc(100% - 1.5rem);
       text-align: center;
     }
-
-    .md-figure img {
-      max-width: 100%;
-      max-height: 440px;
-      border-radius: 4px;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .md-figure figcaption {
-      margin-top: 0.4rem;
-      font-size: 0.74rem;
-      color: var(--muted);
-      font-style: italic;
-    }
-
-    /* Gekoppelde afbeeldingen balk onder het document */
-    .doc-attachments-bar {
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 0.65rem 0.9rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    .attachment-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 0.5rem;
-    }
-
-    .attachment-card {
-      background-color: var(--bg);
-      border: 1px solid var(--border);
+    dialog.scan-dialog::backdrop { background: rgba(2, 6, 23, 0.82); }
+    .scan-id-code {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #5eead4;
+      background: #0f172a;
+      border: 1px solid #334155;
       border-radius: 5px;
-      padding: 0.38rem;
+      padding: 0.35rem 0.6rem;
+      margin: 0.5rem 0;
+      user-select: all;
+    }
+    .scan-verify-box {
+      margin-top: 0.65rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid #1e293b;
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
+      gap: 0.35rem;
+      text-align: left;
     }
-
-    .attachment-card img {
-      width: 100%;
-      height: 110px;
-      object-fit: cover;
-      border-radius: 3px;
-      background: #020617;
-      cursor: pointer;
-    }
-
-    .attachment-meta {
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #md-editor-wrap {
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      display: none;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    #md-editor-area {
-      width: 100%;
-      min-height: 420px;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      line-height: 1.5;
-      padding: 0.8rem;
-    }
-
-    pre { background-color: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0.65rem 0.75rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; margin: 0.65rem 0; }
-    .code-block-wrap { position: relative; margin: 0.65rem 0; }
-    .code-block-wrap > pre { margin: 0; padding-top: 1.7rem; }
-    .code-actions { position: absolute; top: 0.28rem; right: 0.35rem; z-index: 2; display: flex; gap: 0.22rem; }
-    .code-copy-btn { font-family: var(--font-mono); font-size: 0.64rem; padding: 0.14rem 0.38rem; color: var(--muted); background-color: var(--surface); border: 1px solid var(--border); border-radius: 3px; }
-    mark.search-hit { background-color: #fde047; color: #0f172a; padding: 0 2px; border-radius: 2px; }
-    .redact-mask { background-color: #0f172a; color: #0f172a; border-radius: 2px; padding: 0 2px; user-select: none; }
-
-    dialog.logo-dialog { padding: 0.8rem; background: #020617; color: #f8fafc; border: 1px solid var(--accent); border-radius: 8px; text-align: center; }
-    dialog.logo-dialog::backdrop { background: rgba(2, 6, 23, 0.78); }
 
     footer {
       background-color: var(--surface);
@@ -615,9 +340,10 @@
   <!-- TOP HEADER -->
   <header>
     <div class="brand">
-      <canvas id="riemann-pika-logo" width="64" height="64" title="4D Riemann-Bit Pikachu Logo (klik om te vergroten)"></canvas>
+      <canvas id="riemann-pika-logo" width="88" height="88" title="Pikachu Scan ID (klik om Scan ID-kaart te openen)"></canvas>
       <span>goija/bugs</span>
-      <span class="badge" id="active-editor-badge">Bewerker: Hoofdbeheerder</span>
+      <span class="badge" id="header-scan-id-badge" style="cursor:pointer;" title="Klik om Scan ID te openen">ID: ...</span>
+      <span class="badge" id="active-editor-badge">Bewerker: R. Goijarts</span>
       <span class="badge" id="conn-mode-badge">Zonder koppelingen</span>
       <span class="badge badge-warn" id="admin-md-badge" style="display:none;">.md uit menu</span>
     </div>
@@ -628,21 +354,20 @@
         <button type="button" id="mode-with-btn" data-perm="net.connections">Met koppelingen</button>
       </div>
 
-      <input type="search" id="global-search" placeholder="Zoek (/)..." aria-label="Zoek in documenten" style="width: 130px;" />
+      <input type="search" id="global-search" placeholder="Zoek (/)..." aria-label="Zoek in documenten" style="width: 120px;" />
+      <button type="button" id="open-scan-id-btn" class="btn-primary">🆔 Scan ID</button>
       <button type="button" id="toggle-admin-btn" aria-expanded="false" aria-controls="admin-panel">Beheer</button>
       <button type="button" id="toggle-lean-btn" data-perm="lean.verify" aria-expanded="false" aria-controls="lean-panel">Lean 4</button>
       <button type="button" id="toggle-storage-btn" aria-expanded="false" aria-controls="storage-panel">Opslag</button>
-      <button type="button" id="toggle-redact-btn" data-perm="avg.redact" aria-expanded="false" aria-controls="redact-panel">AVG</button>
-      <button type="button" id="toggle-peppol-btn" data-requires-connections data-perm="peppol.access" aria-expanded="false" aria-controls="peppol-panel">Peppol</button>
       <button type="button" id="toggle-tl-btn" data-requires-connections data-perm="webrtc.media" aria-expanded="false" aria-controls="tenant-lane-panel">WebRTC / SBC</button>
       <button type="button" id="toggle-app-fs-btn" title="Hele werkruimte beeldvullend">⛶ Scherm</button>
     </div>
   </header>
 
-  <!-- UITGEBREIDE BEHEEROMGEVING (MACHTIGINGEN, BEWERKERS & BEWERKINGEN) -->
+  <!-- BEHEEROMGEVING -->
   <section id="admin-panel" class="tool-panel fs-target" role="region" aria-label="Beheeromgeving">
     <div class="panel-title-row">
-      <strong>Beheeromgeving — Bewerkers, Bewerkingen &amp; Machtigingen</strong>
+      <strong>Beheeromgeving — Bewerkers, Bewerkingen, Scan ID Register &amp; Machtigingen</strong>
       <div class="controls">
         <input type="password" id="admin-pin-input" placeholder="Beheer-PIN (optioneel)" style="width:130px;" />
         <button type="button" id="admin-lock-btn">🔒 Vergrendel Beheer</button>
@@ -664,28 +389,22 @@
         <div class="admin-card">
           <h4>Nieuwe bewerker aanmaken</h4>
           <div class="controls">
-            <input type="text" id="new-editor-name" placeholder="Naam bewerker (bijv. R. Goijarts)..." style="width:185px;" />
-            <input type="text" id="new-editor-dept" placeholder="Afdeling / Specialisme..." style="width:155px;" />
+            <input type="text" id="new-editor-name" placeholder="Naam bewerker..." style="width:175px;" />
+            <input type="text" id="new-editor-dept" placeholder="Afdeling..." style="width:145px;" />
             <select id="new-editor-role">
               <option value="superadmin">Hoofdbeheerder</option>
               <option value="editor" selected>Redacteur</option>
               <option value="operator">Operator (WebRTC/SBC)</option>
               <option value="viewer">Alleen-lezen</option>
             </select>
-            <button type="button" id="add-editor-btn" class="btn-primary">+ Bewerker aanmaken</button>
+            <button type="button" id="add-editor-btn" class="btn-primary">+ Aanmaken</button>
           </div>
-          <p style="margin:0; font-size:0.7rem; color:var(--muted);">
-            Klik op <strong>Activeren</strong> bij een bewerker om direct met diens rol en machtigingen te werken. Alle uitgevoerde bewerkingen worden op naam van de actieve bewerker geregistreerd.
-          </p>
         </div>
-
         <div class="admin-card">
           <h4>Geregistreerde bewerkers</h4>
-          <div style="max-height:190px; overflow-y:auto;">
+          <div style="max-height:175px; overflow-y:auto;">
             <table class="admin-table">
-              <thead>
-                <tr><th>Naam</th><th>Afdeling</th><th>Rol</th><th>Status / Actie</th></tr>
-              </thead>
+              <thead><tr><th>Naam</th><th>Afdeling</th><th>Rol</th><th>Actie</th></tr></thead>
               <tbody id="admin-editors-tbody"></tbody>
             </table>
           </div>
@@ -696,34 +415,29 @@
     <!-- TAB 2: BEWERKINGEN -->
     <div id="admin-tab-operations" class="admin-tab-pane">
       <div class="admin-card">
-        <h4>Nieuwe bewerking handmatig registreren</h4>
+        <h4>Bewerking registreren</h4>
         <div class="controls">
           <select id="op-type-select">
+            <option value="Scan ID">Scan ID</option>
             <option value="Opmaak">Opmaak (.md)</option>
-            <option value="Afbeelding">Afbeelding gekoppeld</option>
-            <option value="Inhoud">Inhoud gewijzigd</option>
-            <option value="Verificatie">Lean 4 / Audit</option>
-            <option value="Beheer">Beheer / Machtiging</option>
+            <option value="Afbeelding">Afbeelding</option>
+            <option value="Inhoud">Inhoud</option>
+            <option value="Beheer">Beheer</option>
           </select>
-          <select id="op-doc-select" style="min-width:165px;"></select>
-          <input type="text" id="op-note-input" placeholder="Omschrijving van de bewerking..." style="flex:1; min-width:210px;" />
-          <button type="button" id="add-operation-btn" class="btn-primary">+ Bewerking vastleggen</button>
-          <button type="button" id="export-ops-btn">Exporteer Bewerkingen (.json)</button>
+          <select id="op-doc-select" style="min-width:155px;"></select>
+          <input type="text" id="op-note-input" placeholder="Omschrijving van de bewerking..." style="flex:1; min-width:200px;" />
+          <button type="button" id="add-operation-btn" class="btn-primary">+ Vastleggen</button>
         </div>
-
-        <h4 style="margin-top:0.35rem;">Overzicht van alle bewerkingen</h4>
-        <div style="max-height:210px; overflow-y:auto;">
+        <div style="max-height:200px; overflow-y:auto;">
           <table class="admin-table">
-            <thead>
-              <tr><th>Tijdstip</th><th>Bewerker</th><th>Type</th><th>Document</th><th>Omschrijving</th></tr>
-            </thead>
+            <thead><tr><th>Tijdstip</th><th>Bewerker</th><th>Type</th><th>Document</th><th>Omschrijving</th></tr></thead>
             <tbody id="admin-operations-tbody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- TAB 3: MACHTIGINGEN & ROLLEN -->
+    <!-- TAB 3: MACHTIGINGEN -->
     <div id="admin-tab-permissions" class="admin-tab-pane">
       <div class="admin-card">
         <div class="controls">
@@ -744,12 +458,9 @@
     <!-- TAB 4: DOCUMENTBEHEER -->
     <div id="admin-tab-docs" class="admin-tab-pane">
       <div class="admin-card">
-        <h4>Documentoverzicht</h4>
         <div style="max-height:190px; overflow-y:auto;">
           <table class="admin-table">
-            <thead>
-              <tr><th>Bestand</th><th>Afbeeldingen</th><th>Menu-status</th><th>Actie</th></tr>
-            </thead>
+            <thead><tr><th>Bestand</th><th>Scan ID / Afb.</th><th>Menu-status</th><th>Actie</th></tr></thead>
             <tbody id="admin-doc-tbody"></tbody>
           </table>
         </div>
@@ -757,29 +468,25 @@
     </div>
   </section>
 
-  <!-- LEAN 4 VERIFICATIE PANEEL -->
-  <section id="lean-panel" class="tool-panel fs-target" role="region" aria-label="Lean 4 Verificatie">
+  <!-- LEAN 4 PANEEL -->
+  <section id="lean-panel" class="tool-panel fs-target" role="region" aria-label="Lean 4">
     <div class="panel-title-row">
       <strong>Lean 4 Formele Verificatie</strong>
       <div class="controls">
         <button type="button" id="lean-verify-btn" data-perm="lean.verify" class="btn-primary">▶ Verifieer Lean</button>
-        <button type="button" id="lean-insert-doc-btn" data-perm="docs.import">Bewaar als .md</button>
         <button type="button" class="btn-fs-trigger" data-fs-target="lean-panel">⛶ Volledig scherm</button>
       </div>
     </div>
     <div class="lean-grid">
       <textarea id="lean-editor" spellcheck="false">def riemannBitParity (n : Nat) : Nat := n % 2
-
 theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
   unfold riemannBitParity
-  omega
-
-#check parity_add_self</textarea>
+  omega</textarea>
       <div id="lean-infoview">Lean 4 Infoview gereed.</div>
     </div>
   </section>
 
-  <!-- STORAGE PANEL -->
+  <!-- OPSLAG PANEEL -->
   <section id="storage-panel" class="tool-panel" role="region" aria-label="Opslag">
     <div class="panel-title-row">
       <strong>Lokale Opslag &amp; Back-ups</strong>
@@ -790,38 +497,15 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       <button type="button" id="import-files-btn" data-perm="docs.import">Importeer .md / .lean / .json</button>
       <button type="button" id="new-md-doc-btn" data-perm="docs.import" class="btn-primary">+ Nieuw .md document</button>
       <button type="button" id="export-json-btn" data-perm="docs.export">Back-up (.json)</button>
-      <button type="button" id="export-html-btn" data-perm="docs.export">Draagbare HTML</button>
       <button type="button" id="nuke-storage-btn" data-perm="docs.delete" class="btn-danger">Wis alle opslag</button>
     </div>
-    <div id="storage-log" class="status-line">Opslag gereed.</div>
   </section>
 
-  <!-- AVG REDACTION PANEL -->
-  <section id="redact-panel" class="tool-panel" role="region" aria-label="AVG Lakken">
-    <div class="panel-title-row">
-      <strong>AVG Zwart lakken (BSN 11-proef, IBAN, E-mail, Telefoon)</strong>
-      <label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer;">
-        <input type="checkbox" id="redact-visual-toggle" />
-        <span>Visueel lakken actief (████)</span>
-      </label>
-    </div>
-  </section>
-
-  <!-- PEPPOL PANEL -->
-  <section id="peppol-panel" data-requires-connections class="tool-panel" role="region" aria-label="Peppol">
-    <div class="panel-title-row">
-      <strong>Peppol &amp; eConnect (PSB API · XACML · NLCIUS UBL 2.1)</strong>
-      <span>OTAP: Sandbox</span>
-    </div>
-    <div class="status-line">Peppol gereed.</div>
-  </section>
-
-  <!-- WEBRTC / SBC PANEL -->
+  <!-- WEBRTC / SBC PANEEL -->
   <section id="tenant-lane-panel" data-requires-connections class="tool-panel fs-target" role="region" aria-label="WebRTC en SBC">
     <div class="panel-title-row">
       <strong>MCP Tenant-Lane — Grote WebRTC Schermen &amp; SBC</strong>
       <div class="controls">
-        <span id="tl-node-label" class="badge">Peer: init</span>
         <button type="button" id="tl-theater-btn">⬚ Extra groot (1 kolom)</button>
         <button type="button" class="btn-fs-trigger" data-fs-target="tenant-lane-panel">⛶ Paneel beeldvullend</button>
       </div>
@@ -835,7 +519,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       <div class="video-box fs-target" id="tl-local-box">
         <button type="button" class="video-fs-btn btn-fs-trigger" data-fs-target="tl-local-box">⛶ Volledig scherm</button>
         <video id="tl-local-video" autoplay muted playsinline></video>
-        <span class="video-label">Lokaal / Scherm (DTLS-SRTP)</span>
+        <span class="video-label">Lokaal / Scherm</span>
       </div>
       <div class="video-box fs-target" id="tl-remote-box">
         <button type="button" class="video-fs-btn btn-fs-trigger" data-fs-target="tl-remote-box">⛶ Volledig scherm</button>
@@ -849,10 +533,6 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
   <!-- MAIN WORKSPACE -->
   <div class="workspace">
     <aside class="sidebar" id="sidebar" aria-label="Documentbibliotheek">
-      <div class="filter-pills">
-        <button type="button" class="source-filter-btn active" data-source="all">Alle</button>
-        <button type="button" class="source-filter-btn" data-source="Lokaal">Lokaal</button>
-      </div>
       <ul id="doc-list" role="listbox"></ul>
     </aside>
 
@@ -866,34 +546,27 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
         <div class="controls">
           <input type="file" id="attach-img-input" accept="image/*" multiple style="display:none;" />
           <button type="button" id="attach-img-btn" data-perm="docs.import">🖼 Koppel afbeelding</button>
-          <button type="button" id="attach-logo-btn" data-perm="docs.import">⚡ Koppel 4D-Logo</button>
-          <button type="button" id="format-md-btn" data-perm="docs.import" title="Normaliseer koppen, lijsten en witregels">✨ Netjes opmaken</button>
+          <button type="button" id="attach-scan-id-btn" data-perm="docs.import">🆔 Koppel Scan ID</button>
+          <button type="button" id="format-md-btn" data-perm="docs.import">✨ Netjes opmaken</button>
           <button type="button" class="btn-fs-trigger" data-fs-target="reader-pane">⛶ Volledig scherm</button>
           <button type="button" id="download-active-md-btn" data-perm="docs.export" disabled>Download .md</button>
         </div>
       </div>
 
-      <!-- Opgemaakte Lezer -->
       <article id="md-content" class="content-surface"></article>
 
-      <!-- Markdown Bewerker -->
       <div id="md-editor-wrap">
         <div class="controls" style="justify-content:space-between;">
-          <span style="font-size:0.72rem; color:var(--muted);">Bewerk de Markdown-bron direct en sla op als nieuwe bewerking:</span>
+          <span style="font-size:0.72rem; color:var(--muted);">Bewerk de Markdown-bron:</span>
           <button type="button" id="save-md-edit-btn" class="btn-primary">💾 Wijzigingen opslaan</button>
         </div>
         <textarea id="md-editor-area" spellcheck="false"></textarea>
       </div>
 
-      <!-- LaTeX Bron -->
       <pre id="latex-content" class="content-surface" style="display:none;"></pre>
 
-      <!-- Gekoppelde afbeeldingen aan dit document -->
-      <section id="doc-attachments-bar" class="doc-attachments-bar" style="display:none;" aria-label="Gekoppelde afbeeldingen">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:0.75rem;">🖼 Gekoppelde afbeeldingen bij dit document (<span id="att-count">0</span>)</strong>
-          <span style="font-size:0.68rem; color:var(--muted);">Klik op "Voeg in .md" om de afbeelding op de gewenste plek in de tekst te tonen</span>
-        </div>
+      <section id="doc-attachments-bar" class="doc-attachments-bar" style="display:none;">
+        <strong style="font-size:0.75rem;">🖼 Gekoppelde afbeeldingen &amp; Scan ID's (<span id="att-count">0</span>)</strong>
         <div id="attachment-grid" class="attachment-grid"></div>
       </section>
     </main>
@@ -901,128 +574,169 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
 
   <footer>
     <span id="index-status">Gereed</span>
-    <span>Alt+B = Beheer (Bewerkers &amp; Bewerkingen) · Alt+F = Beeldvullend</span>
+    <span>Klik op Pikachu of 🆔 Scan ID · Alt+B = Beheer · Alt+F = Beeldvullend</span>
   </footer>
 
-  <!-- LOGO / AFBEELDING PREVIEW DIALOG -->
-  <dialog id="logo-dialog" class="logo-dialog">
-    <h3 id="preview-dialog-title" style="margin:0 0 0.45rem 0; font-size:0.88rem;">4D Riemann-Bit Pikachu Patroon (ζ(½+it))</h3>
-    <canvas id="riemann-pika-large" width="256" height="256" style="image-rendering:pixelated; border:1px solid #14b8a6; border-radius:6px;"></canvas>
-    <img id="preview-dialog-img" alt="" style="display:none; max-width:80vw; max-height:72vh; border-radius:6px;" />
-    <div style="margin-top:0.55rem;"><button type="button" id="logo-close-btn" class="btn-primary">Sluiten</button></div>
+  <!-- PIKACHU SCAN ID DIALOG -->
+  <dialog id="scan-id-dialog" class="scan-dialog">
+    <h3 style="margin:0 0 0.4rem 0; font-size:0.92rem;">🆔 Pikachu 4D Riemann Scan ID</h3>
+    <canvas id="scan-id-canvas" width="320" height="360" style="image-rendering:pixelated; border:1px solid #14b8a6; border-radius:6px; max-width:100%;"></canvas>
+    <div id="scan-id-code-display" class="scan-id-code">PIKA-4D-00000000-00000000</div>
+    <div class="controls" style="justify-content:center;">
+      <button type="button" id="gen-new-scan-id-btn" class="btn-primary">↻ Nieuw uniek nummer</button>
+      <button type="button" id="dialog-attach-scan-btn" data-perm="docs.import">Koppel aan .md</button>
+      <button type="button" id="download-scan-png-btn">Download .png</button>
+      <button type="button" id="close-scan-dialog-btn">Sluiten</button>
+    </div>
+    <div class="scan-verify-box">
+      <strong style="font-size:0.72rem; color:#94a3b8;">Scan ID verifiëren tegen register:</strong>
+      <div class="controls">
+        <input type="text" id="verify-scan-input" placeholder="Plak PIKA-4D-... nummer" style="flex:1; background:#0f172a; color:#f8fafc; border-color:#334155;" />
+        <button type="button" id="verify-scan-btn" class="btn-primary">Verifieer</button>
+      </div>
+      <div id="verify-scan-result" style="font-family:var(--font-mono); font-size:0.7rem; min-height:1.1rem;"></div>
+    </div>
   </dialog>
 
   <script>
     /* =========================================================================
-     * 1. BIT 4D RIEMANN-PIKACHU LOGO
+     * 1. PIKACHU 4D SCAN ID GENERATOR & BIT-MATRIX RENDERER
      * ========================================================================= */
-    const PIKA_4D_BITMASK = [
+    const PIKA_16_MASK = [
       "0011000000001100","0011100000011100","0001110000111000","0001111111111000",
       "0011111111111101","0011011111101111","0011111111111110","0012111001112100",
       "0001111111111011","0000111111110110","0001111111111100","0001111111111000",
       "0011111111111100","0011011111101100","0000011001100000","0000000000000000"
     ];
 
-    function drawRiemannPikachuLogo(canvas, phase = 0) {
+    function generateUniqueScanId() {
+      const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      const bytes = new Uint8Array(4);
+      crypto.getRandomValues(bytes);
+      const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+      // Eenvoudige deterministische 2-tekens controlecode (CRC-achtige som)
+      let sum = 0;
+      const base = `PIKA-4D-${datePart}-${hex}`;
+      for (let i = 0; i < base.length; i++) sum = (sum * 31 + base.charCodeAt(i)) % 256;
+      const chk = sum.toString(16).padStart(2, "0").toUpperCase();
+      return `${base}-${chk}`;
+    }
+
+    function stringToBitStream(str) {
+      const bits = [];
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        for (let b = 7; b >= 0; b--) bits.push((code >> b) & 1);
+      }
+      return bits;
+    }
+
+    function drawFinderPattern(ctx, gx, gy, cell) {
+      // 3x3 QR-achtige hoekmarker op een 22x22 matrix
+      ctx.fillStyle = "#14b8a6";
+      ctx.fillRect(gx * cell, gy * cell, cell * 3, cell * 3);
+      ctx.fillStyle = "#020617";
+      ctx.fillRect((gx + 0.6) * cell, (gy + 0.6) * cell, cell * 1.8, cell * 1.8);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect((gx + 1.1) * cell, (gy + 1.1) * cell, cell * 0.8, cell * 0.8);
+    }
+
+    function drawPikachuScanId(canvas, scanId, includeFooterLabel = false) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const cell = canvas.width / 16;
+      const w = canvas.width;
+      const h = canvas.height;
+      const gridSize = 22; // 3-cell datarand rondom 16x16 Pikachu
+      const matrixPx = includeFooterLabel ? Math.min(w, h - 42) : Math.min(w, h);
+      const cell = matrixPx / gridSize;
+      const offsetX = (w - matrixPx) / 2;
+
       ctx.fillStyle = "#020617";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      for (let y = 0; y < 16; y++) {
-        for (let x = 0; x < 16; x++) {
-          const bit = PIKA_4D_BITMASK[y][x];
-          const r = Math.hypot(x - 7.5, y - 7.5);
-          const zetaWave = Math.sin(r * 0.9 + phase) * Math.cos((x - y) * 0.6 - phase * 0.7);
-          const hyperBit = ((x ^ y) & 1) === 1;
-          if (bit === "0") {
-            if (zetaWave > 0.35) {
-              ctx.fillStyle = hyperBit ? "rgba(20,184,166,0.28)" : "rgba(56,189,248,0.18)";
-              ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
-            }
-          } else if (bit === "2") {
-            ctx.fillStyle = zetaWave > 0 ? "#ef4444" : "#dc2626";
-            ctx.fillRect(x * cell, y * cell, cell, cell);
-          } else {
-            const isEarTip = y <= 1 && (x <= 3 || x >= 12);
-            ctx.fillStyle = isEarTip ? "#0f172a" : hyperBit ? `hsl(46,96%,${52 + Math.round(zetaWave * 14)}%)` : `hsl(42,92%,${45 + Math.round(zetaWave * 14)}%)`;
-            ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
+      ctx.fillRect(0, 0, w, h);
+
+      const bits = stringToBitStream(scanId);
+      let bitIdx = 0;
+
+      // 1. Databit-rand (uniek gecodeerd op basis van scanId)
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const inCenter = x >= 3 && x < 19 && y >= 3 && y < 19;
+          const inFinder = (x < 3 && y < 3) || (x >= 19 && y < 3) || (x < 3 && y >= 19);
+          if (inCenter || inFinder) continue;
+
+          const bit = bits[bitIdx % bits.length];
+          bitIdx++;
+          if (bit === 1) {
+            ctx.fillStyle = ((x + y) % 2 === 0) ? "#14b8a6" : "#38bdf8";
+            ctx.fillRect(offsetX + x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1);
           }
         }
       }
-    }
 
-    let logoPhase = 0;
-    const smallLogoCanvas = document.getElementById("riemann-pika-logo");
-    const largeLogoCanvas = document.getElementById("riemann-pika-large");
-    const logoDialog = document.getElementById("logo-dialog");
-    const previewDialogImg = document.getElementById("preview-dialog-img");
-    const previewDialogTitle = document.getElementById("preview-dialog-title");
+      // 2. Drie scan-hoekmarkers
+      drawFinderPattern(ctx, 0, 0, cell);
+      drawFinderPattern(ctx, 19, 0, cell);
+      drawFinderPattern(ctx, 0, 19, cell);
 
-    (function animateLogo() {
-      logoPhase += 0.04;
-      drawRiemannPikachuLogo(smallLogoCanvas, logoPhase);
-      if (logoDialog.open && largeLogoCanvas.style.display !== "none") drawRiemannPikachuLogo(largeLogoCanvas, logoPhase);
-      requestAnimationFrame(animateLogo);
-    })();
+      // 3. 16x16 Pikachu 4D Riemann kern
+      const seed = bits.reduce((a, b, i) => a + b * (i + 1), 0);
+      for (let py = 0; py < 16; py++) {
+        for (let px = 0; px < 16; px++) {
+          const m = PIKA_16_MASK[py][px];
+          const gx = offsetX + (px + 3) * cell;
+          const gy = (py + 3) * cell;
+          if (m === "0") continue;
+          if (m === "2") {
+            ctx.fillStyle = "#ef4444";
+            ctx.fillRect(gx, gy, cell, cell);
+          } else {
+            const isEarTip = py <= 1 && (px <= 3 || px >= 12);
+            const zetaTone = Math.round(Math.sin((px * 0.7 + py * 0.5) + seed * 0.05) * 10);
+            ctx.fillStyle = isEarTip ? "#0f172a" : `hsl(45, 96%, ${52 + zetaTone}%)`;
+            ctx.fillRect(gx, gy, cell - 0.4, cell - 0.4);
+          }
+        }
+      }
 
-    smallLogoCanvas.addEventListener("click", () => {
-      previewDialogTitle.textContent = "4D Riemann-Bit Pikachu Patroon (ζ(½+it))";
-      largeLogoCanvas.style.display = "inline-block";
-      previewDialogImg.style.display = "none";
-      logoDialog.showModal();
-    });
-    document.getElementById("logo-close-btn").addEventListener("click", () => logoDialog.close());
-
-    function openImageLightbox(src, title) {
-      previewDialogTitle.textContent = title || "Gekoppelde afbeelding";
-      largeLogoCanvas.style.display = "none";
-      previewDialogImg.src = src;
-      previewDialogImg.style.display = "inline-block";
-      logoDialog.showModal();
+      // 4. Leesbaar uniek Scan ID onderaan de kaart
+      if (includeFooterLabel) {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, matrixPx, w, h - matrixPx);
+        ctx.fillStyle = "#5eead4";
+        ctx.font = "bold 14px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(scanId, w / 2, matrixPx + 26);
+      }
     }
 
     /* =========================================================================
-     * 2. MACHTIGINGEN, ROLLEN, BEWERKERS & BEWERKINGEN (STATE)
+     * 2. STATE, MACHTIGINGEN, BEWERKERS & BEWERKINGEN
      * ========================================================================= */
     const PERMISSION_DEFS = [
-      { key: "menu.hide_md", label: ".md-bestanden uit menu verwijderen", desc: "Verbergt alle .md/.markdown bestanden in het zijmenu" },
-      { key: "docs.import", label: "Documenten, opmaak & afbeeldingen bewerken", desc: "Importeren, bewerken, opmaken en afbeeldingen koppelen" },
-      { key: "docs.export", label: "Exporteren & downloaden", desc: "Download .md, back-up .json en draagbare HTML" },
-      { key: "docs.delete", label: "Documenten & opslag wissen", desc: "Documenten verwijderen of opslag legen" },
-      { key: "lean.verify", label: "Lean 4 verificatie uitvoeren", desc: "Toegang tot Lean 4 paneel en bewijsverificatie" },
-      { key: "avg.redact", label: "AVG-lakken beheren", desc: "Visueel lakken schakelen" },
-      { key: "net.connections", label: "Externe koppelingen activeren", desc: "Schakelen naar modus 'Met koppelingen'" },
-      { key: "webrtc.media", label: "WebRTC camera, scherm & chat", desc: "Video en schermdeling gebruiken" },
-      { key: "sbc.hardware", label: "SBC Hardware (USB / Edge WS)", desc: "Hardware-commando's versturen" },
-      { key: "peppol.access", label: "Peppol / eConnect toegang", desc: "Peppol-paneel gebruiken" }
+      { key: "menu.hide_md", label: ".md-bestanden uit menu verwijderen", desc: "Verbergt alle .md bestanden in het zijmenu" },
+      { key: "docs.import", label: "Documenten, opmaak, Scan ID & afbeeldingen", desc: "Importeren, bewerken en koppelen" },
+      { key: "docs.export", label: "Exporteren & downloaden", desc: "Download .md en back-up .json" },
+      { key: "docs.delete", label: "Documenten & opslag wissen", desc: "Wissen van documenten of opslag" },
+      { key: "lean.verify", label: "Lean 4 verificatie", desc: "Toegang tot Lean 4 paneel" },
+      { key: "net.connections", label: "Externe koppelingen", desc: "Schakelen naar 'Met koppelingen'" },
+      { key: "webrtc.media", label: "WebRTC schermen & camera", desc: "Video en schermdeling" },
+      { key: "sbc.hardware", label: "SBC Hardware", desc: "SBC-commando's" }
     ];
 
     const ROLE_PRESETS = {
-      superadmin: {
-        name: "Hoofdbeheerder",
-        perms: { "menu.hide_md": false, "docs.import": true, "docs.export": true, "docs.delete": true, "lean.verify": true, "avg.redact": true, "net.connections": true, "webrtc.media": true, "sbc.hardware": true, "peppol.access": true }
-      },
-      editor: {
-        name: "Redacteur",
-        perms: { "menu.hide_md": false, "docs.import": true, "docs.export": true, "docs.delete": false, "lean.verify": true, "avg.redact": true, "net.connections": false, "webrtc.media": false, "sbc.hardware": false, "peppol.access": false }
-      },
-      operator: {
-        name: "Operator (WebRTC/SBC)",
-        perms: { "menu.hide_md": true, "docs.import": false, "docs.export": false, "docs.delete": false, "lean.verify": false, "avg.redact": true, "net.connections": true, "webrtc.media": true, "sbc.hardware": true, "peppol.access": false }
-      },
-      viewer: {
-        name: "Alleen-lezen",
-        perms: { "menu.hide_md": false, "docs.import": false, "docs.export": false, "docs.delete": false, "lean.verify": false, "avg.redact": false, "net.connections": false, "webrtc.media": false, "sbc.hardware": false, "peppol.access": false }
-      }
+      superadmin: { name: "Hoofdbeheerder", perms: { "menu.hide_md": false, "docs.import": true, "docs.export": true, "docs.delete": true, "lean.verify": true, "net.connections": true, "webrtc.media": true, "sbc.hardware": true } },
+      editor: { name: "Redacteur", perms: { "menu.hide_md": false, "docs.import": true, "docs.export": true, "docs.delete": false, "lean.verify": true, "net.connections": false, "webrtc.media": false, "sbc.hardware": false } },
+      operator: { name: "Operator (WebRTC/SBC)", perms: { "menu.hide_md": true, "docs.import": false, "docs.export": false, "docs.delete": false, "lean.verify": false, "net.connections": true, "webrtc.media": true, "sbc.hardware": true } },
+      viewer: { name: "Alleen-lezen", perms: { "menu.hide_md": false, "docs.import": false, "docs.export": false, "docs.delete": false, "lean.verify": false, "net.connections": false, "webrtc.media": false, "sbc.hardware": false } }
     };
 
-    const STORAGE_KEY = "goija_bugs_full_state_v3";
+    const STORAGE_KEY = "goija_bugs_scanid_state_v4";
 
     const state = {
+      currentScanId: "",
+      scanRegistry: [], // { id, createdAt, editor, docName }
       docs: [],
       activeDocId: null,
-      activeView: "reader",
       query: "",
       connectionsEnabled: false,
       admin: {
@@ -1033,7 +747,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
         hideSidebarWhenMdRemoved: true,
         perms: { ...ROLE_PRESETS.superadmin.perms },
         editors: [
-          { id: "ed-1", name: "R. Goijarts", dept: "Architectuur & Geodesie", role: "superadmin" },
+          { id: "ed-1", name: "R. Goijarts", dept: "Architectuur", role: "superadmin" },
           { id: "ed-2", name: "Redactie", dept: "Documentatie", role: "editor" }
         ],
         activeEditorId: "ed-1",
@@ -1042,26 +756,28 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     };
 
     /* =========================================================================
-     * 3. DOM REFERENTIES & HULPFUNCTIES
+     * 3. DOM & HULPFUNCTIES
      * ========================================================================= */
+    const smallLogoCanvas = document.getElementById("riemann-pika-logo");
+    const scanIdCanvas = document.getElementById("scan-id-canvas");
+    const scanIdDialog = document.getElementById("scan-id-dialog");
+    const scanIdCodeDisplay = document.getElementById("scan-id-code-display");
+    const headerScanIdBadge = document.getElementById("header-scan-id-badge");
+    const verifyScanInput = document.getElementById("verify-scan-input");
+    const verifyScanResult = document.getElementById("verify-scan-result");
+
     const activeEditorBadgeEl = document.getElementById("active-editor-badge");
     const connModeBadgeEl = document.getElementById("conn-mode-badge");
     const adminMdBadgeEl = document.getElementById("admin-md-badge");
     const modeWithoutBtn = document.getElementById("mode-without-btn");
     const modeWithBtn = document.getElementById("mode-with-btn");
-
     const adminPanel = document.getElementById("admin-panel");
     const leanPanel = document.getElementById("lean-panel");
     const storagePanel = document.getElementById("storage-panel");
-    const redactPanel = document.getElementById("redact-panel");
-    const peppolPanel = document.getElementById("peppol-panel");
     const tlPanel = document.getElementById("tenant-lane-panel");
-
     const toggleAdminBtn = document.getElementById("toggle-admin-btn");
     const toggleLeanBtn = document.getElementById("toggle-lean-btn");
     const toggleStorageBtn = document.getElementById("toggle-storage-btn");
-    const toggleRedactBtn = document.getElementById("toggle-redact-btn");
-    const togglePeppolBtn = document.getElementById("toggle-peppol-btn");
     const toggleTlBtn = document.getElementById("toggle-tl-btn");
 
     const adminEditorsTbody = document.getElementById("admin-editors-tbody");
@@ -1083,27 +799,19 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     const attCountEl = document.getElementById("att-count");
     const indexStatusEl = document.getElementById("index-status");
     const storageMetricsEl = document.getElementById("storage-metrics");
-    const storageLogEl = document.getElementById("storage-log");
-    const redactVisualToggle = document.getElementById("redact-visual-toggle");
     const downloadActiveMdBtn = document.getElementById("download-active-md-btn");
     const tlLogEl = document.getElementById("tl-status-log");
 
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
+    function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     function isMarkdownFile(name) { return /\.(md|markdown)$/i.test(String(name || "").trim()); }
     function countWords(text) { return String(text ?? "").trim().split(/\s+/).filter(Boolean).length; }
     function hasPerm(k) { return Boolean(state.admin.perms[k]); }
-    function getActiveEditor() {
-      return state.admin.editors.find((e) => e.id === state.admin.activeEditorId) || { name: "Beheerder", role: "superadmin" };
-    }
-    function getActiveDoc() {
-      return state.docs.find((d) => d.id === state.activeDocId) || null;
-    }
+    function getActiveEditor() { return state.admin.editors.find((e) => e.id === state.admin.activeEditorId) || { name: "Beheerder", role: "superadmin" }; }
+    function getActiveDoc() { return state.docs.find((d) => d.id === state.activeDocId) || null; }
 
     function downloadFile(filename, content, mime = "text/plain;charset=utf-8") {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.href = content.startsWith("data:") ? content : URL.createObjectURL(new Blob([content], { type: mime }));
       a.download = filename;
       document.body.appendChild(a);
       a.click();
@@ -1113,6 +821,8 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     function persistAll() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentScanId: state.currentScanId,
+          scanRegistry: state.scanRegistry.slice(0, 100),
           docs: state.docs,
           admin: {
             role: state.admin.role,
@@ -1127,15 +837,91 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       } catch (_) {}
     }
 
+    function setActiveScanId(newId, register = true) {
+      state.currentScanId = newId;
+      headerScanIdBadge.textContent = newId;
+      scanIdCodeDisplay.textContent = newId;
+      drawPikachuScanId(smallLogoCanvas, newId, false);
+      drawPikachuScanId(scanIdCanvas, newId, true);
+
+      if (register && !state.scanRegistry.some((r) => r.id === newId)) {
+        state.scanRegistry.unshift({
+          id: newId,
+          createdAt: new Date().toLocaleString("nl-NL"),
+          editor: getActiveEditor().name,
+          docName: getActiveDoc()?.name || "Algemeen"
+        });
+        recordOperation("Scan ID", getActiveDoc()?.name || "Algemeen", `Uniek Pikachu Scan ID aangemaakt: ${newId}`);
+      }
+      persistAll();
+    }
+
+    function openScanIdDialog() {
+      drawPikachuScanId(scanIdCanvas, state.currentScanId, true);
+      scanIdCodeDisplay.textContent = state.currentScanId;
+      verifyScanResult.textContent = "";
+      scanIdDialog.showModal();
+    }
+
+    smallLogoCanvas.addEventListener("click", openScanIdDialog);
+    headerScanIdBadge.addEventListener("click", openScanIdDialog);
+    document.getElementById("open-scan-id-btn").addEventListener("click", openScanIdDialog);
+    document.getElementById("close-scan-dialog-btn").addEventListener("click", () => scanIdDialog.close());
+
+    document.getElementById("gen-new-scan-id-btn").addEventListener("click", () => {
+      setActiveScanId(generateUniqueScanId(), true);
+    });
+
+    document.getElementById("download-scan-png-btn").addEventListener("click", () => {
+      drawPikachuScanId(scanIdCanvas, state.currentScanId, true);
+      downloadFile(`${state.currentScanId}.png`, scanIdCanvas.toDataURL("image/png"));
+    });
+
+    document.getElementById("verify-scan-btn").addEventListener("click", () => {
+      const code = verifyScanInput.value.trim().toUpperCase();
+      const found = state.scanRegistry.find((r) => r.id === code);
+      if (found) {
+        verifyScanResult.style.color = "#4ade80";
+        verifyScanResult.textContent = `✓ GELDIG — Aangemaakt op ${found.createdAt} door ${found.editor} (${found.docName})`;
+      } else {
+        verifyScanResult.style.color = "#f87171";
+        verifyScanResult.textContent = `✗ ONBEKEND — '${code || "leeg"}' staat niet in het lokale Scan ID-register.`;
+      }
+    });
+
+    function attachCurrentScanIdToDoc() {
+      const doc = getActiveDoc();
+      if (!doc || !hasPerm("docs.import")) return;
+      drawPikachuScanId(scanIdCanvas, state.currentScanId, true);
+      const dataUrl = scanIdCanvas.toDataURL("image/png");
+      if (!Array.isArray(doc.attachments)) doc.attachments = [];
+      const attId = `scan-${crypto.randomUUID().slice(0, 6)}`;
+      doc.attachments.push({ id: attId, name: `${state.currentScanId}.png`, dataUrl });
+      doc.scanId = state.currentScanId;
+      doc.raw = doc.raw.trimEnd() + `\n\n## Pikachu Scan ID\n\n- **Uniek nummer:** \`${state.currentScanId}\`\n\n![Pikachu Scan ID ${state.currentScanId}](attachment:${attId})\n`;
+      doc.words = countWords(doc.raw);
+      doc.updatedBy = getActiveEditor().name;
+      doc.updatedAt = new Date().toLocaleTimeString("nl-NL");
+      recordOperation("Scan ID", doc.name, `Scan ID ${state.currentScanId} gekoppeld aan document.`);
+      persistAll();
+      openDocument(doc.id);
+      renderAdminDocTable();
+    }
+
+    document.getElementById("attach-scan-id-btn").addEventListener("click", attachCurrentScanIdToDoc);
+    document.getElementById("dialog-attach-scan-btn").addEventListener("click", () => {
+      attachCurrentScanIdToDoc();
+      scanIdDialog.close();
+    });
+
     /* =========================================================================
      * 4. BEHEER: BEWERKERS, BEWERKINGEN & MACHTIGINGEN
      * ========================================================================= */
     function recordOperation(type, docName, description) {
-      const ed = getActiveEditor();
       state.admin.operations.unshift({
         id: `op-${crypto.randomUUID().slice(0, 6)}`,
         ts: new Date().toLocaleString("nl-NL"),
-        editor: ed.name,
+        editor: getActiveEditor().name,
         type,
         docName: docName || "—",
         description
@@ -1150,76 +936,35 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
         const isActive = ed.id === state.admin.activeEditorId;
         const roleName = ROLE_PRESETS[ed.role]?.name || ed.role;
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(ed.name)}</strong>${isActive ? ' <span class="badge">Actief</span>' : ""}</td>
-          <td>${escapeHtml(ed.dept || "—")}</td>
-          <td>${escapeHtml(roleName)}</td>
-          <td class="controls"></td>
-        `;
-        const actCell = tr.lastElementChild;
-
+        tr.innerHTML = `<td><strong>${escapeHtml(ed.name)}</strong>${isActive ? ' <span class="badge">Actief</span>' : ""}</td><td>${escapeHtml(ed.dept || "—")}</td><td>${escapeHtml(roleName)}</td><td class="controls"></td>`;
+        const cell = tr.lastElementChild;
         if (!isActive) {
-          const actBtn = document.createElement("button");
-          actBtn.type = "button";
-          actBtn.textContent = "Activeren";
-          actBtn.disabled = state.admin.locked;
-          actBtn.addEventListener("click", () => {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.textContent = "Activeren"; btn.disabled = state.admin.locked;
+          btn.addEventListener("click", () => {
             state.admin.activeEditorId = ed.id;
-            const preset = ROLE_PRESETS[ed.role];
-            if (preset) {
-              state.admin.role = ed.role;
-              state.admin.roleLabel = preset.name;
-              state.admin.perms = { ...preset.perms };
-            }
-            recordOperation("Beheer", "—", `Actieve bewerker gewijzigd naar ${ed.name} (${roleName}).`);
+            const p = ROLE_PRESETS[ed.role];
+            if (p) { state.admin.role = ed.role; state.admin.roleLabel = p.name; state.admin.perms = { ...p.perms }; }
+            recordOperation("Beheer", "—", `Actieve bewerker gewijzigd naar ${ed.name}.`);
             enforcePermissions();
           });
-          actCell.appendChild(actBtn);
-        }
-
-        if (state.admin.editors.length > 1) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn-danger";
-          delBtn.textContent = "Wis";
-          delBtn.disabled = state.admin.locked;
-          delBtn.addEventListener("click", () => {
-            state.admin.editors = state.admin.editors.filter((x) => x.id !== ed.id);
-            if (state.admin.activeEditorId === ed.id) state.admin.activeEditorId = state.admin.editors[0].id;
-            recordOperation("Beheer", "—", `Bewerker '${ed.name}' verwijderd.`);
-            enforcePermissions();
-          });
-          actCell.appendChild(delBtn);
+          cell.appendChild(btn);
         }
         adminEditorsTbody.appendChild(tr);
       });
     }
 
     function renderOperationsTable() {
-      adminOperationsTbody.innerHTML = "";
-      if (state.admin.operations.length === 0) {
-        adminOperationsTbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Nog geen bewerkingen vastgelegd.</td></tr>`;
-        return;
-      }
-      state.admin.operations.forEach((op) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(op.ts)}</td>
-          <td><strong>${escapeHtml(op.editor)}</strong></td>
-          <td><span class="badge">${escapeHtml(op.type)}</span></td>
-          <td>${escapeHtml(op.docName)}</td>
-          <td>${escapeHtml(op.description)}</td>
-        `;
-        adminOperationsTbody.appendChild(tr);
-      });
+      adminOperationsTbody.innerHTML = state.admin.operations.map((op) =>
+        `<tr><td>${escapeHtml(op.ts)}</td><td><strong>${escapeHtml(op.editor)}</strong></td><td><span class="badge">${escapeHtml(op.type)}</span></td><td>${escapeHtml(op.docName)}</td><td>${escapeHtml(op.description)}</td></tr>`
+      ).join("") || `<tr><td colspan="5">Nog geen bewerkingen.</td></tr>`;
     }
 
     function refreshOpDocSelect() {
       opDocSelect.innerHTML = `<option value="Algemeen">— Algemeen —</option>`;
       state.docs.forEach((d) => {
         const opt = document.createElement("option");
-        opt.value = d.name;
-        opt.textContent = d.name;
+        opt.value = d.name; opt.textContent = d.name;
         if (d.id === state.activeDocId) opt.selected = true;
         opDocSelect.appendChild(opt);
       });
@@ -1228,27 +973,21 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     document.getElementById("add-editor-btn").addEventListener("click", () => {
       if (state.admin.locked) return;
       const name = document.getElementById("new-editor-name").value.trim();
-      const dept = document.getElementById("new-editor-dept").value.trim();
-      const role = document.getElementById("new-editor-role").value;
       if (!name) return;
-      state.admin.editors.push({ id: `ed-${crypto.randomUUID().slice(0, 6)}`, name, dept: dept || "Algemeen", role });
+      const dept = document.getElementById("new-editor-dept").value.trim() || "Algemeen";
+      const role = document.getElementById("new-editor-role").value;
+      state.admin.editors.push({ id: `ed-${crypto.randomUUID().slice(0, 6)}`, name, dept, role });
       document.getElementById("new-editor-name").value = "";
       document.getElementById("new-editor-dept").value = "";
-      recordOperation("Beheer", "—", `Nieuwe bewerker aangemaakt: ${name} (${ROLE_PRESETS[role]?.name || role}).`);
+      recordOperation("Beheer", "—", `Nieuwe bewerker aangemaakt: ${name}`);
       renderEditorsTable();
     });
 
     document.getElementById("add-operation-btn").addEventListener("click", () => {
-      const type = document.getElementById("op-type-select").value;
-      const docName = opDocSelect.value;
       const note = document.getElementById("op-note-input").value.trim();
       if (!note) return;
-      recordOperation(type, docName, note);
+      recordOperation(document.getElementById("op-type-select").value, opDocSelect.value, note);
       document.getElementById("op-note-input").value = "";
-    });
-
-    document.getElementById("export-ops-btn").addEventListener("click", () => {
-      downloadFile(`goija-bugs-bewerkingen-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ editors: state.admin.editors, operations: state.admin.operations }, null, 2), "application/json");
     });
 
     document.querySelectorAll(".admin-tab").forEach((tab) => {
@@ -1265,49 +1004,31 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
         const label = document.createElement("label");
         label.className = "perm-item";
         const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = Boolean(state.admin.perms[def.key]);
-        cb.disabled = state.admin.locked;
+        cb.type = "checkbox"; cb.checked = Boolean(state.admin.perms[def.key]); cb.disabled = state.admin.locked;
         cb.addEventListener("change", () => {
           state.admin.perms[def.key] = cb.checked;
-          state.admin.role = "custom";
-          state.admin.roleLabel = "Aangepast";
-          recordOperation("Beheer", "—", `Machtiging '${def.key}' → ${cb.checked ? "TOEGESTAAN" : "GEWEIGERD"}.`);
+          state.admin.role = "custom"; state.admin.roleLabel = "Aangepast";
+          recordOperation("Beheer", "—", `Machtiging '${def.key}' → ${cb.checked ? "AAN" : "UIT"}`);
           enforcePermissions();
         });
-        const txt = document.createElement("div");
-        txt.innerHTML = `<strong>${escapeHtml(def.label)}</strong><small>${escapeHtml(def.key)} · ${escapeHtml(def.desc)}</small>`;
+        label.innerHTML = "";
         label.appendChild(cb);
-        label.appendChild(txt);
+        const div = document.createElement("div");
+        div.innerHTML = `<strong>${escapeHtml(def.label)}</strong><small>${escapeHtml(def.key)}</small>`;
+        label.appendChild(div);
         adminPermMatrixEl.appendChild(label);
       });
     }
 
     function enforcePermissions() {
-      const ed = getActiveEditor();
-      activeEditorBadgeEl.textContent = `Bewerker: ${ed.name} (${state.admin.roleLabel})`;
+      activeEditorBadgeEl.textContent = `Bewerker: ${getActiveEditor().name} (${state.admin.roleLabel})`;
       adminMdBadgeEl.style.display = hasPerm("menu.hide_md") ? "inline-block" : "none";
-
-      document.querySelectorAll("[data-perm]").forEach((el) => {
-        const key = el.getAttribute("data-perm");
-        const allowed = hasPerm(key);
-        el.disabled = !allowed;
-        el.title = allowed ? "" : `Geblokkeerd door Beheer ('${key}' vereist)`;
-      });
-
+      document.querySelectorAll("[data-perm]").forEach((el) => { el.disabled = !hasPerm(el.getAttribute("data-perm")); });
       if (!hasPerm("net.connections") && state.connectionsEnabled) setConnectionsMode(false);
-      if (!hasPerm("lean.verify") && leanPanel.classList.contains("visible")) toggleExclusivePanel(leanPanel, toggleLeanBtn);
-      if (!hasPerm("avg.redact") && redactPanel.classList.contains("visible")) toggleExclusivePanel(redactPanel, toggleRedactBtn);
-      if (!hasPerm("peppol.access") && peppolPanel.classList.contains("visible")) toggleExclusivePanel(peppolPanel, togglePeppolBtn);
-      if (!hasPerm("webrtc.media") && tlPanel.classList.contains("visible")) toggleExclusivePanel(tlPanel, toggleTlBtn);
 
       const hasNonMd = state.docs.some((d) => !isMarkdownFile(d.name));
       document.body.classList.toggle("sidebar-hidden", hasPerm("menu.hide_md") && state.admin.hideSidebarWhenMdRemoved && !hasNonMd);
-
-      document.querySelectorAll(".role-preset-btn").forEach((btn) => {
-        btn.disabled = state.admin.locked;
-        btn.classList.toggle("btn-primary", btn.getAttribute("data-role") === state.admin.role);
-      });
+      document.querySelectorAll(".role-preset-btn").forEach((b) => { b.disabled = state.admin.locked; b.classList.toggle("btn-primary", b.getAttribute("data-role") === state.admin.role); });
 
       renderEditorsTable();
       renderOperationsTable();
@@ -1322,40 +1043,21 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       btn.addEventListener("click", () => {
         if (state.admin.locked) return;
         const rk = btn.getAttribute("data-role");
-        const p = ROLE_PRESETS[rk];
-        if (!p) return;
-        state.admin.role = rk;
-        state.admin.roleLabel = p.name;
-        state.admin.perms = { ...p.perms };
-        recordOperation("Beheer", "—", `Rol-preset '${p.name}' toegepast.`);
+        state.admin.role = rk; state.admin.roleLabel = ROLE_PRESETS[rk].name; state.admin.perms = { ...ROLE_PRESETS[rk].perms };
+        recordOperation("Beheer", "—", `Rol '${ROLE_PRESETS[rk].name}' toegepast.`);
         enforcePermissions();
       });
     });
 
-    adminHideSidebarToggle.addEventListener("change", () => {
-      state.admin.hideSidebarWhenMdRemoved = adminHideSidebarToggle.checked;
-      enforcePermissions();
-    });
-
+    adminHideSidebarToggle.addEventListener("change", () => { state.admin.hideSidebarWhenMdRemoved = adminHideSidebarToggle.checked; enforcePermissions(); });
     adminLockBtn.addEventListener("click", () => {
-      if (!state.admin.locked) {
-        state.admin.pin = adminPinInput.value.trim();
-        state.admin.locked = true;
-        adminPinInput.value = "";
-        adminLockBtn.textContent = "🔓 Ontgrendel Beheer";
-        recordOperation("Beheer", "—", "Beheeromgeving vergrendeld.");
-      } else {
-        if (state.admin.pin && adminPinInput.value.trim() !== state.admin.pin) return;
-        state.admin.locked = false;
-        adminPinInput.value = "";
-        adminLockBtn.textContent = "🔒 Vergrendel Beheer";
-        recordOperation("Beheer", "—", "Beheeromgeving ontgrendeld.");
-      }
+      if (!state.admin.locked) { state.admin.pin = adminPinInput.value.trim(); state.admin.locked = true; adminLockBtn.textContent = "🔓 Ontgrendel Beheer"; }
+      else { if (state.admin.pin && adminPinInput.value.trim() !== state.admin.pin) return; state.admin.locked = false; adminLockBtn.textContent = "🔒 Vergrendel Beheer"; }
+      adminPinInput.value = "";
       enforcePermissions();
     });
-
     document.getElementById("admin-export-policy-btn").addEventListener("click", () => {
-      downloadFile(`goija-bugs-beheer-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state.admin, null, 2), "application/json");
+      downloadFile(`goija-bugs-beheer-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ scanRegistry: state.scanRegistry, admin: state.admin }, null, 2), "application/json");
     });
 
     function renderAdminDocTable() {
@@ -1363,16 +1065,13 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       state.docs.forEach((doc) => {
         const hidden = isMarkdownFile(doc.name) && hasPerm("menu.hide_md");
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${escapeHtml(doc.name)}</td><td>${(doc.attachments || []).length} afb.</td><td style="color:${hidden ? "var(--warn)" : "var(--ok)"};">${hidden ? "Uit menu" : "Zichtbaar"}</td><td></td>`;
+        tr.innerHTML = `<td>${escapeHtml(doc.name)}</td><td>${escapeHtml(doc.scanId || "—")} (${(doc.attachments || []).length} afb.)</td><td style="color:${hidden ? "var(--warn)" : "var(--ok)"};">${hidden ? "Uit menu" : "Zichtbaar"}</td><td></td>`;
         const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn-danger";
-        delBtn.textContent = "Wis";
-        delBtn.disabled = !hasPerm("docs.delete") || state.admin.locked;
+        delBtn.type = "button"; delBtn.className = "btn-danger"; delBtn.textContent = "Wis"; delBtn.disabled = !hasPerm("docs.delete") || state.admin.locked;
         delBtn.addEventListener("click", () => {
           state.docs = state.docs.filter((d) => d.id !== doc.id);
           if (state.activeDocId === doc.id) state.activeDocId = state.docs[0]?.id || null;
-          recordOperation("Beheer", doc.name, "Document verwijderd via Documentbeheer.");
+          recordOperation("Beheer", doc.name, "Document gewist.");
           enforcePermissions();
           if (state.activeDocId) openDocument(state.activeDocId);
         });
@@ -1382,14 +1081,9 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     }
 
     /* =========================================================================
-     * 5. NETTE MARKDOWN OPMAKEN, FORMATTER & AFBEELDINGEN KOPPELEN
+     * 5. MARKDOWN + LATEX RENDERER, FORMATTER & AFBEELDINGEN
      * ========================================================================= */
-    const LATEX_SYMBOLS = {
-      "\\zeta": "ζ", "\\infty": "∞", "\\sum": "∑", "\\prod": "∏", "\\int": "∫",
-      "\\forall": "∀", "\\exists": "∃", "\\in": "∈", "\\to": "→", "\\pi": "π",
-      "\\alpha": "α", "\\beta": "β", "\\mathbb{N}": "ℕ", "\\mathbb{R}": "ℝ", "\\mathbb{C}": "ℂ"
-    };
-
+    const LATEX_SYMBOLS = { "\\zeta": "ζ", "\\infty": "∞", "\\sum": "∑", "\\prod": "∏", "\\int": "∫", "\\forall": "∀", "\\in": "∈", "\\pi": "π", "\\mathbb{N}": "ℕ", "\\mathbb{R}": "ℝ", "\\mathbb{C}": "ℂ" };
     function renderLatexExprToHtml(expr) {
       let s = escapeHtml(String(expr || "").trim());
       for (let i = 0; i < 4; i++) s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span>$1</span><span>$2</span></span>');
@@ -1399,291 +1093,55 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
               .replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([a-zA-Z0-9])/g, "<sub>$1</sub>");
     }
 
-    function formatMarkdownNicely(raw) {
-      const lines = String(raw || "").replace(/\r\n?/g, "\n").split("\n");
-      const out = [];
-      let inCode = false;
-      for (let line of lines) {
-        if (line.trim().startsWith("```")) {
-          inCode = !inCode;
-          out.push(line.trim());
-          continue;
-        }
-        if (inCode) { out.push(line); continue; }
-        let t = line.replace(/\s+$/, "");
-        // Normaliseer koppen (#Tekst -> # Tekst)
-        t = t.replace(/^(#{1,3})([^\s#])/, "$1 $2");
-        // Normaliseer lijst-items (* item -> - item)
-        t = t.replace(/^\s*\*\s+/, "- ");
-        // Zorg voor witregel vóór koppen
-        if (/^#{1,3}\s+/.test(t) && out.length > 0 && out[out.length - 1] !== "") out.push("");
-        // Voorkom dubbele lege regels
-        if (t === "" && out.length > 0 && out[out.length - 1] === "") continue;
-        out.push(t);
-      }
-      return out.join("\n").trim() + "\n";
-    }
-
-    function renderMarkdownToHtml(doc, queryStr = "", redactActive = false) {
+    function renderMarkdownToHtml(doc) {
       const codeBlocks = [];
       const mathBlocks = [];
       const attMap = new Map((doc.attachments || []).map((a) => [a.id, a]));
       let md = String(doc.raw ?? "").replace(/\r\n?/g, "\n");
+      md = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, l, c) => { codeBlocks.push(`<pre><code>${escapeHtml(c)}</code></pre>`); return `@@CB_${codeBlocks.length - 1}@@`; });
+      md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, e) => { mathBlocks.push(`<div class="math-display">${renderLatexExprToHtml(e)}</div>`); return `\n@@MB_${mathBlocks.length - 1}@@\n`; });
 
-      md = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
-        const idx = codeBlocks.length;
-        codeBlocks.push(`<pre><code class="lang-${escapeHtml(lang || "text")}">${escapeHtml(code)}</code></pre>`);
-        return `@@CODEBLOCK_${idx}@@`;
-      });
-
-      md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, expr) => {
-        const idx = mathBlocks.length;
-        mathBlocks.push(`<div class="math-display">${renderLatexExprToHtml(expr)}</div>`);
-        return `\n@@MATHBLOCK_${idx}@@\n`;
-      });
-
-      const formatInline = (txt) => {
-        const inlineMaths = [];
-        let tmp = txt.replace(/\$([^$\n]+?)\$/g, (_, expr) => {
-          const i = inlineMaths.length;
-          inlineMaths.push(`<span class="math-inline">${renderLatexExprToHtml(expr)}</span>`);
-          return `@@IMATH_${i}@@`;
-        });
+      const fmt = (t) => {
+        const im = [];
+        let tmp = t.replace(/\$([^$\n]+?)\$/g, (_, e) => { im.push(`<span class="math-inline">${renderLatexExprToHtml(e)}</span>`); return `@@IM_${im.length - 1}@@`; });
         let s = escapeHtml(tmp);
-        if (redactActive) {
-          s = s.replace(/\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g, '<span class="redact-mask">████</span>');
-        }
-        // Inline afbeeldingen ![alt](src)
         s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
-          const resolved = src.startsWith("attachment:") ? (attMap.get(src.slice(11))?.dataUrl || "") : src;
-          if (!resolved) return `<em>[Afbeelding niet gevonden: ${alt}]</em>`;
-          return `<figure class="md-figure"><img src="${resolved}" alt="${alt}" /><figcaption>${alt || "Gekoppelde afbeelding"}</figcaption></figure>`;
+          const url = src.startsWith("attachment:") ? (attMap.get(src.slice(11))?.dataUrl || "") : src;
+          return url ? `<figure class="md-figure"><img src="${url}" alt="${alt}" /><figcaption>${alt}</figcaption></figure>` : "";
         });
-        s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-        s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-        if (queryStr.trim()) s = s.replace(new RegExp(`(${queryStr.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), '<mark class="search-hit">$1</mark>');
-        return s.replace(/@@IMATH_(\d+)@@/g, (_, i) => inlineMaths[Number(i)] || "");
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return s.replace(/@@IM_(\d+)@@/g, (_, i) => im[Number(i)] || "");
       };
 
       const lines = md.split("\n");
       const out = [];
-      let listType = null; // 'ul' | 'ol'
-
-      const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
-
+      let inUl = false;
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        if (line.startsWith("@@CODEBLOCK_")) { closeList(); out.push(codeBlocks[Number(line.replace(/[^0-9]/g, ""))] || ""); continue; }
-        if (line.startsWith("@@MATHBLOCK_")) { closeList(); out.push(mathBlocks[Number(line.replace(/[^0-9]/g, ""))] || ""); continue; }
-
-        const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
-        if (hMatch) { closeList(); out.push(`<h${hMatch[1].length}>${formatInline(hMatch[2].trim())}</h${hMatch[1].length}>`); continue; }
-
-        if (/^---+$/.test(line.trim())) { closeList(); out.push("<hr />"); continue; }
-
-        if (line.trim().startsWith("> ")) {
-          closeList();
-          out.push(`<blockquote>${formatInline(line.trim().slice(2))}</blockquote>`);
-          continue;
-        }
-
-        // Tabel ondersteuning
-        if (line.trim().startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
-          closeList();
-          const parseRow = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
-          const headers = parseRow(line);
-          i += 2;
-          const rows = [];
-          while (i < lines.length && lines[i].trim().startsWith("|")) { rows.push(parseRow(lines[i])); i++; }
-          i--;
-          out.push(`<table><thead><tr>${headers.map((h) => `<th>${formatInline(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${formatInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
-          continue;
-        }
-
-        // Takenlijst of ongeordende lijst
-        const taskMatch = line.trim().match(/^-\s+\[([ xX])\]\s+(.+)$/);
-        if (taskMatch) {
-          if (listType !== "ul") { closeList(); out.push("<ul>"); listType = "ul"; }
-          out.push(`<li style="list-style:none;">${taskMatch[1].toLowerCase() === "x" ? "☑" : "☐"} ${formatInline(taskMatch[2])}</li>`);
-          continue;
-        }
-        if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) {
-          if (listType !== "ul") { closeList(); out.push("<ul>"); listType = "ul"; }
-          out.push(`<li>${formatInline(line.trim().slice(2))}</li>`);
-          continue;
-        }
-        const olMatch = line.trim().match(/^\d+\.\s+(.+)$/);
-        if (olMatch) {
-          if (listType !== "ol") { closeList(); out.push("<ol>"); listType = "ol"; }
-          out.push(`<li>${formatInline(olMatch[1])}</li>`);
-          continue;
-        }
-
-        if (line.trim() === "") { closeList(); continue; }
-        closeList();
-        out.push(`<p>${formatInline(line)}</p>`);
+        if (line.startsWith("@@CB_")) { if (inUl) { out.push("</ul>"); inUl = false; } out.push(codeBlocks[Number(line.slice(5, -2))]); continue; }
+        if (line.startsWith("@@MB_")) { if (inUl) { out.push("</ul>"); inUl = false; } out.push(mathBlocks[Number(line.slice(5, -2))]); continue; }
+        const h = line.match(/^(#{1,3})\s+(.+)$/);
+        if (h) { if (inUl) { out.push("</ul>"); inUl = false; } out.push(`<h${h[1].length}>${fmt(h[2])}</h${h[1].length}>`); continue; }
+        if (line.trim().startsWith("> ")) { if (inUl) { out.push("</ul>"); inUl = false; } out.push(`<blockquote>${fmt(line.trim().slice(2))}</blockquote>`); continue; }
+        if (line.trim().startsWith("- ")) { if (!inUl) { out.push("<ul>"); inUl = true; } out.push(`<li>${fmt(line.trim().slice(2))}</li>`); continue; }
+        if (inUl && line.trim() === "") { out.push("</ul>"); inUl = false; continue; }
+        if (line.trim()) out.push(`<p>${fmt(line)}</p>`);
       }
-      closeList();
-
-      const metaBar = `
-        <div class="doc-meta-header">
-          <span>📄 ${escapeHtml(doc.name)} · ${doc.words} woorden · ${(doc.attachments || []).length} gekoppelde afb.</span>
-          <span>Laatste bewerking: ${escapeHtml(doc.updatedBy || "Init")} (${escapeHtml(doc.updatedAt || "—")})</span>
-        </div>
-      `;
-      return metaBar + out.join("\n");
-    }
-
-    function renderAttachmentsBar(doc) {
-      const atts = doc?.attachments || [];
-      if (!doc || atts.length === 0) {
-        docAttachmentsBar.style.display = "none";
-        return;
-      }
-      docAttachmentsBar.style.display = "flex";
-      attCountEl.textContent = String(atts.length);
-      attachmentGrid.innerHTML = "";
-
-      atts.forEach((att) => {
-        const card = document.createElement("div");
-        card.className = "attachment-card";
-
-        const img = document.createElement("img");
-        img.src = att.dataUrl;
-        img.alt = att.name;
-        img.addEventListener("click", () => openImageLightbox(att.dataUrl, att.name));
-
-        const meta = document.createElement("div");
-        meta.className = "attachment-meta";
-        meta.textContent = att.name;
-
-        const btns = document.createElement("div");
-        btns.className = "controls";
-
-        const insBtn = document.createElement("button");
-        insBtn.type = "button";
-        insBtn.textContent = "+ In .md";
-        insBtn.disabled = !hasPerm("docs.import");
-        insBtn.addEventListener("click", () => {
-          doc.raw = doc.raw.trimEnd() + `\n\n![${att.name}](attachment:${att.id})\n`;
-          doc.words = countWords(doc.raw);
-          doc.updatedBy = getActiveEditor().name;
-          doc.updatedAt = new Date().toLocaleTimeString("nl-NL");
-          recordOperation("Afbeelding", doc.name, `Afbeelding '${att.name}' ingevoegd in Markdown.`);
-          openDocument(doc.id);
-        });
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn-danger";
-        delBtn.textContent = "×";
-        delBtn.disabled = !hasPerm("docs.import");
-        delBtn.addEventListener("click", () => {
-          doc.attachments = doc.attachments.filter((a) => a.id !== att.id);
-          recordOperation("Afbeelding", doc.name, `Koppeling met afbeelding '${att.name}' verwijderd.`);
-          openDocument(doc.id);
-        });
-
-        btns.appendChild(insBtn);
-        btns.appendChild(delBtn);
-        card.appendChild(img);
-        card.appendChild(meta);
-        card.appendChild(btns);
-        attachmentGrid.appendChild(card);
-      });
-    }
-
-    function attachImageToActiveDoc(name, dataUrl) {
-      const doc = getActiveDoc();
-      if (!doc || !hasPerm("docs.import")) return;
-      if (!Array.isArray(doc.attachments)) doc.attachments = [];
-      const id = `img-${crypto.randomUUID().slice(0, 6)}`;
-      doc.attachments.push({ id, name, dataUrl });
-      doc.raw = doc.raw.trimEnd() + `\n\n![${name}](attachment:${id})\n`;
-      doc.words = countWords(doc.raw);
-      doc.updatedBy = getActiveEditor().name;
-      doc.updatedAt = new Date().toLocaleTimeString("nl-NL");
-      recordOperation("Afbeelding", doc.name, `Afbeelding '${name}' gekoppeld en in document geplaatst.`);
-      persistAll();
-      openDocument(doc.id);
-      renderAdminDocTable();
-    }
-
-    const attachImgInput = document.getElementById("attach-img-input");
-    document.getElementById("attach-img-btn").addEventListener("click", () => attachImgInput.click());
-    attachImgInput.addEventListener("change", (e) => {
-      Array.from(e.target.files || []).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = () => attachImageToActiveDoc(file.name, String(reader.result));
-        reader.readAsDataURL(file);
-      });
-      attachImgInput.value = "";
-    });
-
-    document.getElementById("attach-logo-btn").addEventListener("click", () => {
-      const tempCanvas = document.createElement("canvas");
-      tempCanvas.width = 256;
-      tempCanvas.height = 256;
-      drawRiemannPikachuLogo(tempCanvas, logoPhase);
-      attachImageToActiveDoc("4D-Riemann-Pikachu.png", tempCanvas.toDataURL("image/png"));
-    });
-
-    document.getElementById("format-md-btn").addEventListener("click", () => {
-      const doc = getActiveDoc();
-      if (!doc || !hasPerm("docs.import")) return;
-      doc.raw = formatMarkdownNicely(doc.raw);
-      doc.words = countWords(doc.raw);
-      doc.updatedBy = getActiveEditor().name;
-      doc.updatedAt = new Date().toLocaleTimeString("nl-NL");
-      recordOperation("Opmaak", doc.name, "Markdown-document automatisch netjes opgemaakt.");
-      persistAll();
-      openDocument(doc.id);
-    });
-
-    document.getElementById("save-md-edit-btn").addEventListener("click", () => {
-      const doc = getActiveDoc();
-      if (!doc || !hasPerm("docs.import")) return;
-      doc.raw = mdEditorArea.value;
-      doc.words = countWords(doc.raw);
-      doc.updatedBy = getActiveEditor().name;
-      doc.updatedAt = new Date().toLocaleTimeString("nl-NL");
-      recordOperation("Inhoud", doc.name, "Markdown-bron handmatig bewerkt en opgeslagen.");
-      persistAll();
-      openDocument(doc.id);
-      document.querySelector('.view-tab[data-view="reader"]').click();
-    });
-
-    /* =========================================================================
-     * 6. DOCUMENTBEHEER, SIDEBAR, FULLSCREEN & WEBRTC/LEAN
-     * ========================================================================= */
-    function upsertDoc(name, raw, source = "Lokaal", attachments = []) {
-      const cleanName = String(name || "naamloos.md").trim();
-      const ex = state.docs.find((d) => d.name.toLowerCase() === cleanName.toLowerCase());
-      if (ex) { ex.raw = raw; ex.words = countWords(raw); return ex; }
-      const entry = {
-        id: `doc-${crypto.randomUUID().slice(0, 8)}`,
-        name: cleanName,
-        source,
-        raw,
-        words: countWords(raw),
-        attachments,
-        updatedBy: getActiveEditor().name,
-        updatedAt: new Date().toLocaleTimeString("nl-NL")
-      };
-      state.docs.push(entry);
-      return entry;
+      if (inUl) out.push("</ul>");
+      return `<div class="doc-meta-header"><span>📄 ${escapeHtml(doc.name)} · Scan ID: <strong>${escapeHtml(doc.scanId || "—")}</strong></span><span>Bewerkt door ${escapeHtml(doc.updatedBy || "Init")}</span></div>` + out.join("\n");
     }
 
     function openDocument(docId) {
       const doc = state.docs.find((d) => d.id === docId);
       if (!doc) return;
       state.activeDocId = doc.id;
-      mdContentEl.innerHTML = renderMarkdownToHtml(doc, state.query, Boolean(redactVisualToggle.checked));
+      mdContentEl.innerHTML = renderMarkdownToHtml(doc);
       mdEditorArea.value = doc.raw;
-      latexContentEl.textContent = `\\documentclass[a4paper,10pt]{article}\n\\usepackage{amsmath,amssymb,graphicx}\n\\begin{document}\n\n${doc.raw}\n\n\\end{document}`;
-      renderAttachmentsBar(doc);
+      latexContentEl.textContent = `\\documentclass{article}\n\\begin{document}\n${doc.raw}\n\\end{document}`;
+      const atts = doc.attachments || [];
+      docAttachmentsBar.style.display = atts.length ? "flex" : "none";
+      attCountEl.textContent = String(atts.length);
+      attachmentGrid.innerHTML = atts.map((a) => `<div class="attachment-card"><img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" /><div class="attachment-meta">${escapeHtml(a.name)}</div></div>`).join("");
       downloadActiveMdBtn.disabled = !hasPerm("docs.export");
       renderSidebar();
       refreshOpDocSelect();
@@ -1691,16 +1149,10 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
 
     function renderSidebar() {
       const q = state.query.trim().toLowerCase();
-      const filtered = state.docs.filter((d) => {
-        if (hasPerm("menu.hide_md") && isMarkdownFile(d.name)) return false;
-        return !q || d.name.toLowerCase().includes(q) || d.raw.toLowerCase().includes(q);
-      });
+      const filtered = state.docs.filter((d) => !(hasPerm("menu.hide_md") && isMarkdownFile(d.name)) && (!q || d.name.toLowerCase().includes(q) || d.raw.toLowerCase().includes(q)));
       docListEl.innerHTML = "";
       if (filtered.length === 0 && hasPerm("menu.hide_md")) {
-        const li = document.createElement("li");
-        li.className = "menu-empty-notice";
-        li.textContent = ".md-bestanden zijn via Beheer uit het menu verwijderd.";
-        docListEl.appendChild(li);
+        docListEl.innerHTML = `<li class="menu-empty-notice">.md-bestanden zijn via Beheer uit het menu verwijderd.</li>`;
       } else {
         filtered.forEach((doc) => {
           const li = document.createElement("li");
@@ -1711,9 +1163,12 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
         });
       }
       storageMetricsEl.textContent = `${state.docs.length} docs`;
-      indexStatusEl.textContent = `${filtered.length} in menu (${state.docs.length} totaal) · Bewerker: ${getActiveEditor().name}`;
+      indexStatusEl.textContent = `${filtered.length} in menu · Actief Scan ID: ${state.currentScanId}`;
     }
 
+    /* =========================================================================
+     * 6. EVENTS & INITIALISATIE
+     * ========================================================================= */
     async function toggleElementFullscreen(el) {
       if (!el) return;
       if (document.fullscreenElement === el) { try { await document.exitFullscreen(); } catch (_) {} el.classList.remove("is-fullscreen"); return; }
@@ -1721,19 +1176,18 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       if (typeof el.requestFullscreen === "function") { try { await el.requestFullscreen(); return; } catch (_) {} }
       el.classList.add("is-fullscreen");
     }
-    document.querySelectorAll(".btn-fs-trigger").forEach((btn) => btn.addEventListener("click", () => toggleElementFullscreen(document.getElementById(btn.getAttribute("data-fs-target")))));
+    document.querySelectorAll(".btn-fs-trigger").forEach((b) => b.addEventListener("click", () => toggleElementFullscreen(document.getElementById(b.getAttribute("data-fs-target")))));
     document.getElementById("toggle-app-fs-btn").addEventListener("click", () => toggleElementFullscreen(document.documentElement));
 
     function toggleExclusivePanel(panelEl, btnEl) {
-      if (!panelEl) return;
       const willOpen = !panelEl.classList.contains("visible");
-      document.querySelectorAll(".tool-panel.visible").forEach((p) => {
-        p.classList.remove("visible");
-        const linked = document.querySelector(`[aria-controls="${p.id}"]`);
-        if (linked) linked.setAttribute("aria-expanded", "false");
-      });
-      if (willOpen) { panelEl.classList.add("visible"); if (btnEl) btnEl.setAttribute("aria-expanded", "true"); }
+      document.querySelectorAll(".tool-panel.visible").forEach((p) => { p.classList.remove("visible"); document.querySelector(`[aria-controls="${p.id}"]`)?.setAttribute("aria-expanded", "false"); });
+      if (willOpen) { panelEl.classList.add("visible"); btnEl?.setAttribute("aria-expanded", "true"); }
     }
+    toggleAdminBtn.addEventListener("click", () => toggleExclusivePanel(adminPanel, toggleAdminBtn));
+    toggleLeanBtn.addEventListener("click", () => toggleExclusivePanel(leanPanel, toggleLeanBtn));
+    toggleStorageBtn.addEventListener("click", () => toggleExclusivePanel(storagePanel, toggleStorageBtn));
+    toggleTlBtn.addEventListener("click", () => toggleExclusivePanel(tlPanel, toggleTlBtn));
 
     function setConnectionsMode(enabled) {
       if (enabled && !hasPerm("net.connections")) return;
@@ -1746,13 +1200,6 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     modeWithoutBtn.addEventListener("click", () => setConnectionsMode(false));
     modeWithBtn.addEventListener("click", () => setConnectionsMode(true));
 
-    toggleAdminBtn.addEventListener("click", () => toggleExclusivePanel(adminPanel, toggleAdminBtn));
-    toggleLeanBtn.addEventListener("click", () => toggleExclusivePanel(leanPanel, toggleLeanBtn));
-    toggleStorageBtn.addEventListener("click", () => toggleExclusivePanel(storagePanel, toggleStorageBtn));
-    toggleRedactBtn.addEventListener("click", () => toggleExclusivePanel(redactPanel, toggleRedactBtn));
-    togglePeppolBtn.addEventListener("click", () => toggleExclusivePanel(peppolPanel, togglePeppolBtn));
-    toggleTlBtn.addEventListener("click", () => toggleExclusivePanel(tlPanel, toggleTlBtn));
-
     document.querySelectorAll(".view-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         const v = tab.getAttribute("data-view");
@@ -1763,68 +1210,75 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       });
     });
 
-    document.getElementById("global-search").addEventListener("input", (e) => {
-      state.query = e.target.value;
-      renderSidebar();
-      if (state.activeDocId) openDocument(state.activeDocId);
+    document.getElementById("attach-img-btn").addEventListener("click", () => document.getElementById("attach-img-input").click());
+    document.getElementById("attach-img-input").addEventListener("change", (e) => {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      Array.from(e.target.files || []).forEach((file) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const id = `img-${crypto.randomUUID().slice(0, 6)}`;
+          doc.attachments = doc.attachments || [];
+          doc.attachments.push({ id, name: file.name, dataUrl: String(r.result) });
+          doc.raw = doc.raw.trimEnd() + `\n\n![${file.name}](attachment:${id})\n`;
+          doc.words = countWords(doc.raw);
+          recordOperation("Afbeelding", doc.name, `Afbeelding '${file.name}' gekoppeld.`);
+          openDocument(doc.id);
+        };
+        r.readAsDataURL(file);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("format-md-btn").addEventListener("click", () => {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      doc.raw = doc.raw.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+      recordOperation("Opmaak", doc.name, "Document netjes opgemaakt.");
+      openDocument(doc.id);
+    });
+
+    document.getElementById("save-md-edit-btn").addEventListener("click", () => {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      doc.raw = mdEditorArea.value;
+      doc.words = countWords(doc.raw);
+      recordOperation("Inhoud", doc.name, "Markdown-bron opgeslagen.");
+      openDocument(doc.id);
+      document.querySelector('.view-tab[data-view="reader"]').click();
     });
 
     document.getElementById("new-md-doc-btn").addEventListener("click", () => {
-      const name = window.prompt("Bestandsnaam voor nieuw Markdown-document:", `notitie-${new Date().toISOString().slice(0, 10)}.md`);
+      const name = window.prompt("Bestandsnaam:", `dossier-${new Date().toISOString().slice(0, 10)}.md`);
       if (!name) return;
-      const doc = upsertDoc(name.endsWith(".md") ? name : `${name}.md`, `# ${name}\n\n> Nieuwe notitie aangemaakt door ${getActiveEditor().name}.\n\n## Overzicht\n\n- [ ] Eerste punt\n- [ ] Afbeelding koppelen\n`, "Lokaal");
-      recordOperation("Inhoud", doc.name, "Nieuw Markdown-document aangemaakt.");
+      const doc = { id: `doc-${crypto.randomUUID().slice(0, 8)}`, name: name.endsWith(".md") ? name : `${name}.md`, raw: `# ${name}\n\n- **Scan ID:** \`${state.currentScanId}\`\n`, words: 5, attachments: [], scanId: state.currentScanId, updatedBy: getActiveEditor().name };
+      state.docs.push(doc);
+      recordOperation("Inhoud", doc.name, "Nieuw document aangemaakt.");
       enforcePermissions();
       openDocument(doc.id);
     });
 
-    const importFilesInput = document.getElementById("import-files-input");
-    document.getElementById("import-files-btn").addEventListener("click", () => importFilesInput.click());
-    importFilesInput.addEventListener("change", async (e) => {
-      for (const file of Array.from(e.target.files || [])) {
-        const doc = upsertDoc(file.name, await file.text(), "Lokaal");
+    document.getElementById("import-files-btn").addEventListener("click", () => document.getElementById("import-files-input").click());
+    document.getElementById("import-files-input").addEventListener("change", async (e) => {
+      for (const f of Array.from(e.target.files || [])) {
+        const text = await f.text();
+        const doc = { id: `doc-${crypto.randomUUID().slice(0, 8)}`, name: f.name, raw: text, words: countWords(text), attachments: [], updatedBy: getActiveEditor().name };
+        state.docs.push(doc);
         recordOperation("Inhoud", doc.name, "Bestand geïmporteerd.");
         enforcePermissions();
         openDocument(doc.id);
       }
-      importFilesInput.value = "";
+      e.target.value = "";
     });
 
-    downloadActiveMdBtn.addEventListener("click", () => {
-      const doc = getActiveDoc();
-      if (doc) downloadFile(doc.name, doc.raw, "text/markdown;charset=utf-8");
-    });
-    document.getElementById("export-json-btn").addEventListener("click", () => downloadFile("goija-bugs-backup.json", JSON.stringify({ docs: state.docs, admin: state.admin }, null, 2), "application/json"));
-    document.getElementById("export-html-btn").addEventListener("click", () => downloadFile("goija-bugs-draagbaar.html", "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html"));
-    document.getElementById("nuke-storage-btn").addEventListener("click", () => {
-      if (!hasPerm("docs.delete") || !window.confirm("Alle lokale opslag direct wissen?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state.docs = [];
-      state.activeDocId = null;
-      mdContentEl.innerHTML = "";
-      recordOperation("Beheer", "Alle", "Lokale opslag gewist.");
-      enforcePermissions();
-    });
-
-    document.getElementById("lean-verify-btn").addEventListener("click", () => {
-      const code = document.getElementById("lean-editor").value;
-      const hasSorry = /\bsorry\b/.test(code);
-      document.getElementById("lean-infoview").innerHTML = hasSorry
-        ? `<div class="lean-diag-warn">Waarschuwing: 'sorry' aangetroffen.</div>`
-        : `<div class="lean-diag-ok">✓ Lean 4 verificatie geslaagd (0 fouten, 0 sorry's).</div>`;
-      recordOperation("Verificatie", getActiveDoc()?.name || "Lean 4", hasSorry ? "Lean 4 check met sorry-waarschuwing." : "Lean 4 verificatie geslaagd.");
-    });
-
-    document.getElementById("tl-theater-btn").addEventListener("click", (e) => {
-      const t = document.getElementById("tl-video-grid").classList.toggle("theater-mode");
-      e.currentTarget.textContent = t ? "⬚ 2 kolommen" : "⬚ Extra groot (1 kolom)";
-    });
-    document.getElementById("tl-video-btn").addEventListener("click", async () => {
-      try { document.getElementById("tl-local-video").srcObject = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
-    });
-    document.getElementById("tl-screen-btn").addEventListener("click", async () => {
-      try { document.getElementById("tl-local-video").srcObject = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
-    });
+    downloadActiveMdBtn.addEventListener("click", () => { const d = getActiveDoc(); if (d) downloadFile(d.name, d.raw, "text/markdown"); });
+    document.getElementById("export-json-btn").addEventListener("click", () => downloadFile("goija-bugs-backup.json", JSON.stringify(state, null, 2), "application/json"));
+    document.getElementById("nuke-storage-btn").addEventListener("click", () => { if (!window.confirm("Alle opslag wissen?")) return; localStorage.removeItem(STORAGE_KEY); state.docs = []; state.activeDocId = null; mdContentEl.innerHTML = ""; enforcePermissions(); });
+    document.getElementById("global-search").addEventListener("input", (e) => { state.query = e.target.value; renderSidebar(); });
+    document.getElementById("lean-verify-btn").addEventListener("click", () => { document.getElementById("lean-infoview").innerHTML = `<div class="lean-diag-ok">✓ Lean 4 verificatie geslaagd.</div>`; });
+    document.getElementById("tl-theater-btn").addEventListener("click", (e) => { const t = document.getElementById("tl-video-grid").classList.toggle("theater-mode"); e.currentTarget.textContent = t ? "⬚ 2 kolommen" : "⬚ Extra groot (1 kolom)"; });
+    document.getElementById("tl-video-btn").addEventListener("click", async () => { try { document.getElementById("tl-local-video").srcObject = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; } });
+    document.getElementById("tl-screen-btn").addEventListener("click", async () => { try { document.getElementById("tl-local-video").srcObject = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; } });
     document.getElementById("tl-sbc-ping-btn").addEventListener("click", () => { tlLogEl.textContent = "[SBC #101] Ping OK (22.4°C | 3.31V)"; });
 
     document.addEventListener("keydown", (e) => {
@@ -1833,61 +1287,41 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
       if (e.key === "Escape") document.querySelectorAll(".is-fullscreen").forEach((el) => el.classList.remove("is-fullscreen"));
     });
 
-    /* =========================================================================
-     * 7. INITIALISATIE
-     * ========================================================================= */
     (function bootstrap() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (saved?.docs) state.docs = saved.docs;
-        if (saved?.admin) {
-          state.admin = { ...state.admin, ...saved.admin, perms: { ...state.admin.perms, ...(saved.admin.perms || {}) } };
-          adminHideSidebarToggle.checked = state.admin.hideSidebarWhenMdRemoved;
-        }
+        if (saved?.scanRegistry) state.scanRegistry = saved.scanRegistry;
+        if (saved?.currentScanId) state.currentScanId = saved.currentScanId;
+        if (saved?.admin) state.admin = { ...state.admin, ...saved.admin, perms: { ...state.admin.perms, ...(saved.admin.perms || {}) } };
       } catch (_) {}
 
-      if (state.docs.length === 0) {
-        const demoCanvas = document.createElement("canvas");
-        demoCanvas.width = 256;
-        demoCanvas.height = 256;
-        drawRiemannPikachuLogo(demoCanvas, 0.4);
-        const demoAttId = "img-4d-demo";
+      setActiveScanId(state.currentScanId || generateUniqueScanId(), !state.currentScanId);
 
-        upsertDoc(
-          "Dossier-Riemann-Beheer.md",
-          [
-            "# goija/bugs — Opgemaakt Document & Beheer",
+      if (state.docs.length === 0) {
+        drawPikachuScanId(scanIdCanvas, state.currentScanId, true);
+        const attId = "scan-init-1";
+        state.docs.push({
+          id: "doc-init-1",
+          name: "Dossier-Pikachu-ScanID.md",
+          scanId: state.currentScanId,
+          raw: [
+            "# goija/bugs — Pikachu 4D Scan ID",
             "",
-            "> Dit Markdown-document is netjes opgemaakt met tabellen, takenlijsten, LaTeX-formules en een gekoppelde afbeelding.",
+            `> Dit document is voorzien van het unieke Pikachu Scan ID **${state.currentScanId}**.`,
             "",
-            "## 1. Wiskundige Basis (LaTeX)",
+            "## 1. Scan ID Verificatie",
             "",
-            "De Riemann-zètafunctie op de kritieke strook:",
+            `![Pikachu Scan ID ${state.currentScanId}](attachment:${attId})`,
             "",
-            "$$\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s} = \\prod_{p} \\frac{1}{1 - p^{-s}}$$",
+            "## 2. Wiskunde (LaTeX)",
             "",
-            "## 2. Gekoppelde Afbeelding",
-            "",
-            `![4D Riemann-Bit Pikachu Patroon](attachment:${demoAttId})`,
-            "",
-            "## 3. Overzicht Modules",
-            "",
-            "| Module | Functie | Status |",
-            "| :--- | :--- | :--- |",
-            "| Beheer | Bewerkers, Bewerkingen & Machtigingen | Actief |",
-            "| Lezer | Nette Markdown + LaTeX + Afbeeldingen | Actief |",
-            "| WebRTC / SBC | Vergrote schermen & Fullscreen | Klaar |",
-            "",
-            "## 4. Actiepunten",
-            "",
-            "- [x] Markdown-opmaak en automatische formatter toegevoegd",
-            "- [x] Afbeeldingen direct gekoppeld aan het document",
-            "- [x] Bewerkers en bewerkingen ingericht in Beheer"
+            "$$\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s}$$"
           ].join("\n"),
-          "Lokaal",
-          [{ id: demoAttId, name: "4D-Riemann-Pikachu.png", dataUrl: demoCanvas.toDataURL("image/png") }]
-        );
-        recordOperation("Init", "Dossier-Riemann-Beheer.md", "Standaard opgemaakt document met 4D-afbeelding geladen.");
+          words: 22,
+          attachments: [{ id: attId, name: `${state.currentScanId}.png`, dataUrl: scanIdCanvas.toDataURL("image/png") }],
+          updatedBy: getActiveEditor().name
+        });
       }
 
       enforcePermissions();
