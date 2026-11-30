@@ -1,1332 +1,872 @@
+Hier is de volledige, direct bruikbare `index.html`. Het bestand laadt automatisch `vercel-md-bundle.json` zodra het via een server draait, en bevat daarnaast een **Upload-knop** (voor `.json`, `.md` of `.txt`) én voorbeelddata zodat je er ook direct lokaal mee kunt testen.
+
+Sla onderstaande code op als `index.html`:
+
+```html
 <!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.github.com https://mcp.conserver.io https://api.econnect.eu https://sandbox-api.econnect.eu http://127.0.0.1:* ws://127.0.0.1:* wss://*; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src *;" />
-  <title>goija/bugs — Pikachu Scan ID, Markdown Opmaak, Beheer, WebRTC &amp; Lean 4</title>
+  <title>Zwartlak-pakket & Uitgebreide Zoekmachine</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: #ccfbf1;
-      --accent-border: #5eead4;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --ok: #15803d;
-      --ok-soft: #dcfce7;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-      --border: #cbd5e1;
-      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      --font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b1120;
-        --surface: #111827;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
-        --accent: #14b8a6;
-        --accent-hover: #2dd4bf;
-        --accent-soft: rgba(20, 184, 166, 0.16);
-        --accent-border: #0f766e;
-        --danger: #ef4444;
-        --danger-soft: rgba(239, 68, 68, 0.18);
-        --ok: #4ade80;
-        --ok-soft: rgba(74, 222, 128, 0.15);
-        --warn: #fbbf24;
-        --warn-soft: rgba(251, 191, 36, 0.15);
-        --border: #334155;
-      }
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-alt: #12151b;
+      --border: #2a2f3a;
+      --text: #e6e8ec;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+      --highlight: #fde047;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .suite-container {
+      display: grid;
+      grid-template-columns: 350px 1fr 330px;
+      gap: 14px;
+      height: 100vh;
+      padding: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      body { overflow: auto; height: auto; }
+      .suite-container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .panel { min-height: 420px; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
+      overflow: hidden;
     }
 
-    body.mode-isolated [data-requires-connections] { display: none !important; }
-    body.sidebar-hidden .workspace { grid-template-columns: 1fr !important; }
-    body.sidebar-hidden aside.sidebar { display: none !important; }
-
-    header {
-      background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.34rem 0.65rem;
+    .panel-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 0.35rem;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .brand {
+    .panel h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: #0b0d11;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.secondary { background: #262c38; color: var(--text); }
+    .btn.secondary:hover { background: #333b4b; }
+    .btn.danger { background: var(--danger); }
+    .btn.danger:hover { background: #dc2626; }
+    .btn.success { background: var(--success); }
+    .btn.success:hover { background: #059669; }
+    .btn.small { padding: 4px 8px; font-size: 11px; }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .check-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .check-row label {
       display: flex;
       align-items: center;
-      gap: 0.42rem;
-      font-weight: 700;
-      font-size: 0.84rem;
-    }
-
-    #riemann-pika-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 5px;
-      border: 1px solid var(--accent-border);
-      background: #020617;
-      image-rendering: pixelated;
+      gap: 4px;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .badge {
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      padding: 0.1rem 0.35rem;
-      border-radius: 3px;
-      background-color: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
+    .scroll-area {
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+    }
+
+    .muted {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 10px 0;
+      width: 100%;
+    }
+
+    /* Zoekresultaten */
+    .search-result {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--panel-alt);
+      transition: border-color 0.15s;
+    }
+    .search-result:hover, .search-result.active {
+      border-color: var(--accent);
+    }
+    .search-result .title {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+    .search-result .meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .search-result .snippet {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    mark {
+      background: var(--highlight);
+      color: #000;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* Documentweergave & Zwartlakken */
+    #doc-viewer {
+      line-height: 1.7;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      padding: 16px;
+      background: #0b0d11;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .redacted {
+      background: #000 !important;
+      color: #000 !important;
+      border-radius: 2px;
+      padding: 1px 3px;
+      user-select: none;
+      cursor: pointer;
+      display: inline;
+    }
+    .redacted::after {
+      content: attr(data-reason);
+      color: #fff;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #000;
+      padding: 0 4px;
+      margin-left: 2px;
+      vertical-align: middle;
+    }
+    .redacted[data-reason=""]::after {
+      display: none;
+    }
+
+    /* Controle-modus (X-ray) */
+    .xray-mode .redacted {
+      background: rgba(239, 68, 68, 0.22) !important;
+      color: #fca5a5 !important;
+      border: 1px dashed var(--danger);
+      user-select: text;
+    }
+    .xray-mode .redacted::after {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Lak-logboek */
+    .log-item {
+      font-size: 12px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: var(--panel-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .log-item .log-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .badge.badge-warn {
-      background-color: var(--warn-soft);
-      color: var(--warn);
-      border-color: var(--warn);
-    }
-
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.28rem; }
-
-    .segmented-switch {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-      background-color: var(--bg);
-    }
-    .segmented-switch button { border: 0; border-radius: 0; padding: 0.22rem 0.45rem; font-size: 0.7rem; background: transparent; }
-    .segmented-switch button + button { border-left: 1px solid var(--border); }
-    .segmented-switch button.active { background-color: var(--accent); color: #ffffff; }
-
-    input[type="text"], input[type="password"], input[type="search"], select, textarea {
-      font-family: inherit;
-      font-size: 0.73rem;
-      padding: 0.24rem 0.48rem;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background-color: var(--bg);
+    .badge {
+      display: inline-block;
+      background: #262c38;
       color: var(--text);
-    }
-    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-
-    button {
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 0.24rem 0.5rem;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background-color: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      line-height: 1.25;
-    }
-    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-    button:disabled { opacity: 0.42; cursor: not-allowed; }
-    button.btn-primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
-    button.btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); color: #ffffff; }
-    button.btn-danger { color: var(--danger); border-color: var(--danger); background-color: var(--danger-soft); }
-    button.btn-danger:hover:not(:disabled) { background-color: var(--danger); color: #ffffff; }
-    button[aria-expanded="true"] { background-color: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-
-    .tool-panel {
-      display: none;
-      background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.55rem 0.7rem;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-    .tool-panel.visible { display: flex; }
-
-    .panel-title-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.75rem;
-      padding-bottom: 0.28rem;
-      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
     }
 
-    .status-line {
-      font-family: var(--font-mono);
-      font-size: 0.69rem;
-      color: var(--muted);
-      background-color: var(--bg);
-      padding: 0.24rem 0.48rem;
-      border-radius: 3px;
-      border: 1px solid var(--border);
-    }
-
-    /* Beheer Tabs & Grids */
-    .admin-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
-    .admin-tab.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
-    .admin-tab-pane { display: none; }
-    .admin-tab-pane.active { display: block; }
-    .admin-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.55rem; }
-    @media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
-    .admin-card { background-color: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0.55rem 0.65rem; display: flex; flex-direction: column; gap: 0.42rem; }
-    .admin-card h4 { margin: 0; font-size: 0.73rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.03em; }
-    .perm-matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 0.32rem; }
-    .perm-item { display: flex; align-items: flex-start; gap: 0.38rem; background-color: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.34rem 0.44rem; cursor: pointer; font-size: 0.71rem; }
-    .perm-item small { display: block; color: var(--muted); font-size: 0.64rem; font-family: var(--font-mono); }
-
-    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.71rem; font-family: var(--font-mono); background: var(--surface); }
-    .admin-table th, .admin-table td { border: 1px solid var(--border); padding: 0.28rem 0.42rem; text-align: left; }
-    .admin-table th { background: var(--bg); font-family: var(--font-sans); font-size: 0.7rem; }
-
-    /* Fullscreen */
-    .fs-target:fullscreen, .fs-target.is-fullscreen {
-      position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
-      max-height: 100vh !important; z-index: 90 !important; background-color: var(--bg) !important; padding: 0.75rem !important; overflow-y: auto !important;
-    }
-    .video-box:fullscreen, .video-box.is-fullscreen { background: #020617 !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; }
-    .video-box:fullscreen video, .video-box.is-fullscreen video { width: 100%; height: 100%; object-fit: contain; }
-
-    /* WebRTC */
-    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0.6rem; }
-    .video-grid.theater-mode { grid-template-columns: 1fr; }
-    .video-box { position: relative; background: #020617; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; min-height: 360px; }
-    .video-box video { width: 100%; height: 380px; object-fit: contain; background: #020617; display: block; }
-    .video-grid.theater-mode .video-box { min-height: 520px; }
-    .video-grid.theater-mode .video-box video { height: 540px; }
-    .video-label { position: absolute; bottom: 0.35rem; left: 0.4rem; font-family: var(--font-mono); font-size: 0.68rem; background: rgba(15, 23, 42, 0.86); color: #f8fafc; padding: 0.14rem 0.42rem; border-radius: 3px; }
-    .video-fs-btn { position: absolute; top: 0.35rem; right: 0.35rem; z-index: 5; background: rgba(15, 23, 42, 0.84); color: #f8fafc; border-color: rgba(148, 163, 184, 0.55); font-size: 0.68rem; padding: 0.2rem 0.44rem; }
-
-    /* Lean 4 */
-    .lean-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0.45rem; }
-    @media (max-width: 820px) { .lean-grid { grid-template-columns: 1fr; } }
-    #lean-editor { width: 100%; min-height: 165px; font-family: var(--font-mono); font-size: 0.74rem; line-height: 1.4; resize: vertical; }
-    #lean-infoview { background-color: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.45rem 0.55rem; font-family: var(--font-mono); font-size: 0.7rem; max-height: 220px; overflow-y: auto; white-space: pre-wrap; }
-    .lean-diag-ok { color: var(--ok); }
-    .lean-diag-warn { color: var(--warn); }
-
-    /* LaTeX */
-    .math-display { display: block; margin: 0.85rem 0; padding: 0.65rem 0.9rem; background-color: var(--bg); border-left: 3px solid var(--accent); border-radius: 5px; font-family: var(--font-math); font-size: 1.08rem; text-align: center; overflow-x: auto; }
-    .math-inline { font-family: var(--font-math); font-size: 1.04em; padding: 0 0.12rem; }
-    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.16rem; line-height: 1.05; font-size: 0.9em; }
-    .math-frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.2rem 0.08rem; }
-    .math-frac > span:last-child { padding: 0.08rem 0.2rem 0; }
-    .math-sqrt { display: inline-flex; align-items: baseline; }
-    .math-sqrt-body { border-top: 1px solid currentColor; padding: 0 0.14rem; margin-left: 0.05rem; }
-
-    /* Workspace */
-    .workspace { display: grid; grid-template-columns: 230px 1fr; flex: 1; min-height: 0; }
-    @media (max-width: 760px) { .workspace { grid-template-columns: 1fr; } }
-    aside.sidebar { background-color: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 0.45rem; gap: 0.38rem; max-height: calc(100vh - 48px); overflow-y: auto; }
-    #doc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.24rem; }
-    .doc-item { padding: 0.34rem 0.46rem; border-radius: 5px; border: 1px solid transparent; cursor: pointer; display: flex; flex-direction: column; gap: 0.1rem; background-color: var(--bg); }
-    .doc-item:hover { border-color: var(--accent-border); }
-    .doc-item.active { border-color: var(--accent); background-color: var(--accent-soft); }
-    .doc-item-title { font-size: 0.75rem; font-weight: 600; word-break: break-word; }
-    .doc-item-meta { font-family: var(--font-mono); font-size: 0.63rem; color: var(--muted); display: flex; justify-content: space-between; }
-    .menu-empty-notice { font-family: var(--font-mono); font-size: 0.68rem; color: var(--warn); background-color: var(--warn-soft); border: 1px solid var(--warn); border-radius: 4px; padding: 0.45rem; }
-
-    main.reader-pane { display: flex; flex-direction: column; padding: 0.55rem 0.85rem; gap: 0.5rem; overflow-y: auto; max-height: calc(100vh - 48px); }
-    .reader-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; padding-bottom: 0.38rem; border-bottom: 1px solid var(--border); }
-    .view-tabs { display: flex; gap: 0.22rem; }
-    .view-tab.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
-
-    .content-surface { background-color: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 1.15rem 1.5rem; max-width: 960px; width: 100%; margin: 0 auto; }
-    .doc-meta-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; padding-bottom: 0.65rem; margin-bottom: 0.9rem; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
-    #md-content { font-size: 14px; line-height: 1.65; }
-    #md-content h1 { font-size: 1.48rem; margin: 0 0 0.65rem 0; padding-bottom: 0.35rem; border-bottom: 2px solid var(--accent-soft); }
-    #md-content h2 { font-size: 1.15rem; margin: 1.25rem 0 0.45rem 0; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border); color: var(--accent); }
-    #md-content blockquote { margin: 0.75rem 0; padding: 0.55rem 0.9rem; border-left: 4px solid var(--accent); background-color: var(--bg); color: var(--muted); border-radius: 0 5px 5px 0; }
-    #md-content table { width: 100%; border-collapse: collapse; margin: 0.85rem 0; font-size: 0.82rem; }
-    #md-content th, #md-content td { border: 1px solid var(--border); padding: 0.42rem 0.65rem; text-align: left; }
-    #md-content th { background-color: var(--bg); }
-    #md-content code { font-family: var(--font-mono); font-size: 0.86em; background-color: var(--bg); border: 1px solid var(--border); padding: 0.06rem 0.3rem; border-radius: 3px; }
-    .md-figure { margin: 0.95rem 0; padding: 0.55rem; background-color: var(--bg); border: 1px solid var(--border); border-radius: 6px; text-align: center; }
-    .md-figure img { max-width: 100%; max-height: 420px; border-radius: 4px; display: block; margin: 0 auto; }
-    .md-figure figcaption { margin-top: 0.4rem; font-size: 0.74rem; color: var(--muted); font-style: italic; }
-
-    .doc-attachments-bar { max-width: 960px; width: 100%; margin: 0 auto; background-color: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 0.65rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
-    .attachment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0.5rem; }
-    .attachment-card { background-color: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0.38rem; display: flex; flex-direction: column; gap: 0.3rem; }
-    .attachment-card img { width: 100%; height: 110px; object-fit: contain; border-radius: 3px; background: #020617; cursor: pointer; }
-    .attachment-meta { font-family: var(--font-mono); font-size: 0.64rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    #md-editor-wrap { max-width: 960px; width: 100%; margin: 0 auto; display: none; flex-direction: column; gap: 0.4rem; }
-    #md-editor-area { width: 100%; min-height: 400px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5; padding: 0.8rem; }
-    pre { background-color: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0.65rem 0.75rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; }
-
-    /* Scan ID Dialog */
-    dialog.scan-dialog {
-      padding: 1rem;
-      background: #020617;
-      color: #f8fafc;
-      border: 1.5px solid #14b8a6;
-      border-radius: 10px;
-      max-width: 440px;
-      width: calc(100% - 1.5rem);
-      text-align: center;
-    }
-    dialog.scan-dialog::backdrop { background: rgba(2, 6, 23, 0.82); }
-    .scan-id-code {
-      font-family: var(--font-mono);
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #5eead4;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 5px;
-      padding: 0.35rem 0.6rem;
-      margin: 0.5rem 0;
-      user-select: all;
-    }
-    .scan-verify-box {
-      margin-top: 0.65rem;
-      padding-top: 0.6rem;
-      border-top: 1px solid #1e293b;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      text-align: left;
-    }
-
-    footer {
-      background-color: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 0.24rem 0.65rem;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.35rem;
+    /* Print / PDF-export */
+    @media print {
+      body { background: #fff; color: #000; height: auto; overflow: visible; }
+      .suite-container { display: block; padding: 0; }
+      .panel:first-child, .panel:last-child, .panel-header .btn-row { display: none !important; }
+      .panel { border: none; background: #fff; padding: 0; }
+      #doc-viewer {
+        background: #fff;
+        color: #000;
+        border: none;
+        padding: 0;
+        overflow: visible;
+      }
+      .redacted {
+        background: #000 !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
   </style>
 </head>
-<body class="mode-isolated">
-
-  <!-- TOP HEADER -->
-  <header>
-    <div class="brand">
-      <canvas id="riemann-pika-logo" width="88" height="88" title="Pikachu Scan ID (klik om Scan ID-kaart te openen)"></canvas>
-      <span>goija/bugs</span>
-      <span class="badge" id="header-scan-id-badge" style="cursor:pointer;" title="Klik om Scan ID te openen">ID: ...</span>
-      <span class="badge" id="active-editor-badge">Bewerker: R. Goijarts</span>
-      <span class="badge" id="conn-mode-badge">Zonder koppelingen</span>
-      <span class="badge badge-warn" id="admin-md-badge" style="display:none;">.md uit menu</span>
-    </div>
-
-    <div class="controls">
-      <div class="segmented-switch" role="group" aria-label="Koppelingsmodus">
-        <button type="button" id="mode-without-btn" class="active">Zonder koppelingen</button>
-        <button type="button" id="mode-with-btn" data-perm="net.connections">Met koppelingen</button>
+<body>
+  <div class="suite-container">
+    <!-- LINKERPANEEL: UITGEBREIDE ZOEKMACHINE -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>🔍 Uitgebreide Zoekmachine</h3>
+        <label class="btn secondary small" style="cursor:pointer;">
+          📂 Laad bestand
+          <input type="file" id="file-upload" accept=".json,.md,.txt" multiple hidden />
+        </label>
       </div>
 
-      <input type="search" id="global-search" placeholder="Zoek (/)..." aria-label="Zoek in documenten" style="width: 120px;" />
-      <button type="button" id="open-scan-id-btn" class="btn-primary">🆔 Scan ID</button>
-      <button type="button" id="toggle-admin-btn" aria-expanded="false" aria-controls="admin-panel">Beheer</button>
-      <button type="button" id="toggle-lean-btn" data-perm="lean.verify" aria-expanded="false" aria-controls="lean-panel">Lean 4</button>
-      <button type="button" id="toggle-storage-btn" aria-expanded="false" aria-controls="storage-panel">Opslag</button>
-      <button type="button" id="toggle-tl-btn" data-requires-connections data-perm="webrtc.media" aria-expanded="false" aria-controls="tenant-lane-panel">WebRTC / SBC</button>
-      <button type="button" id="toggle-app-fs-btn" title="Hele werkruimte beeldvullend">⛶ Scherm</button>
-    </div>
-  </header>
+      <input
+        type="text"
+        id="search-input"
+        placeholder='Zoek: "exacte zin" -uitsluiten term (Ctrl+K)'
+        autocomplete="off"
+      />
 
-  <!-- BEHEEROMGEVING -->
-  <section id="admin-panel" class="tool-panel fs-target" role="region" aria-label="Beheeromgeving">
-    <div class="panel-title-row">
-      <strong>Beheeromgeving — Bewerkers, Bewerkingen, Scan ID Register &amp; Machtigingen</strong>
-      <div class="controls">
-        <input type="password" id="admin-pin-input" placeholder="Beheer-PIN (optioneel)" style="width:130px;" />
-        <button type="button" id="admin-lock-btn">🔒 Vergrendel Beheer</button>
-        <button type="button" id="admin-export-policy-btn">Exporteer Beheer (.json)</button>
-        <button type="button" class="btn-fs-trigger" data-fs-target="admin-panel">⛶ Beheer beeldvullend</button>
+      <div class="check-row">
+        <label><input type="checkbox" id="opt-regex" /> Regex</label>
+        <label><input type="checkbox" id="opt-fuzzy" checked /> Fuzzy</label>
+        <label><input type="checkbox" id="opt-case" /> Hoofdlettergev.</label>
       </div>
-    </div>
 
-    <div class="admin-tabs" role="tablist">
-      <button type="button" class="admin-tab active" data-admin-tab="editors">1. Bewerkers</button>
-      <button type="button" class="admin-tab" data-admin-tab="operations">2. Bewerkingen</button>
-      <button type="button" class="admin-tab" data-admin-tab="permissions">3. Machtigingen &amp; Rollen</button>
-      <button type="button" class="admin-tab" data-admin-tab="docs">4. Documentbeheer</button>
-    </div>
+      <select id="sort-select">
+        <option value="relevance">Sorteer op: Relevantie</option>
+        <option value="matches">Sorteer op: Aantal treffers</option>
+        <option value="title">Sorteer op: Titel (A–Z)</option>
+      </select>
 
-    <!-- TAB 1: BEWERKERS -->
-    <div id="admin-tab-editors" class="admin-tab-pane active">
-      <div class="admin-grid">
-        <div class="admin-card">
-          <h4>Nieuwe bewerker aanmaken</h4>
-          <div class="controls">
-            <input type="text" id="new-editor-name" placeholder="Naam bewerker..." style="width:175px;" />
-            <input type="text" id="new-editor-dept" placeholder="Afdeling..." style="width:145px;" />
-            <select id="new-editor-role">
-              <option value="superadmin">Hoofdbeheerder</option>
-              <option value="editor" selected>Redacteur</option>
-              <option value="operator">Operator (WebRTC/SBC)</option>
-              <option value="viewer">Alleen-lezen</option>
-            </select>
-            <button type="button" id="add-editor-btn" class="btn-primary">+ Aanmaken</button>
-          </div>
-        </div>
-        <div class="admin-card">
-          <h4>Geregistreerde bewerkers</h4>
-          <div style="max-height:175px; overflow-y:auto;">
-            <table class="admin-table">
-              <thead><tr><th>Naam</th><th>Afdeling</th><th>Rol</th><th>Actie</th></tr></thead>
-              <tbody id="admin-editors-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
+      <div id="search-stats" class="muted" style="margin-bottom:8px;">Laden...</div>
+      <div id="search-results" class="scroll-area"></div>
+    </section>
 
-    <!-- TAB 2: BEWERKINGEN -->
-    <div id="admin-tab-operations" class="admin-tab-pane">
-      <div class="admin-card">
-        <h4>Bewerking registreren</h4>
-        <div class="controls">
-          <select id="op-type-select">
-            <option value="Scan ID">Scan ID</option>
-            <option value="Opmaak">Opmaak (.md)</option>
-            <option value="Afbeelding">Afbeelding</option>
-            <option value="Inhoud">Inhoud</option>
-            <option value="Beheer">Beheer</option>
-          </select>
-          <select id="op-doc-select" style="min-width:155px;"></select>
-          <input type="text" id="op-note-input" placeholder="Omschrijving van de bewerking..." style="flex:1; min-width:200px;" />
-          <button type="button" id="add-operation-btn" class="btn-primary">+ Vastleggen</button>
-        </div>
-        <div style="max-height:200px; overflow-y:auto;">
-          <table class="admin-table">
-            <thead><tr><th>Tijdstip</th><th>Bewerker</th><th>Type</th><th>Document</th><th>Omschrijving</th></tr></thead>
-            <tbody id="admin-operations-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: MACHTIGINGEN -->
-    <div id="admin-tab-permissions" class="admin-tab-pane">
-      <div class="admin-card">
-        <div class="controls">
-          <strong style="font-size:0.71rem;">Rol-preset:</strong>
-          <button type="button" class="role-preset-btn btn-primary" data-role="superadmin">Hoofdbeheerder</button>
-          <button type="button" class="role-preset-btn" data-role="editor">Redacteur</button>
-          <button type="button" class="role-preset-btn" data-role="operator">Operator (WebRTC/SBC)</button>
-          <button type="button" class="role-preset-btn" data-role="viewer">Alleen-lezen</button>
-          <label style="display:inline-flex; align-items:center; gap:0.25rem; font-size:0.71rem; margin-left:0.4rem; cursor:pointer;">
-            <input type="checkbox" id="admin-hide-sidebar-toggle" checked />
-            <span>Zijbalk inklappen als .md uit menu is</span>
-          </label>
-        </div>
-        <div class="perm-matrix" id="admin-perm-matrix"></div>
-      </div>
-    </div>
-
-    <!-- TAB 4: DOCUMENTBEHEER -->
-    <div id="admin-tab-docs" class="admin-tab-pane">
-      <div class="admin-card">
-        <div style="max-height:190px; overflow-y:auto;">
-          <table class="admin-table">
-            <thead><tr><th>Bestand</th><th>Scan ID / Afb.</th><th>Menu-status</th><th>Actie</th></tr></thead>
-            <tbody id="admin-doc-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- LEAN 4 PANEEL -->
-  <section id="lean-panel" class="tool-panel fs-target" role="region" aria-label="Lean 4">
-    <div class="panel-title-row">
-      <strong>Lean 4 Formele Verificatie</strong>
-      <div class="controls">
-        <button type="button" id="lean-verify-btn" data-perm="lean.verify" class="btn-primary">▶ Verifieer Lean</button>
-        <button type="button" class="btn-fs-trigger" data-fs-target="lean-panel">⛶ Volledig scherm</button>
-      </div>
-    </div>
-    <div class="lean-grid">
-      <textarea id="lean-editor" spellcheck="false">def riemannBitParity (n : Nat) : Nat := n % 2
-theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
-  unfold riemannBitParity
-  omega</textarea>
-      <div id="lean-infoview">Lean 4 Infoview gereed.</div>
-    </div>
-  </section>
-
-  <!-- OPSLAG PANEEL -->
-  <section id="storage-panel" class="tool-panel" role="region" aria-label="Opslag">
-    <div class="panel-title-row">
-      <strong>Lokale Opslag &amp; Back-ups</strong>
-      <span id="storage-metrics" style="font-family:var(--font-mono);">0 docs</span>
-    </div>
-    <div class="controls">
-      <input type="file" id="import-files-input" accept=".md,.markdown,.txt,.json,.lean" multiple style="display:none;" />
-      <button type="button" id="import-files-btn" data-perm="docs.import">Importeer .md / .lean / .json</button>
-      <button type="button" id="new-md-doc-btn" data-perm="docs.import" class="btn-primary">+ Nieuw .md document</button>
-      <button type="button" id="export-json-btn" data-perm="docs.export">Back-up (.json)</button>
-      <button type="button" id="nuke-storage-btn" data-perm="docs.delete" class="btn-danger">Wis alle opslag</button>
-    </div>
-  </section>
-
-  <!-- WEBRTC / SBC PANEEL -->
-  <section id="tenant-lane-panel" data-requires-connections class="tool-panel fs-target" role="region" aria-label="WebRTC en SBC">
-    <div class="panel-title-row">
-      <strong>MCP Tenant-Lane — Grote WebRTC Schermen &amp; SBC</strong>
-      <div class="controls">
-        <button type="button" id="tl-theater-btn">⬚ Extra groot (1 kolom)</button>
-        <button type="button" class="btn-fs-trigger" data-fs-target="tenant-lane-panel">⛶ Paneel beeldvullend</button>
-      </div>
-    </div>
-    <div class="controls">
-      <button type="button" id="tl-video-btn" data-perm="webrtc.media" class="btn-primary">Camera</button>
-      <button type="button" id="tl-screen-btn" data-perm="webrtc.media">Scherm delen</button>
-      <button type="button" id="tl-sbc-ping-btn" data-perm="sbc.hardware">SBC Ping</button>
-    </div>
-    <div class="video-grid" id="tl-video-grid">
-      <div class="video-box fs-target" id="tl-local-box">
-        <button type="button" class="video-fs-btn btn-fs-trigger" data-fs-target="tl-local-box">⛶ Volledig scherm</button>
-        <video id="tl-local-video" autoplay muted playsinline></video>
-        <span class="video-label">Lokaal / Scherm</span>
-      </div>
-      <div class="video-box fs-target" id="tl-remote-box">
-        <button type="button" class="video-fs-btn btn-fs-trigger" data-fs-target="tl-remote-box">⛶ Volledig scherm</button>
-        <video id="tl-remote-video" autoplay playsinline></video>
-        <span class="video-label">Remote Peer</span>
-      </div>
-    </div>
-    <div id="tl-status-log" class="status-line">Tenant-Lane &amp; SBC gereed.</div>
-  </section>
-
-  <!-- MAIN WORKSPACE -->
-  <div class="workspace">
-    <aside class="sidebar" id="sidebar" aria-label="Documentbibliotheek">
-      <ul id="doc-list" role="listbox"></ul>
-    </aside>
-
-    <main class="reader-pane fs-target" id="reader-pane">
-      <div class="reader-toolbar">
-        <div class="view-tabs" role="tablist">
-          <button type="button" role="tab" class="view-tab active" data-view="reader">Lezer (Opgemaakt)</button>
-          <button type="button" role="tab" class="view-tab" data-view="edit" data-perm="docs.import">Bewerken</button>
-          <button type="button" role="tab" class="view-tab" data-view="latex">LaTeX (.tex)</button>
-        </div>
-        <div class="controls">
-          <input type="file" id="attach-img-input" accept="image/*" multiple style="display:none;" />
-          <button type="button" id="attach-img-btn" data-perm="docs.import">🖼 Koppel afbeelding</button>
-          <button type="button" id="attach-scan-id-btn" data-perm="docs.import">🆔 Koppel Scan ID</button>
-          <button type="button" id="format-md-btn" data-perm="docs.import">✨ Netjes opmaken</button>
-          <button type="button" class="btn-fs-trigger" data-fs-target="reader-pane">⛶ Volledig scherm</button>
-          <button type="button" id="download-active-md-btn" data-perm="docs.export" disabled>Download .md</button>
+    <!-- MIDDENPANEEL: DOCUMENT & ZWARTLAK-EDITOR -->
+    <main class="panel">
+      <div class="panel-header">
+        <h3 id="doc-title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          Geen document geselecteerd
+        </h3>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn secondary" id="btn-xray">👁️ Controle-modus: UIT</button>
+          <button class="btn secondary" id="btn-print">🖨️ Print / PDF</button>
+          <button class="btn success" id="btn-export-md">⬇️ Exporteer (.md)</button>
         </div>
       </div>
 
-      <article id="md-content" class="content-surface"></article>
-
-      <div id="md-editor-wrap">
-        <div class="controls" style="justify-content:space-between;">
-          <span style="font-size:0.72rem; color:var(--muted);">Bewerk de Markdown-bron:</span>
-          <button type="button" id="save-md-edit-btn" class="btn-primary">💾 Wijzigingen opslaan</button>
-        </div>
-        <textarea id="md-editor-area" spellcheck="false"></textarea>
+      <div id="doc-viewer" class="scroll-area">
+        Selecteer links een document om te lezen, te doorzoeken of zwart te lakken.
       </div>
-
-      <pre id="latex-content" class="content-surface" style="display:none;"></pre>
-
-      <section id="doc-attachments-bar" class="doc-attachments-bar" style="display:none;">
-        <strong style="font-size:0.75rem;">🖼 Gekoppelde afbeeldingen &amp; Scan ID's (<span id="att-count">0</span>)</strong>
-        <div id="attachment-grid" class="attachment-grid"></div>
-      </section>
     </main>
+
+    <!-- RECHTERPANEEL: ZWARTLAK-PAKKET -->
+    <aside class="panel">
+      <div class="panel-header">
+        <h3>⬛ Zwartlak-pakket</h3>
+        <span class="muted">Ctrl+Shift+L</span>
+      </div>
+
+      <label class="muted" for="redact-reason" style="margin-bottom:4px;">Lak-grond / label:</label>
+      <select id="redact-reason">
+        <option value="5.1.2.e">5.1.2.e (Persoonsgegevens)</option>
+        <option value="5.1.1.c">5.1.1.c (Bedrijfsgegevens)</option>
+        <option value="5.1.2.i">5.1.2.i (Goed functioneren)</option>
+        <option value="VERTROUWELIJK">VERTROUWELIJK</option>
+        <option value="CUSTOM">Eigen label...</option>
+        <option value="">Geen label (alleen zwart)</option>
+      </select>
+      <input type="text" id="custom-reason" placeholder="Typ eigen lak-label..." style="display:none;" />
+
+      <div class="btn-row">
+        <button class="btn" id="btn-redact-selection">⬛ Lak selectie</button>
+        <button class="btn danger" id="btn-clear-redactions">↺ Herstel alles</button>
+      </div>
+
+      <hr />
+      <strong style="font-size:12px; margin-bottom:6px;">Automatisch bulk-lakken:</strong>
+      <div class="btn-row">
+        <button class="btn secondary small" data-auto="email">E-mails</button>
+        <button class="btn secondary small" data-auto="phone">Telefoon</button>
+        <button class="btn secondary small" data-auto="iban">IBAN</button>
+        <button class="btn secondary small" data-auto="bsn">BSN</button>
+        <button class="btn secondary small" data-auto="postcode">Postcodes</button>
+        <button class="btn secondary small" data-auto="ip">IP-adressen</button>
+        <button class="btn small" data-auto="all">⚡ Alles (PII)</button>
+      </div>
+
+      <textarea
+        id="custom-terms"
+        rows="2"
+        placeholder="Eigen termen/namen (komma-gescheiden) om te lakken..."
+      ></textarea>
+      <div class="btn-row">
+        <button class="btn secondary small" id="btn-redact-custom">Lak eigen termen</button>
+        <button class="btn secondary small" id="btn-export-html">Exporteer (.html)</button>
+      </div>
+
+      <hr />
+      <strong style="font-size:12px; margin-bottom:6px;">
+        Gelakte passages <span class="badge" id="redact-count">0</span>
+      </strong>
+      <div id="redact-log" class="scroll-area"></div>
+    </aside>
   </div>
 
-  <footer>
-    <span id="index-status">Gereed</span>
-    <span>Klik op Pikachu of 🆔 Scan ID · Alt+B = Beheer · Alt+F = Beeldvullend</span>
-  </footer>
-
-  <!-- PIKACHU SCAN ID DIALOG -->
-  <dialog id="scan-id-dialog" class="scan-dialog">
-    <h3 style="margin:0 0 0.4rem 0; font-size:0.92rem;">🆔 Pikachu 4D Riemann Scan ID</h3>
-    <canvas id="scan-id-canvas" width="320" height="360" style="image-rendering:pixelated; border:1px solid #14b8a6; border-radius:6px; max-width:100%;"></canvas>
-    <div id="scan-id-code-display" class="scan-id-code">PIKA-4D-00000000-00000000</div>
-    <div class="controls" style="justify-content:center;">
-      <button type="button" id="gen-new-scan-id-btn" class="btn-primary">↻ Nieuw uniek nummer</button>
-      <button type="button" id="dialog-attach-scan-btn" data-perm="docs.import">Koppel aan .md</button>
-      <button type="button" id="download-scan-png-btn">Download .png</button>
-      <button type="button" id="close-scan-dialog-btn">Sluiten</button>
-    </div>
-    <div class="scan-verify-box">
-      <strong style="font-size:0.72rem; color:#94a3b8;">Scan ID verifiëren tegen register:</strong>
-      <div class="controls">
-        <input type="text" id="verify-scan-input" placeholder="Plak PIKA-4D-... nummer" style="flex:1; background:#0f172a; color:#f8fafc; border-color:#334155;" />
-        <button type="button" id="verify-scan-btn" class="btn-primary">Verifieer</button>
-      </div>
-      <div id="verify-scan-result" style="font-family:var(--font-mono); font-size:0.7rem; min-height:1.1rem;"></div>
-    </div>
-  </dialog>
-
   <script>
-    /* =========================================================================
-     * 1. PIKACHU 4D SCAN ID GENERATOR & BIT-MATRIX RENDERER
-     * ========================================================================= */
-    const PIKA_16_MASK = [
-      "0011000000001100","0011100000011100","0001110000111000","0001111111111000",
-      "0011111111111101","0011011111101111","0011111111111110","0012111001112100",
-      "0001111111111011","0000111111110110","0001111111111100","0001111111111000",
-      "0011111111111100","0011011111101100","0000011001100000","0000000000000000"
-    ];
+    (() => {
+      // === STATE ===
+      let documents = [];
+      let currentDoc = null;
+      let xrayMode = false;
 
-    function generateUniqueScanId() {
-      const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-      const bytes = new Uint8Array(4);
-      crypto.getRandomValues(bytes);
-      const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-      // Eenvoudige deterministische 2-tekens controlecode (CRC-achtige som)
-      let sum = 0;
-      const base = `PIKA-4D-${datePart}-${hex}`;
-      for (let i = 0; i < base.length; i++) sum = (sum * 31 + base.charCodeAt(i)) % 256;
-      const chk = sum.toString(16).padStart(2, "0").toUpperCase();
-      return `${base}-${chk}`;
-    }
-
-    function stringToBitStream(str) {
-      const bits = [];
-      for (let i = 0; i < str.length; i++) {
-        const code = str.charCodeAt(i);
-        for (let b = 7; b >= 0; b--) bits.push((code >> b) & 1);
-      }
-      return bits;
-    }
-
-    function drawFinderPattern(ctx, gx, gy, cell) {
-      // 3x3 QR-achtige hoekmarker op een 22x22 matrix
-      ctx.fillStyle = "#14b8a6";
-      ctx.fillRect(gx * cell, gy * cell, cell * 3, cell * 3);
-      ctx.fillStyle = "#020617";
-      ctx.fillRect((gx + 0.6) * cell, (gy + 0.6) * cell, cell * 1.8, cell * 1.8);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect((gx + 1.1) * cell, (gy + 1.1) * cell, cell * 0.8, cell * 0.8);
-    }
-
-    function drawPikachuScanId(canvas, scanId, includeFooterLabel = false) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
-      const gridSize = 22; // 3-cell datarand rondom 16x16 Pikachu
-      const matrixPx = includeFooterLabel ? Math.min(w, h - 42) : Math.min(w, h);
-      const cell = matrixPx / gridSize;
-      const offsetX = (w - matrixPx) / 2;
-
-      ctx.fillStyle = "#020617";
-      ctx.fillRect(0, 0, w, h);
-
-      const bits = stringToBitStream(scanId);
-      let bitIdx = 0;
-
-      // 1. Databit-rand (uniek gecodeerd op basis van scanId)
-      for (let y = 0; y < gridSize; y++) {
-        for (let x = 0; x < gridSize; x++) {
-          const inCenter = x >= 3 && x < 19 && y >= 3 && y < 19;
-          const inFinder = (x < 3 && y < 3) || (x >= 19 && y < 3) || (x < 3 && y >= 19);
-          if (inCenter || inFinder) continue;
-
-          const bit = bits[bitIdx % bits.length];
-          bitIdx++;
-          if (bit === 1) {
-            ctx.fillStyle = ((x + y) % 2 === 0) ? "#14b8a6" : "#38bdf8";
-            ctx.fillRect(offsetX + x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1);
-          }
+      // Demo-fallback voor als vercel-md-bundle.json niet via HTTP bereikbaar is
+      const DEMO_DOCS = [
+        {
+          id: "demo-1",
+          title: "Voorbeeld Woo-document (Demo)",
+          content:
+            "Van: Jan de Vries <j.devries@voorbeeld.nl>\n" +
+            "Telefoon: 06-12345678\n" +
+            "Adres: Kerkstraat 12, 1251 AB Laren\n" +
+            "IBAN: NL91ABNA0417164300\n" +
+            "BSN: 123456789\n\n" +
+            "Betreft: Conceptverslag overleg project Goija\n\n" +
+            "Tijdens het overleg is besproken dat alle persoonsgegevens en bedrijfsvertrouwelijke " +
+            "informatie zorgvuldig moeten worden zwartgelakt voordat het dossier openbaar wordt gemaakt. " +
+            "Gebruik de zoekmachine links (bijv. \"project Goija\" -IBAN) of lak selecties rechts."
+        },
+        {
+          id: "demo-2",
+          title: "Notitie zoekfunctionaliteit (Demo)",
+          content:
+            "De ingebouwde zoekmachine ondersteunt:\n" +
+            "- Exacte zinnen met aanhalingstekens: \"persoonsgegevens\"\n" +
+            "- Uitsluiten met een minteken: -concept\n" +
+            "- Fuzzy search (typefout-tolerant, bijv. 'zwartlaken')\n" +
+            "- Regex-modus voor geavanceerde patronen.\n\n" +
+            "Klik linksboven op 'Laad bestand' om je eigen vercel-md-bundle.json of .md-bestanden te laden."
         }
-      }
+      ];
 
-      // 2. Drie scan-hoekmarkers
-      drawFinderPattern(ctx, 0, 0, cell);
-      drawFinderPattern(ctx, 19, 0, cell);
-      drawFinderPattern(ctx, 0, 19, cell);
-
-      // 3. 16x16 Pikachu 4D Riemann kern
-      const seed = bits.reduce((a, b, i) => a + b * (i + 1), 0);
-      for (let py = 0; py < 16; py++) {
-        for (let px = 0; px < 16; px++) {
-          const m = PIKA_16_MASK[py][px];
-          const gx = offsetX + (px + 3) * cell;
-          const gy = (py + 3) * cell;
-          if (m === "0") continue;
-          if (m === "2") {
-            ctx.fillStyle = "#ef4444";
-            ctx.fillRect(gx, gy, cell, cell);
-          } else {
-            const isEarTip = py <= 1 && (px <= 3 || px >= 12);
-            const zetaTone = Math.round(Math.sin((px * 0.7 + py * 0.5) + seed * 0.05) * 10);
-            ctx.fillStyle = isEarTip ? "#0f172a" : `hsl(45, 96%, ${52 + zetaTone}%)`;
-            ctx.fillRect(gx, gy, cell - 0.4, cell - 0.4);
-          }
+      // === 1. DATA LADEN ===
+      function normalizeBundle(data) {
+        if (Array.isArray(data)) {
+          return data.map((d, i) => ({
+            id: d.id || `doc-${i}`,
+            title: d.title || d.name || d.path || `Document ${i + 1}`,
+            content: d.content || d.body || d.markdown || JSON.stringify(d, null, 2)
+          }));
         }
-      }
-
-      // 4. Leesbaar uniek Scan ID onderaan de kaart
-      if (includeFooterLabel) {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, matrixPx, w, h - matrixPx);
-        ctx.fillStyle = "#5eead4";
-        ctx.font = "bold 14px ui-monospace, SFMono-Regular, Menlo, monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(scanId, w / 2, matrixPx + 26);
-      }
-    }
-
-    /* =========================================================================
-     * 2. STATE, MACHTIGINGEN, BEWERKERS & BEWERKINGEN
-     * ========================================================================= */
-    const PERMISSION_DEFS = [
-      { key: "menu.hide_md", label: ".md-bestanden uit menu verwijderen", desc: "Verbergt alle .md bestanden in het zijmenu" },
-      { key: "docs.import", label: "Documenten, opmaak, Scan ID & afbeeldingen", desc: "Importeren, bewerken en koppelen" },
-      { key: "docs.export", label: "Exporteren & downloaden", desc: "Download .md en back-up .json" },
-      { key: "docs.delete", label: "Documenten & opslag wissen", desc: "Wissen van documenten of opslag" },
-      { key: "lean.verify", label: "Lean 4 verificatie", desc: "Toegang tot Lean 4 paneel" },
-      { key: "net.connections", label: "Externe koppelingen", desc: "Schakelen naar 'Met koppelingen'" },
-      { key: "webrtc.media", label: "WebRTC schermen & camera", desc: "Video en schermdeling" },
-      { key: "sbc.hardware", label: "SBC Hardware", desc: "SBC-commando's" }
-    ];
-
-    const ROLE_PRESETS = {
-      superadmin: { name: "Hoofdbeheerder", perms: { "menu.hide_md": false, "docs.import": true, "docs.export": true, "docs.delete": true, "lean.verify": true, "net.connections": true, "webrtc.media": true, "sbc.hardware": true } },
-      editor: { name: "Redacteur", perms: { "menu.hide_md": false, "docs.import": true, "docs.export": true, "docs.delete": false, "lean.verify": true, "net.connections": false, "webrtc.media": false, "sbc.hardware": false } },
-      operator: { name: "Operator (WebRTC/SBC)", perms: { "menu.hide_md": true, "docs.import": false, "docs.export": false, "docs.delete": false, "lean.verify": false, "net.connections": true, "webrtc.media": true, "sbc.hardware": true } },
-      viewer: { name: "Alleen-lezen", perms: { "menu.hide_md": false, "docs.import": false, "docs.export": false, "docs.delete": false, "lean.verify": false, "net.connections": false, "webrtc.media": false, "sbc.hardware": false } }
-    };
-
-    const STORAGE_KEY = "goija_bugs_scanid_state_v4";
-
-    const state = {
-      currentScanId: "",
-      scanRegistry: [], // { id, createdAt, editor, docName }
-      docs: [],
-      activeDocId: null,
-      query: "",
-      connectionsEnabled: false,
-      admin: {
-        locked: false,
-        pin: "",
-        role: "superadmin",
-        roleLabel: "Hoofdbeheerder",
-        hideSidebarWhenMdRemoved: true,
-        perms: { ...ROLE_PRESETS.superadmin.perms },
-        editors: [
-          { id: "ed-1", name: "R. Goijarts", dept: "Architectuur", role: "superadmin" },
-          { id: "ed-2", name: "Redactie", dept: "Documentatie", role: "editor" }
-        ],
-        activeEditorId: "ed-1",
-        operations: []
-      }
-    };
-
-    /* =========================================================================
-     * 3. DOM & HULPFUNCTIES
-     * ========================================================================= */
-    const smallLogoCanvas = document.getElementById("riemann-pika-logo");
-    const scanIdCanvas = document.getElementById("scan-id-canvas");
-    const scanIdDialog = document.getElementById("scan-id-dialog");
-    const scanIdCodeDisplay = document.getElementById("scan-id-code-display");
-    const headerScanIdBadge = document.getElementById("header-scan-id-badge");
-    const verifyScanInput = document.getElementById("verify-scan-input");
-    const verifyScanResult = document.getElementById("verify-scan-result");
-
-    const activeEditorBadgeEl = document.getElementById("active-editor-badge");
-    const connModeBadgeEl = document.getElementById("conn-mode-badge");
-    const adminMdBadgeEl = document.getElementById("admin-md-badge");
-    const modeWithoutBtn = document.getElementById("mode-without-btn");
-    const modeWithBtn = document.getElementById("mode-with-btn");
-    const adminPanel = document.getElementById("admin-panel");
-    const leanPanel = document.getElementById("lean-panel");
-    const storagePanel = document.getElementById("storage-panel");
-    const tlPanel = document.getElementById("tenant-lane-panel");
-    const toggleAdminBtn = document.getElementById("toggle-admin-btn");
-    const toggleLeanBtn = document.getElementById("toggle-lean-btn");
-    const toggleStorageBtn = document.getElementById("toggle-storage-btn");
-    const toggleTlBtn = document.getElementById("toggle-tl-btn");
-
-    const adminEditorsTbody = document.getElementById("admin-editors-tbody");
-    const adminOperationsTbody = document.getElementById("admin-operations-tbody");
-    const adminPermMatrixEl = document.getElementById("admin-perm-matrix");
-    const adminDocTbody = document.getElementById("admin-doc-tbody");
-    const opDocSelect = document.getElementById("op-doc-select");
-    const adminPinInput = document.getElementById("admin-pin-input");
-    const adminLockBtn = document.getElementById("admin-lock-btn");
-    const adminHideSidebarToggle = document.getElementById("admin-hide-sidebar-toggle");
-
-    const docListEl = document.getElementById("doc-list");
-    const mdContentEl = document.getElementById("md-content");
-    const mdEditorWrap = document.getElementById("md-editor-wrap");
-    const mdEditorArea = document.getElementById("md-editor-area");
-    const latexContentEl = document.getElementById("latex-content");
-    const docAttachmentsBar = document.getElementById("doc-attachments-bar");
-    const attachmentGrid = document.getElementById("attachment-grid");
-    const attCountEl = document.getElementById("att-count");
-    const indexStatusEl = document.getElementById("index-status");
-    const storageMetricsEl = document.getElementById("storage-metrics");
-    const downloadActiveMdBtn = document.getElementById("download-active-md-btn");
-    const tlLogEl = document.getElementById("tl-status-log");
-
-    function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-    function isMarkdownFile(name) { return /\.(md|markdown)$/i.test(String(name || "").trim()); }
-    function countWords(text) { return String(text ?? "").trim().split(/\s+/).filter(Boolean).length; }
-    function hasPerm(k) { return Boolean(state.admin.perms[k]); }
-    function getActiveEditor() { return state.admin.editors.find((e) => e.id === state.admin.activeEditorId) || { name: "Beheerder", role: "superadmin" }; }
-    function getActiveDoc() { return state.docs.find((d) => d.id === state.activeDocId) || null; }
-
-    function downloadFile(filename, content, mime = "text/plain;charset=utf-8") {
-      const a = document.createElement("a");
-      a.href = content.startsWith("data:") ? content : URL.createObjectURL(new Blob([content], { type: mime }));
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-
-    function persistAll() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          currentScanId: state.currentScanId,
-          scanRegistry: state.scanRegistry.slice(0, 100),
-          docs: state.docs,
-          admin: {
-            role: state.admin.role,
-            roleLabel: state.admin.roleLabel,
-            hideSidebarWhenMdRemoved: state.admin.hideSidebarWhenMdRemoved,
-            perms: state.admin.perms,
-            editors: state.admin.editors,
-            activeEditorId: state.admin.activeEditorId,
-            operations: state.admin.operations.slice(0, 120)
-          }
+        return Object.entries(data).map(([key, val], i) => ({
+          id: `doc-${i}`,
+          title: key,
+          content: typeof val === "string" ? val : (val.content || val.body || JSON.stringify(val, null, 2))
         }));
-      } catch (_) {}
-    }
-
-    function setActiveScanId(newId, register = true) {
-      state.currentScanId = newId;
-      headerScanIdBadge.textContent = newId;
-      scanIdCodeDisplay.textContent = newId;
-      drawPikachuScanId(smallLogoCanvas, newId, false);
-      drawPikachuScanId(scanIdCanvas, newId, true);
-
-      if (register && !state.scanRegistry.some((r) => r.id === newId)) {
-        state.scanRegistry.unshift({
-          id: newId,
-          createdAt: new Date().toLocaleString("nl-NL"),
-          editor: getActiveEditor().name,
-          docName: getActiveDoc()?.name || "Algemeen"
-        });
-        recordOperation("Scan ID", getActiveDoc()?.name || "Algemeen", `Uniek Pikachu Scan ID aangemaakt: ${newId}`);
       }
-      persistAll();
-    }
 
-    function openScanIdDialog() {
-      drawPikachuScanId(scanIdCanvas, state.currentScanId, true);
-      scanIdCodeDisplay.textContent = state.currentScanId;
-      verifyScanResult.textContent = "";
-      scanIdDialog.showModal();
-    }
-
-    smallLogoCanvas.addEventListener("click", openScanIdDialog);
-    headerScanIdBadge.addEventListener("click", openScanIdDialog);
-    document.getElementById("open-scan-id-btn").addEventListener("click", openScanIdDialog);
-    document.getElementById("close-scan-dialog-btn").addEventListener("click", () => scanIdDialog.close());
-
-    document.getElementById("gen-new-scan-id-btn").addEventListener("click", () => {
-      setActiveScanId(generateUniqueScanId(), true);
-    });
-
-    document.getElementById("download-scan-png-btn").addEventListener("click", () => {
-      drawPikachuScanId(scanIdCanvas, state.currentScanId, true);
-      downloadFile(`${state.currentScanId}.png`, scanIdCanvas.toDataURL("image/png"));
-    });
-
-    document.getElementById("verify-scan-btn").addEventListener("click", () => {
-      const code = verifyScanInput.value.trim().toUpperCase();
-      const found = state.scanRegistry.find((r) => r.id === code);
-      if (found) {
-        verifyScanResult.style.color = "#4ade80";
-        verifyScanResult.textContent = `✓ GELDIG — Aangemaakt op ${found.createdAt} door ${found.editor} (${found.docName})`;
-      } else {
-        verifyScanResult.style.color = "#f87171";
-        verifyScanResult.textContent = `✗ ONBEKEND — '${code || "leeg"}' staat niet in het lokale Scan ID-register.`;
-      }
-    });
-
-    function attachCurrentScanIdToDoc() {
-      const doc = getActiveDoc();
-      if (!doc || !hasPerm("docs.import")) return;
-      drawPikachuScanId(scanIdCanvas, state.currentScanId, true);
-      const dataUrl = scanIdCanvas.toDataURL("image/png");
-      if (!Array.isArray(doc.attachments)) doc.attachments = [];
-      const attId = `scan-${crypto.randomUUID().slice(0, 6)}`;
-      doc.attachments.push({ id: attId, name: `${state.currentScanId}.png`, dataUrl });
-      doc.scanId = state.currentScanId;
-      doc.raw = doc.raw.trimEnd() + `\n\n## Pikachu Scan ID\n\n- **Uniek nummer:** \`${state.currentScanId}\`\n\n![Pikachu Scan ID ${state.currentScanId}](attachment:${attId})\n`;
-      doc.words = countWords(doc.raw);
-      doc.updatedBy = getActiveEditor().name;
-      doc.updatedAt = new Date().toLocaleTimeString("nl-NL");
-      recordOperation("Scan ID", doc.name, `Scan ID ${state.currentScanId} gekoppeld aan document.`);
-      persistAll();
-      openDocument(doc.id);
-      renderAdminDocTable();
-    }
-
-    document.getElementById("attach-scan-id-btn").addEventListener("click", attachCurrentScanIdToDoc);
-    document.getElementById("dialog-attach-scan-btn").addEventListener("click", () => {
-      attachCurrentScanIdToDoc();
-      scanIdDialog.close();
-    });
-
-    /* =========================================================================
-     * 4. BEHEER: BEWERKERS, BEWERKINGEN & MACHTIGINGEN
-     * ========================================================================= */
-    function recordOperation(type, docName, description) {
-      state.admin.operations.unshift({
-        id: `op-${crypto.randomUUID().slice(0, 6)}`,
-        ts: new Date().toLocaleString("nl-NL"),
-        editor: getActiveEditor().name,
-        type,
-        docName: docName || "—",
-        description
-      });
-      persistAll();
-      renderOperationsTable();
-    }
-
-    function renderEditorsTable() {
-      adminEditorsTbody.innerHTML = "";
-      state.admin.editors.forEach((ed) => {
-        const isActive = ed.id === state.admin.activeEditorId;
-        const roleName = ROLE_PRESETS[ed.role]?.name || ed.role;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td><strong>${escapeHtml(ed.name)}</strong>${isActive ? ' <span class="badge">Actief</span>' : ""}</td><td>${escapeHtml(ed.dept || "—")}</td><td>${escapeHtml(roleName)}</td><td class="controls"></td>`;
-        const cell = tr.lastElementChild;
-        if (!isActive) {
-          const btn = document.createElement("button");
-          btn.type = "button"; btn.textContent = "Activeren"; btn.disabled = state.admin.locked;
-          btn.addEventListener("click", () => {
-            state.admin.activeEditorId = ed.id;
-            const p = ROLE_PRESETS[ed.role];
-            if (p) { state.admin.role = ed.role; state.admin.roleLabel = p.name; state.admin.perms = { ...p.perms }; }
-            recordOperation("Beheer", "—", `Actieve bewerker gewijzigd naar ${ed.name}.`);
-            enforcePermissions();
-          });
-          cell.appendChild(btn);
+      async function loadBundle() {
+        try {
+          const res = await fetch("./vercel-md-bundle.json");
+          if (!res.ok) throw new Error("Niet gevonden");
+          const data = await res.json();
+          documents = normalizeBundle(data);
+        } catch {
+          documents = [...DEMO_DOCS];
         }
-        adminEditorsTbody.appendChild(tr);
+        runSearch();
+        if (documents.length) openDocument(documents[0]);
+      }
+
+      // Bestanden handmatig uploaden (.json, .md, .txt)
+      document.getElementById("file-upload").addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files);
+        if (!files.length) return;
+        const loaded = [];
+
+        for (const file of files) {
+          const text = await file.text();
+          if (file.name.endsWith(".json")) {
+            try {
+              loaded.push(...normalizeBundle(JSON.parse(text)));
+            } catch {
+              loaded.push({ id: `f-${Date.now()}`, title: file.name, content: text });
+            }
+          } else {
+            loaded.push({ id: `f-${Date.now()}-${file.name}`, title: file.name, content: text });
+          }
+        }
+
+        documents = loaded;
+        runSearch();
+        if (documents.length) openDocument(documents[0]);
+        e.target.value = "";
       });
-    }
 
-    function renderOperationsTable() {
-      adminOperationsTbody.innerHTML = state.admin.operations.map((op) =>
-        `<tr><td>${escapeHtml(op.ts)}</td><td><strong>${escapeHtml(op.editor)}</strong></td><td><span class="badge">${escapeHtml(op.type)}</span></td><td>${escapeHtml(op.docName)}</td><td>${escapeHtml(op.description)}</td></tr>`
-      ).join("") || `<tr><td colspan="5">Nog geen bewerkingen.</td></tr>`;
-    }
+      // === 2. UITGEBREIDE ZOEKMACHINE ===
+      function levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        if (Math.abs(m - n) > 2) return 3;
+        const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            dp[i][j] = Math.min(
+              dp[i - 1][j] + 1,
+              dp[i][j - 1] + 1,
+              dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+            );
+          }
+        }
+        return dp[m][n];
+      }
 
-    function refreshOpDocSelect() {
-      opDocSelect.innerHTML = `<option value="Algemeen">— Algemeen —</option>`;
-      state.docs.forEach((d) => {
-        const opt = document.createElement("option");
-        opt.value = d.name; opt.textContent = d.name;
-        if (d.id === state.activeDocId) opt.selected = true;
-        opDocSelect.appendChild(opt);
-      });
-    }
+      function parseQuery(raw) {
+        const must = [], exclude = [], exact = [];
+        const regex = /(-?"[^"]+"|\S+)/g;
+        let match;
+        while ((match = regex.exec(raw)) !== null) {
+          const token = match[1];
+          if (token === "OR" || token === "AND") continue;
+          if (token.startsWith('-"') && token.endsWith('"')) {
+            exclude.push(token.slice(2, -1));
+          } else if (token.startsWith('"') && token.endsWith('"')) {
+            exact.push(token.slice(1, -1));
+          } else if (token.startsWith("-") && token.length > 1) {
+            exclude.push(token.slice(1));
+          } else {
+            must.push(token);
+          }
+        }
+        return { must, exclude, exact };
+      }
 
-    document.getElementById("add-editor-btn").addEventListener("click", () => {
-      if (state.admin.locked) return;
-      const name = document.getElementById("new-editor-name").value.trim();
-      if (!name) return;
-      const dept = document.getElementById("new-editor-dept").value.trim() || "Algemeen";
-      const role = document.getElementById("new-editor-role").value;
-      state.admin.editors.push({ id: `ed-${crypto.randomUUID().slice(0, 6)}`, name, dept, role });
-      document.getElementById("new-editor-name").value = "";
-      document.getElementById("new-editor-dept").value = "";
-      recordOperation("Beheer", "—", `Nieuwe bewerker aangemaakt: ${name}`);
-      renderEditorsTable();
-    });
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
 
-    document.getElementById("add-operation-btn").addEventListener("click", () => {
-      const note = document.getElementById("op-note-input").value.trim();
-      if (!note) return;
-      recordOperation(document.getElementById("op-type-select").value, opDocSelect.value, note);
-      document.getElementById("op-note-input").value = "";
-    });
+      function escapeRegex(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
 
-    document.querySelectorAll(".admin-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const id = tab.getAttribute("data-admin-tab");
-        document.querySelectorAll(".admin-tab").forEach((t) => t.classList.toggle("active", t === tab));
-        document.querySelectorAll(".admin-tab-pane").forEach((p) => p.classList.toggle("active", p.id === `admin-tab-${id}`));
-      });
-    });
+      function buildSnippet(text, regex) {
+        if (!regex) return escapeHtml(text.slice(0, 140)) + (text.length > 140 ? "..." : "");
+        regex.lastIndex = 0;
+        const match = regex.exec(text);
+        const idx = match ? Math.max(0, match.index - 55) : 0;
+        const slice = escapeHtml(text.slice(idx, idx + 170));
+        return (idx > 0 ? "..." : "") + slice.replace(regex, (m) => `<mark>${m}</mark>`) + "...";
+      }
 
-    function renderPermissionMatrix() {
-      adminPermMatrixEl.innerHTML = "";
-      PERMISSION_DEFS.forEach((def) => {
-        const label = document.createElement("label");
-        label.className = "perm-item";
-        const cb = document.createElement("input");
-        cb.type = "checkbox"; cb.checked = Boolean(state.admin.perms[def.key]); cb.disabled = state.admin.locked;
-        cb.addEventListener("change", () => {
-          state.admin.perms[def.key] = cb.checked;
-          state.admin.role = "custom"; state.admin.roleLabel = "Aangepast";
-          recordOperation("Beheer", "—", `Machtiging '${def.key}' → ${cb.checked ? "AAN" : "UIT"}`);
-          enforcePermissions();
+      function runSearch() {
+        const raw = document.getElementById("search-input").value.trim();
+        const isRegex = document.getElementById("opt-regex").checked;
+        const isFuzzy = document.getElementById("opt-fuzzy").checked;
+        const isCase = document.getElementById("opt-case").checked;
+        const sortBy = document.getElementById("sort-select").value;
+        const flags = isCase ? "g" : "gi";
+
+        let results = [];
+
+        if (!raw) {
+          results = documents.map((doc) => ({
+            doc, score: 1, matches: 0, snippet: buildSnippet(doc.content, null)
+          }));
+        } else if (isRegex) {
+          try {
+            const re = new RegExp(raw, flags);
+            documents.forEach((doc) => {
+              const tHits = (doc.title.match(re) || []).length;
+              const bHits = (doc.content.match(re) || []).length;
+              if (tHits + bHits > 0) {
+                results.push({
+                  doc,
+                  score: tHits * 5 + bHits,
+                  matches: tHits + bHits,
+                  snippet: buildSnippet(doc.content, re)
+                });
+              }
+            });
+          } catch {
+            document.getElementById("search-stats").textContent = "Ongeldige regex-syntax.";
+            return;
+          }
+        } else {
+          const { must, exclude, exact } = parseQuery(raw);
+          const terms = [...exact, ...must];
+
+          documents.forEach((doc) => {
+            const hayTitle = isCase ? doc.title : doc.title.toLowerCase();
+            const hayBody = isCase ? doc.content : doc.content.toLowerCase();
+
+            for (const ex of exclude) {
+              const needle = isCase ? ex : ex.toLowerCase();
+              if (hayTitle.includes(needle) || hayBody.includes(needle)) return;
+            }
+
+            let score = 0, matches = 0;
+            for (const term of terms) {
+              const needle = isCase ? term : term.toLowerCase();
+              const re = new RegExp(escapeRegex(needle), flags);
+              const tHits = (doc.title.match(re) || []).length;
+              const bHits = (doc.content.match(re) || []).length;
+
+              if (tHits + bHits > 0) {
+                score += tHits * 5 + bHits;
+                matches += tHits + bHits;
+              } else if (isFuzzy && term.length >= 4) {
+                const words = hayBody.split(/\W+/);
+                if (words.some((w) => w.length >= 4 && levenshtein(w, needle) <= 1)) {
+                  score += 0.5;
+                  matches += 1;
+                }
+              }
+            }
+
+            if (matches > 0 || terms.length === 0) {
+              const hlRe = terms.length
+                ? new RegExp(terms.map(escapeRegex).join("|"), flags)
+                : null;
+              results.push({ doc, score, matches, snippet: buildSnippet(doc.content, hlRe) });
+            }
+          });
+        }
+
+        if (sortBy === "relevance") results.sort((a, b) => b.score - a.score);
+        if (sortBy === "matches") results.sort((a, b) => b.matches - a.matches);
+        if (sortBy === "title") results.sort((a, b) => a.doc.title.localeCompare(b.doc.title));
+
+        renderResults(results);
+      }
+
+      function renderResults(results) {
+        document.getElementById("search-stats").textContent = `${results.length} document(en) gevonden`;
+        const container = document.getElementById("search-results");
+        container.innerHTML = "";
+        results.forEach(({ doc, matches, snippet }) => {
+          const el = document.createElement("div");
+          el.className = "search-result" + (currentDoc && currentDoc.id === doc.id ? " active" : "");
+          el.innerHTML = `
+            <div class="title">${escapeHtml(doc.title)}</div>
+            <div class="meta">${matches} treffer(s)</div>
+            <div class="snippet">${snippet}</div>
+          `;
+          el.onclick = () => {
+            openDocument(doc);
+            document.querySelectorAll(".search-result").forEach((n) => n.classList.remove("active"));
+            el.classList.add("active");
+          };
+          container.appendChild(el);
         });
-        label.innerHTML = "";
-        label.appendChild(cb);
-        const div = document.createElement("div");
-        div.innerHTML = `<strong>${escapeHtml(def.label)}</strong><small>${escapeHtml(def.key)}</small>`;
-        label.appendChild(div);
-        adminPermMatrixEl.appendChild(label);
-      });
-    }
+      }
 
-    function enforcePermissions() {
-      activeEditorBadgeEl.textContent = `Bewerker: ${getActiveEditor().name} (${state.admin.roleLabel})`;
-      adminMdBadgeEl.style.display = hasPerm("menu.hide_md") ? "inline-block" : "none";
-      document.querySelectorAll("[data-perm]").forEach((el) => { el.disabled = !hasPerm(el.getAttribute("data-perm")); });
-      if (!hasPerm("net.connections") && state.connectionsEnabled) setConnectionsMode(false);
+      function openDocument(doc) {
+        currentDoc = doc;
+        document.getElementById("doc-title").textContent = doc.title;
+        const viewer = document.getElementById("doc-viewer");
+        viewer.textContent = doc.content;
+        updateRedactLog();
+      }
 
-      const hasNonMd = state.docs.some((d) => !isMarkdownFile(d.name));
-      document.body.classList.toggle("sidebar-hidden", hasPerm("menu.hide_md") && state.admin.hideSidebarWhenMdRemoved && !hasNonMd);
-      document.querySelectorAll(".role-preset-btn").forEach((b) => { b.disabled = state.admin.locked; b.classList.toggle("btn-primary", b.getAttribute("data-role") === state.admin.role); });
-
-      renderEditorsTable();
-      renderOperationsTable();
-      renderPermissionMatrix();
-      renderSidebar();
-      renderAdminDocTable();
-      refreshOpDocSelect();
-      persistAll();
-    }
-
-    document.querySelectorAll(".role-preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (state.admin.locked) return;
-        const rk = btn.getAttribute("data-role");
-        state.admin.role = rk; state.admin.roleLabel = ROLE_PRESETS[rk].name; state.admin.perms = { ...ROLE_PRESETS[rk].perms };
-        recordOperation("Beheer", "—", `Rol '${ROLE_PRESETS[rk].name}' toegepast.`);
-        enforcePermissions();
-      });
-    });
-
-    adminHideSidebarToggle.addEventListener("change", () => { state.admin.hideSidebarWhenMdRemoved = adminHideSidebarToggle.checked; enforcePermissions(); });
-    adminLockBtn.addEventListener("click", () => {
-      if (!state.admin.locked) { state.admin.pin = adminPinInput.value.trim(); state.admin.locked = true; adminLockBtn.textContent = "🔓 Ontgrendel Beheer"; }
-      else { if (state.admin.pin && adminPinInput.value.trim() !== state.admin.pin) return; state.admin.locked = false; adminLockBtn.textContent = "🔒 Vergrendel Beheer"; }
-      adminPinInput.value = "";
-      enforcePermissions();
-    });
-    document.getElementById("admin-export-policy-btn").addEventListener("click", () => {
-      downloadFile(`goija-bugs-beheer-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ scanRegistry: state.scanRegistry, admin: state.admin }, null, 2), "application/json");
-    });
-
-    function renderAdminDocTable() {
-      adminDocTbody.innerHTML = "";
-      state.docs.forEach((doc) => {
-        const hidden = isMarkdownFile(doc.name) && hasPerm("menu.hide_md");
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${escapeHtml(doc.name)}</td><td>${escapeHtml(doc.scanId || "—")} (${(doc.attachments || []).length} afb.)</td><td style="color:${hidden ? "var(--warn)" : "var(--ok)"};">${hidden ? "Uit menu" : "Zichtbaar"}</td><td></td>`;
-        const delBtn = document.createElement("button");
-        delBtn.type = "button"; delBtn.className = "btn-danger"; delBtn.textContent = "Wis"; delBtn.disabled = !hasPerm("docs.delete") || state.admin.locked;
-        delBtn.addEventListener("click", () => {
-          state.docs = state.docs.filter((d) => d.id !== doc.id);
-          if (state.activeDocId === doc.id) state.activeDocId = state.docs[0]?.id || null;
-          recordOperation("Beheer", doc.name, "Document gewist.");
-          enforcePermissions();
-          if (state.activeDocId) openDocument(state.activeDocId);
-        });
-        tr.lastElementChild.appendChild(delBtn);
-        adminDocTbody.appendChild(tr);
-      });
-    }
-
-    /* =========================================================================
-     * 5. MARKDOWN + LATEX RENDERER, FORMATTER & AFBEELDINGEN
-     * ========================================================================= */
-    const LATEX_SYMBOLS = { "\\zeta": "ζ", "\\infty": "∞", "\\sum": "∑", "\\prod": "∏", "\\int": "∫", "\\forall": "∀", "\\in": "∈", "\\pi": "π", "\\mathbb{N}": "ℕ", "\\mathbb{R}": "ℝ", "\\mathbb{C}": "ℂ" };
-    function renderLatexExprToHtml(expr) {
-      let s = escapeHtml(String(expr || "").trim());
-      for (let i = 0; i < 4; i++) s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span>$1</span><span>$2</span></span>');
-      s = s.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="math-sqrt">√<span class="math-sqrt-body">$1</span></span>');
-      Object.entries(LATEX_SYMBOLS).forEach(([k, v]) => { s = s.split(k).join(v); });
-      return s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>").replace(/\^([a-zA-Z0-9])/g, "<sup>$1</sup>")
-              .replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([a-zA-Z0-9])/g, "<sub>$1</sub>");
-    }
-
-    function renderMarkdownToHtml(doc) {
-      const codeBlocks = [];
-      const mathBlocks = [];
-      const attMap = new Map((doc.attachments || []).map((a) => [a.id, a]));
-      let md = String(doc.raw ?? "").replace(/\r\n?/g, "\n");
-      md = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, l, c) => { codeBlocks.push(`<pre><code>${escapeHtml(c)}</code></pre>`); return `@@CB_${codeBlocks.length - 1}@@`; });
-      md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, e) => { mathBlocks.push(`<div class="math-display">${renderLatexExprToHtml(e)}</div>`); return `\n@@MB_${mathBlocks.length - 1}@@\n`; });
-
-      const fmt = (t) => {
-        const im = [];
-        let tmp = t.replace(/\$([^$\n]+?)\$/g, (_, e) => { im.push(`<span class="math-inline">${renderLatexExprToHtml(e)}</span>`); return `@@IM_${im.length - 1}@@`; });
-        let s = escapeHtml(tmp);
-        s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
-          const url = src.startsWith("attachment:") ? (attMap.get(src.slice(11))?.dataUrl || "") : src;
-          return url ? `<figure class="md-figure"><img src="${url}" alt="${alt}" /><figcaption>${alt}</figcaption></figure>` : "";
-        });
-        s = s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
-        return s.replace(/@@IM_(\d+)@@/g, (_, i) => im[Number(i)] || "");
+      // === 3. ZWARTLAK-PAKKET ===
+      const PII_PATTERNS = {
+        email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+        phone: /\b(?:\+31|0031|0)(?:[\s-]?\d){9}\b/g,
+        iban: /\b[A-Z]{2}\d{2}[A-Z0-9]{4}\d{7}(?:[A-Z0-9]?){0,16}\b/g,
+        bsn: /\b\d{9}\b/g,
+        postcode: /\b[1-9]\d{3}\s?[A-Za-z]{2}\b/g,
+        ip: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g
       };
 
-      const lines = md.split("\n");
-      const out = [];
-      let inUl = false;
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (line.startsWith("@@CB_")) { if (inUl) { out.push("</ul>"); inUl = false; } out.push(codeBlocks[Number(line.slice(5, -2))]); continue; }
-        if (line.startsWith("@@MB_")) { if (inUl) { out.push("</ul>"); inUl = false; } out.push(mathBlocks[Number(line.slice(5, -2))]); continue; }
-        const h = line.match(/^(#{1,3})\s+(.+)$/);
-        if (h) { if (inUl) { out.push("</ul>"); inUl = false; } out.push(`<h${h[1].length}>${fmt(h[2])}</h${h[1].length}>`); continue; }
-        if (line.trim().startsWith("> ")) { if (inUl) { out.push("</ul>"); inUl = false; } out.push(`<blockquote>${fmt(line.trim().slice(2))}</blockquote>`); continue; }
-        if (line.trim().startsWith("- ")) { if (!inUl) { out.push("<ul>"); inUl = true; } out.push(`<li>${fmt(line.trim().slice(2))}</li>`); continue; }
-        if (inUl && line.trim() === "") { out.push("</ul>"); inUl = false; continue; }
-        if (line.trim()) out.push(`<p>${fmt(line)}</p>`);
+      function getReason() {
+        const sel = document.getElementById("redact-reason").value;
+        if (sel === "CUSTOM") {
+          return document.getElementById("custom-reason").value.trim() || "GELAKT";
+        }
+        return sel;
       }
-      if (inUl) out.push("</ul>");
-      return `<div class="doc-meta-header"><span>📄 ${escapeHtml(doc.name)} · Scan ID: <strong>${escapeHtml(doc.scanId || "—")}</strong></span><span>Bewerkt door ${escapeHtml(doc.updatedBy || "Init")}</span></div>` + out.join("\n");
-    }
 
-    function openDocument(docId) {
-      const doc = state.docs.find((d) => d.id === docId);
-      if (!doc) return;
-      state.activeDocId = doc.id;
-      mdContentEl.innerHTML = renderMarkdownToHtml(doc);
-      mdEditorArea.value = doc.raw;
-      latexContentEl.textContent = `\\documentclass{article}\n\\begin{document}\n${doc.raw}\n\\end{document}`;
-      const atts = doc.attachments || [];
-      docAttachmentsBar.style.display = atts.length ? "flex" : "none";
-      attCountEl.textContent = String(atts.length);
-      attachmentGrid.innerHTML = atts.map((a) => `<div class="attachment-card"><img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" /><div class="attachment-meta">${escapeHtml(a.name)}</div></div>`).join("");
-      downloadActiveMdBtn.disabled = !hasPerm("docs.export");
-      renderSidebar();
-      refreshOpDocSelect();
-    }
+      document.getElementById("redact-reason").addEventListener("change", (e) => {
+        document.getElementById("custom-reason").style.display =
+          e.target.value === "CUSTOM" ? "block" : "none";
+      });
 
-    function renderSidebar() {
-      const q = state.query.trim().toLowerCase();
-      const filtered = state.docs.filter((d) => !(hasPerm("menu.hide_md") && isMarkdownFile(d.name)) && (!q || d.name.toLowerCase().includes(q) || d.raw.toLowerCase().includes(q)));
-      docListEl.innerHTML = "";
-      if (filtered.length === 0 && hasPerm("menu.hide_md")) {
-        docListEl.innerHTML = `<li class="menu-empty-notice">.md-bestanden zijn via Beheer uit het menu verwijderd.</li>`;
-      } else {
-        filtered.forEach((doc) => {
-          const li = document.createElement("li");
-          li.className = `doc-item${doc.id === state.activeDocId ? " active" : ""}`;
-          li.innerHTML = `<div class="doc-item-title">${escapeHtml(doc.name)}</div><div class="doc-item-meta"><span>${doc.words}w · ${(doc.attachments || []).length} afb.</span></div>`;
-          li.addEventListener("click", () => openDocument(doc.id));
-          docListEl.appendChild(li);
+      function createRedactedSpan(text, reason) {
+        const span = document.createElement("span");
+        span.className = "redacted";
+        span.dataset.reason = reason;
+        span.dataset.original = text;
+        span.textContent = text;
+        span.title = "Klik om lakken ongedaan te maken";
+        span.onclick = () => undoRedaction(span);
+        return span;
+      }
+
+      function redactSelection() {
+        const sel = window.getSelection();
+        if (!sel.rangeCount || sel.isCollapsed) return;
+        const viewer = document.getElementById("doc-viewer");
+        if (!viewer.contains(sel.anchorNode) || !viewer.contains(sel.focusNode)) return;
+
+        const range = sel.getRangeAt(0);
+        const text = range.toString();
+        if (!text.trim()) return;
+
+        try {
+          const span = createRedactedSpan(text, getReason());
+          range.deleteContents();
+          range.insertNode(span);
+          sel.removeAllRanges();
+          updateRedactLog();
+        } catch {
+          alert("Selecteer een doorlopend stuk tekst zonder al gelakte blokken te overlappen.");
+        }
+      }
+
+      function redactByRegex(regex, reason) {
+        const viewer = document.getElementById("doc-viewer");
+        const walker = document.createTreeWalker(viewer, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (!node.parentElement.classList.contains("redacted")) nodes.push(node);
+        }
+
+        nodes.forEach((textNode) => {
+          const text = textNode.nodeValue;
+          regex.lastIndex = 0;
+          if (!regex.test(text)) return;
+          regex.lastIndex = 0;
+
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0, m;
+          while ((m = regex.exec(text)) !== null) {
+            if (m.index > lastIdx) {
+              frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+            }
+            frag.appendChild(createRedactedSpan(m[0], reason));
+            lastIdx = m.index + m[0].length;
+          }
+          if (lastIdx < text.length) {
+            frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+          }
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
+        updateRedactLog();
+      }
+
+      function undoRedaction(span) {
+        span.replaceWith(document.createTextNode(span.dataset.original || span.textContent));
+        updateRedactLog();
+      }
+
+      function updateRedactLog() {
+        const spans = document.querySelectorAll("#doc-viewer .redacted");
+        document.getElementById("redact-count").textContent = spans.length;
+        const log = document.getElementById("redact-log");
+        log.innerHTML = "";
+        spans.forEach((span, idx) => {
+          const item = document.createElement("div");
+          item.className = "log-item";
+          const preview = xrayMode ? span.dataset.original : "████████";
+          const label = span.dataset.reason || "GELAKT";
+          item.innerHTML = `
+            <span class="log-text"><strong>#${idx + 1}</strong> [${escapeHtml(label)}] ${escapeHtml(preview.slice(0, 22))}</span>
+            <button class="btn secondary small" title="Ongedaan maken">✕</button>
+          `;
+          item.querySelector("button").onclick = () => undoRedaction(span);
+          log.appendChild(item);
         });
       }
-      storageMetricsEl.textContent = `${state.docs.length} docs`;
-      indexStatusEl.textContent = `${filtered.length} in menu · Actief Scan ID: ${state.currentScanId}`;
-    }
 
-    /* =========================================================================
-     * 6. EVENTS & INITIALISATIE
-     * ========================================================================= */
-    async function toggleElementFullscreen(el) {
-      if (!el) return;
-      if (document.fullscreenElement === el) { try { await document.exitFullscreen(); } catch (_) {} el.classList.remove("is-fullscreen"); return; }
-      if (el.classList.contains("is-fullscreen")) { el.classList.remove("is-fullscreen"); return; }
-      if (typeof el.requestFullscreen === "function") { try { await el.requestFullscreen(); return; } catch (_) {} }
-      el.classList.add("is-fullscreen");
-    }
-    document.querySelectorAll(".btn-fs-trigger").forEach((b) => b.addEventListener("click", () => toggleElementFullscreen(document.getElementById(b.getAttribute("data-fs-target")))));
-    document.getElementById("toggle-app-fs-btn").addEventListener("click", () => toggleElementFullscreen(document.documentElement));
+      // Veilige export: originele tekst wordt volledig uit de uitvoer verwijderd
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
 
-    function toggleExclusivePanel(panelEl, btnEl) {
-      const willOpen = !panelEl.classList.contains("visible");
-      document.querySelectorAll(".tool-panel.visible").forEach((p) => { p.classList.remove("visible"); document.querySelector(`[aria-controls="${p.id}"]`)?.setAttribute("aria-expanded", "false"); });
-      if (willOpen) { panelEl.classList.add("visible"); btnEl?.setAttribute("aria-expanded", "true"); }
-    }
-    toggleAdminBtn.addEventListener("click", () => toggleExclusivePanel(adminPanel, toggleAdminBtn));
-    toggleLeanBtn.addEventListener("click", () => toggleExclusivePanel(leanPanel, toggleLeanBtn));
-    toggleStorageBtn.addEventListener("click", () => toggleExclusivePanel(storagePanel, toggleStorageBtn));
-    toggleTlBtn.addEventListener("click", () => toggleExclusivePanel(tlPanel, toggleTlBtn));
+      function exportCleanMarkdown() {
+        if (!currentDoc) return;
+        const clone = document.getElementById("doc-viewer").cloneNode(true);
+        clone.querySelectorAll(".redacted").forEach((span) => {
+          const reason = span.dataset.reason ? ` (${span.dataset.reason})` : "";
+          span.replaceWith(`[GELAKT${reason}]`);
+        });
+        const safeName = currentDoc.title.replace(/[^\w.-]+/g, "_");
+        downloadFile(`${safeName}_gelakt.md`, clone.textContent, "text/markdown;charset=utf-8");
+      }
 
-    function setConnectionsMode(enabled) {
-      if (enabled && !hasPerm("net.connections")) return;
-      state.connectionsEnabled = Boolean(enabled);
-      document.body.classList.toggle("mode-isolated", !state.connectionsEnabled);
-      modeWithoutBtn.classList.toggle("active", !state.connectionsEnabled);
-      modeWithBtn.classList.toggle("active", state.connectionsEnabled);
-      connModeBadgeEl.textContent = state.connectionsEnabled ? "Met koppelingen" : "Zonder koppelingen";
-    }
-    modeWithoutBtn.addEventListener("click", () => setConnectionsMode(false));
-    modeWithBtn.addEventListener("click", () => setConnectionsMode(true));
+      function exportCleanHtml() {
+        if (!currentDoc) return;
+        const clone = document.getElementById("doc-viewer").cloneNode(true);
+        clone.querySelectorAll(".redacted").forEach((span) => {
+          const reason = span.dataset.reason ? ` ${escapeHtml(span.dataset.reason)} ` : " ████ ";
+          const block = document.createElement("span");
+          block.style.cssText = "background:#000;color:#fff;padding:1px 5px;font-family:monospace;font-size:12px;";
+          block.textContent = `[${reason.trim()}]`;
+          span.replaceWith(block);
+        });
+        const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>${escapeHtml(currentDoc.title)}</title></head><body style="font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;line-height:1.7;white-space:pre-wrap;">${clone.innerHTML}</body></html>`;
+        const safeName = currentDoc.title.replace(/[^\w.-]+/g, "_");
+        downloadFile(`${safeName}_gelakt.html`, html, "text/html;charset=utf-8");
+      }
 
-    document.querySelectorAll(".view-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const v = tab.getAttribute("data-view");
-        document.querySelectorAll(".view-tab").forEach((t) => t.classList.toggle("active", t === tab));
-        mdContentEl.style.display = v === "reader" ? "block" : "none";
-        mdEditorWrap.style.display = v === "edit" ? "flex" : "none";
-        latexContentEl.style.display = v === "latex" ? "block" : "none";
-      });
-    });
+      // === EVENT LISTENERS ===
+      document.getElementById("search-input").addEventListener("input", runSearch);
+      ["opt-regex", "opt-fuzzy", "opt-case", "sort-select"].forEach((id) =>
+        document.getElementById(id).addEventListener("change", runSearch)
+      );
 
-    document.getElementById("attach-img-btn").addEventListener("click", () => document.getElementById("attach-img-input").click());
-    document.getElementById("attach-img-input").addEventListener("change", (e) => {
-      const doc = getActiveDoc();
-      if (!doc) return;
-      Array.from(e.target.files || []).forEach((file) => {
-        const r = new FileReader();
-        r.onload = () => {
-          const id = `img-${crypto.randomUUID().slice(0, 6)}`;
-          doc.attachments = doc.attachments || [];
-          doc.attachments.push({ id, name: file.name, dataUrl: String(r.result) });
-          doc.raw = doc.raw.trimEnd() + `\n\n![${file.name}](attachment:${id})\n`;
-          doc.words = countWords(doc.raw);
-          recordOperation("Afbeelding", doc.name, `Afbeelding '${file.name}' gekoppeld.`);
-          openDocument(doc.id);
+      document.getElementById("btn-redact-selection").onclick = redactSelection;
+      document.getElementById("btn-clear-redactions").onclick = () => {
+        if (currentDoc) openDocument(currentDoc);
+      };
+
+      document.getElementById("btn-xray").onclick = (e) => {
+        xrayMode = !xrayMode;
+        document.getElementById("doc-viewer").classList.toggle("xray-mode", xrayMode);
+        e.target.textContent = `👁️ Controle-modus: ${xrayMode ? "AAN" : "UIT"}`;
+        updateRedactLog();
+      };
+
+      document.getElementById("btn-print").onclick = () => {
+        const wasXray = xrayMode;
+        if (wasXray) document.getElementById("doc-viewer").classList.remove("xray-mode");
+        window.print();
+        if (wasXray) document.getElementById("doc-viewer").classList.add("xray-mode");
+      };
+
+      document.getElementById("btn-export-md").onclick = exportCleanMarkdown;
+      document.getElementById("btn-export-html").onclick = exportCleanHtml;
+
+      document.querySelectorAll("[data-auto]").forEach((btn) => {
+        btn.onclick = () => {
+          const type = btn.dataset.auto;
+          const reason = getReason() || "5.1.2.e";
+          if (type === "all") {
+            Object.values(PII_PATTERNS).forEach((re) => redactByRegex(re, reason));
+          } else {
+            redactByRegex(PII_PATTERNS[type], reason);
+          }
         };
-        r.readAsDataURL(file);
       });
-      e.target.value = "";
-    });
 
-    document.getElementById("format-md-btn").addEventListener("click", () => {
-      const doc = getActiveDoc();
-      if (!doc) return;
-      doc.raw = doc.raw.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
-      recordOperation("Opmaak", doc.name, "Document netjes opgemaakt.");
-      openDocument(doc.id);
-    });
+      document.getElementById("btn-redact-custom").onclick = () => {
+        const terms = document.getElementById("custom-terms").value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!terms.length) return;
+        const re = new RegExp(`\\b(${terms.map(escapeRegex).join("|")})\\b`, "gi");
+        redactByRegex(re, getReason());
+      };
 
-    document.getElementById("save-md-edit-btn").addEventListener("click", () => {
-      const doc = getActiveDoc();
-      if (!doc) return;
-      doc.raw = mdEditorArea.value;
-      doc.words = countWords(doc.raw);
-      recordOperation("Inhoud", doc.name, "Markdown-bron opgeslagen.");
-      openDocument(doc.id);
-      document.querySelector('.view-tab[data-view="reader"]').click();
-    });
+      // Sneltoetsen
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          document.getElementById("search-input").focus();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l") {
+          e.preventDefault();
+          redactSelection();
+        }
+      });
 
-    document.getElementById("new-md-doc-btn").addEventListener("click", () => {
-      const name = window.prompt("Bestandsnaam:", `dossier-${new Date().toISOString().slice(0, 10)}.md`);
-      if (!name) return;
-      const doc = { id: `doc-${crypto.randomUUID().slice(0, 8)}`, name: name.endsWith(".md") ? name : `${name}.md`, raw: `# ${name}\n\n- **Scan ID:** \`${state.currentScanId}\`\n`, words: 5, attachments: [], scanId: state.currentScanId, updatedBy: getActiveEditor().name };
-      state.docs.push(doc);
-      recordOperation("Inhoud", doc.name, "Nieuw document aangemaakt.");
-      enforcePermissions();
-      openDocument(doc.id);
-    });
-
-    document.getElementById("import-files-btn").addEventListener("click", () => document.getElementById("import-files-input").click());
-    document.getElementById("import-files-input").addEventListener("change", async (e) => {
-      for (const f of Array.from(e.target.files || [])) {
-        const text = await f.text();
-        const doc = { id: `doc-${crypto.randomUUID().slice(0, 8)}`, name: f.name, raw: text, words: countWords(text), attachments: [], updatedBy: getActiveEditor().name };
-        state.docs.push(doc);
-        recordOperation("Inhoud", doc.name, "Bestand geïmporteerd.");
-        enforcePermissions();
-        openDocument(doc.id);
-      }
-      e.target.value = "";
-    });
-
-    downloadActiveMdBtn.addEventListener("click", () => { const d = getActiveDoc(); if (d) downloadFile(d.name, d.raw, "text/markdown"); });
-    document.getElementById("export-json-btn").addEventListener("click", () => downloadFile("goija-bugs-backup.json", JSON.stringify(state, null, 2), "application/json"));
-    document.getElementById("nuke-storage-btn").addEventListener("click", () => { if (!window.confirm("Alle opslag wissen?")) return; localStorage.removeItem(STORAGE_KEY); state.docs = []; state.activeDocId = null; mdContentEl.innerHTML = ""; enforcePermissions(); });
-    document.getElementById("global-search").addEventListener("input", (e) => { state.query = e.target.value; renderSidebar(); });
-    document.getElementById("lean-verify-btn").addEventListener("click", () => { document.getElementById("lean-infoview").innerHTML = `<div class="lean-diag-ok">✓ Lean 4 verificatie geslaagd.</div>`; });
-    document.getElementById("tl-theater-btn").addEventListener("click", (e) => { const t = document.getElementById("tl-video-grid").classList.toggle("theater-mode"); e.currentTarget.textContent = t ? "⬚ 2 kolommen" : "⬚ Extra groot (1 kolom)"; });
-    document.getElementById("tl-video-btn").addEventListener("click", async () => { try { document.getElementById("tl-local-video").srcObject = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; } });
-    document.getElementById("tl-screen-btn").addEventListener("click", async () => { try { document.getElementById("tl-local-video").srcObject = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; } });
-    document.getElementById("tl-sbc-ping-btn").addEventListener("click", () => { tlLogEl.textContent = "[SBC #101] Ping OK (22.4°C | 3.31V)"; });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.altKey && e.key.toLowerCase() === "b") { e.preventDefault(); toggleExclusivePanel(adminPanel, toggleAdminBtn); }
-      if (e.altKey && e.key.toLowerCase() === "f") { e.preventDefault(); toggleElementFullscreen(document.getElementById("reader-pane")); }
-      if (e.key === "Escape") document.querySelectorAll(".is-fullscreen").forEach((el) => el.classList.remove("is-fullscreen"));
-    });
-
-    (function bootstrap() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (saved?.docs) state.docs = saved.docs;
-        if (saved?.scanRegistry) state.scanRegistry = saved.scanRegistry;
-        if (saved?.currentScanId) state.currentScanId = saved.currentScanId;
-        if (saved?.admin) state.admin = { ...state.admin, ...saved.admin, perms: { ...state.admin.perms, ...(saved.admin.perms || {}) } };
-      } catch (_) {}
-
-      setActiveScanId(state.currentScanId || generateUniqueScanId(), !state.currentScanId);
-
-      if (state.docs.length === 0) {
-        drawPikachuScanId(scanIdCanvas, state.currentScanId, true);
-        const attId = "scan-init-1";
-        state.docs.push({
-          id: "doc-init-1",
-          name: "Dossier-Pikachu-ScanID.md",
-          scanId: state.currentScanId,
-          raw: [
-            "# goija/bugs — Pikachu 4D Scan ID",
-            "",
-            `> Dit document is voorzien van het unieke Pikachu Scan ID **${state.currentScanId}**.`,
-            "",
-            "## 1. Scan ID Verificatie",
-            "",
-            `![Pikachu Scan ID ${state.currentScanId}](attachment:${attId})`,
-            "",
-            "## 2. Wiskunde (LaTeX)",
-            "",
-            "$$\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s}$$"
-          ].join("\n"),
-          words: 22,
-          attachments: [{ id: attId, name: `${state.currentScanId}.png`, dataUrl: scanIdCanvas.toDataURL("image/png") }],
-          updatedBy: getActiveEditor().name
-        });
-      }
-
-      enforcePermissions();
-      if (state.docs.length > 0) openDocument(state.docs[0].id);
+      loadBundle();
     })();
   </script>
 </body>
 </html>
+
+```
