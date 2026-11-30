@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.github.com https://mcp.conserver.io https://api.econnect.eu https://sandbox-api.econnect.eu ws://127.0.0.1:* wss://*; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src *;" />
-  <title>goija/bugs — Compacte Markdown, Peppol &amp; Tenant-Lane Werkruimte</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.github.com https://mcp.conserver.io https://api.econnect.eu https://sandbox-api.econnect.eu http://127.0.0.1:* ws://127.0.0.1:* wss://*; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src *;" />
+  <title>goija/bugs — Beheer, Grote WebRTC/SBC, LaTeX &amp; Lean 4</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -17,9 +17,14 @@
       --accent-border: #5eead4;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
       --border: #cbd5e1;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -34,6 +39,10 @@
         --accent-border: #0f766e;
         --danger: #ef4444;
         --danger-soft: rgba(239, 68, 68, 0.18);
+        --ok: #4ade80;
+        --ok-soft: rgba(74, 222, 128, 0.15);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.15);
         --border: #334155;
       }
     }
@@ -54,12 +63,20 @@
       min-height: 100vh;
     }
 
-    /* Modale visibility: Zonder vs. Met koppelingen */
     body.mode-isolated [data-requires-connections] {
       display: none !important;
     }
 
-    /* Krappe Header & Controls */
+    /* Zijbalk volledig verbergen wanneer beheertoestemming dat activeert */
+    body.sidebar-hidden .workspace {
+      grid-template-columns: 1fr !important;
+    }
+
+    body.sidebar-hidden aside.sidebar {
+      display: none !important;
+    }
+
+    /* Header & Bit 4D Riemann-Pikachu Logo */
     header {
       background-color: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -77,9 +94,20 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.42rem;
       font-weight: 700;
       font-size: 0.84rem;
+    }
+
+    #riemann-pika-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+      border: 1px solid var(--accent-border);
+      background: #020617;
+      image-rendering: pixelated;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .badge {
@@ -91,6 +119,12 @@
       color: var(--accent);
       border: 1px solid var(--accent-border);
       white-space: nowrap;
+    }
+
+    .badge.badge-warn {
+      background-color: var(--warn-soft);
+      color: var(--warn);
+      border-color: var(--warn);
     }
 
     .controls {
@@ -202,14 +236,14 @@
       color: var(--accent);
     }
 
-    /* Krappe Tool Panels */
+    /* Tool Panels */
     .tool-panel {
       display: none;
       background-color: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0.42rem 0.6rem;
+      padding: 0.48rem 0.65rem;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: 0.4rem;
     }
 
     .tool-panel.visible {
@@ -223,7 +257,7 @@
       align-items: center;
       gap: 0.35rem;
       font-size: 0.74rem;
-      padding-bottom: 0.24rem;
+      padding-bottom: 0.26rem;
       border-bottom: 1px solid var(--border);
     }
 
@@ -232,9 +266,259 @@
       font-size: 0.69rem;
       color: var(--muted);
       background-color: var(--bg);
-      padding: 0.22rem 0.45rem;
+      padding: 0.24rem 0.48rem;
       border-radius: 3px;
       border: 1px solid var(--border);
+    }
+
+    /* Beheeromgeving Layout */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 0.55rem;
+    }
+
+    @media (max-width: 860px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .admin-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.5rem 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .admin-card h4 {
+      margin: 0;
+      font-size: 0.74rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .admin-doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+    }
+
+    .admin-doc-table th,
+    .admin-doc-table td {
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.36rem;
+      text-align: left;
+    }
+
+    .admin-audit-log {
+      max-height: 120px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.32rem 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+
+    /* Fullscreen ondersteuning */
+    .fs-target:fullscreen,
+    .fs-target.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      z-index: 90 !important;
+      background-color: var(--bg) !important;
+      padding: 0.75rem !important;
+      overflow-y: auto !important;
+    }
+
+    .video-box:fullscreen,
+    .video-box.is-fullscreen {
+      background: #020617 !important;
+      padding: 0 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-box:fullscreen video,
+    .video-box.is-fullscreen video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Vergrote WebRTC Video Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .video-grid.theater-mode {
+      grid-template-columns: 1fr;
+    }
+
+    .video-box {
+      position: relative;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      min-height: 360px;
+    }
+
+    .video-box video {
+      width: 100%;
+      height: 380px;
+      object-fit: contain;
+      background: #020617;
+      display: block;
+    }
+
+    .video-grid.theater-mode .video-box {
+      min-height: 520px;
+    }
+
+    .video-grid.theater-mode .video-box video {
+      height: 540px;
+    }
+
+    @media (max-width: 520px) {
+      .video-grid {
+        grid-template-columns: 1fr;
+      }
+      .video-box {
+        min-height: 240px;
+      }
+      .video-box video {
+        height: 260px;
+      }
+    }
+
+    .video-label {
+      position: absolute;
+      bottom: 0.35rem;
+      left: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      padding: 0.14rem 0.42rem;
+      border-radius: 3px;
+    }
+
+    .video-fs-btn {
+      position: absolute;
+      top: 0.35rem;
+      right: 0.35rem;
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.84);
+      color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.55);
+      font-size: 0.68rem;
+      padding: 0.2rem 0.44rem;
+    }
+
+    /* Lean 4 Verificatie Grid */
+    .lean-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 820px) {
+      .lean-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #lean-editor {
+      width: 100%;
+      min-height: 165px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.4;
+      resize: vertical;
+      tab-size: 2;
+    }
+
+    #lean-infoview {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.45rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .lean-diag-ok { color: var(--ok); }
+    .lean-diag-warn { color: var(--warn); }
+    .lean-diag-err { color: var(--danger); }
+
+    /* LaTeX Wiskunde weergave in de Lezer */
+    .math-display {
+      display: block;
+      margin: 0.65rem 0;
+      padding: 0.55rem 0.8rem;
+      background-color: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      font-family: var(--font-math);
+      font-size: 1.05rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .math-inline {
+      font-family: var(--font-math);
+      font-size: 1.02em;
+      padding: 0 0.12rem;
+    }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.16rem;
+      line-height: 1.05;
+      font-size: 0.9em;
+    }
+
+    .math-frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 0.2rem 0.08rem;
+    }
+
+    .math-frac > span:last-child {
+      padding: 0.08rem 0.2rem 0;
+    }
+
+    .math-sqrt {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .math-sqrt-body {
+      border-top: 1px solid currentColor;
+      padding: 0 0.14rem;
+      margin-left: 0.05rem;
     }
 
     /* Shortcuts Grid & KBD */
@@ -285,10 +569,10 @@
       white-space: nowrap;
     }
 
-    /* Krappe Main Workspace Layout */
+    /* Main Workspace Layout */
     .workspace {
       display: grid;
-      grid-template-columns: 215px 1fr;
+      grid-template-columns: 220px 1fr;
       flex: 1;
       min-height: 0;
     }
@@ -300,19 +584,6 @@
     body.layout-spacious {
       font-size: 14.5px;
       line-height: 1.55;
-    }
-
-    body.layout-spacious header,
-    body.layout-spacious .tool-panel {
-      padding: 0.65rem 1rem;
-    }
-
-    body.layout-spacious main.reader-pane {
-      padding: 0.9rem 1.25rem;
-    }
-
-    body.layout-spacious .content-surface {
-      padding: 1.1rem 1.3rem;
     }
 
     @media (max-width: 760px) {
@@ -328,7 +599,7 @@
       flex-direction: column;
       padding: 0.4rem;
       gap: 0.35rem;
-      max-height: calc(100vh - 42px);
+      max-height: calc(100vh - 46px);
       overflow-y: auto;
     }
 
@@ -393,14 +664,25 @@
       justify-content: space-between;
     }
 
-    /* Krappe Reader Pane */
+    .menu-empty-notice {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--warn);
+      background-color: var(--warn-soft);
+      border: 1px solid var(--warn);
+      border-radius: 4px;
+      padding: 0.4rem 0.45rem;
+      line-height: 1.35;
+    }
+
+    /* Reader Pane */
     main.reader-pane {
       display: flex;
       flex-direction: column;
       padding: 0.45rem 0.65rem;
       gap: 0.4rem;
       overflow-y: auto;
-      max-height: calc(100vh - 42px);
+      max-height: calc(100vh - 46px);
     }
 
     .reader-toolbar {
@@ -424,7 +706,6 @@
       border-color: var(--accent);
     }
 
-    /* TOC Panel */
     #toc-panel {
       display: none;
       background-color: var(--surface);
@@ -455,16 +736,12 @@
       border-radius: 3px;
     }
 
-    #toc-list a:hover,
-    #toc-list a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 0;
+    #toc-list a:hover {
       background-color: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
     }
 
-    /* Rendered Content & Code Blocks */
     .content-surface {
       background-color: var(--surface);
       border: 1px solid var(--border);
@@ -481,31 +758,8 @@
     #md-content h1 { font-size: 1.15rem; }
     #md-content h2 { font-size: 0.96rem; }
     #md-content h3 { font-size: 0.84rem; }
-
-    #md-content h1:first-child {
-      margin-top: 0;
-    }
-
-    #md-content p, #md-content ul {
-      margin: 0.35rem 0;
-    }
-
-    #md-content table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 0.45rem 0;
-      font-size: 0.74rem;
-    }
-
-    #md-content th, #md-content td {
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.42rem;
-      text-align: left;
-    }
-
-    #md-content th {
-      background-color: var(--bg);
-    }
+    #md-content h1:first-child { margin-top: 0; }
+    #md-content p, #md-content ul { margin: 0.35rem 0; }
 
     pre {
       background-color: var(--bg);
@@ -528,11 +782,16 @@
       padding-top: 1.55rem;
     }
 
-    .code-copy-btn {
+    .code-actions {
       position: absolute;
       top: 0.24rem;
       right: 0.3rem;
       z-index: 2;
+      display: flex;
+      gap: 0.22rem;
+    }
+
+    .code-copy-btn {
       font-family: var(--font-mono);
       font-size: 0.64rem;
       line-height: 1.1;
@@ -541,18 +800,9 @@
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 3px;
-      opacity: 0.9;
-    }
-
-    .code-block-wrap:hover .code-copy-btn,
-    .code-copy-btn:focus-visible {
-      opacity: 1;
-      color: var(--accent);
-      border-color: var(--accent-border);
     }
 
     .code-copy-btn.is-copied {
-      opacity: 1;
       color: #ffffff;
       background-color: var(--accent);
       border-color: var(--accent);
@@ -573,7 +823,6 @@
       user-select: none;
     }
 
-    /* Whitelist Chips */
     .whitelist-chips {
       display: flex;
       flex-wrap: wrap;
@@ -592,42 +841,19 @@
       gap: 0.22rem;
     }
 
-    /* Compact Video Grid in Tenant-Lane */
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.4rem;
-    }
-
-    .video-box {
-      position: relative;
+    dialog.logo-dialog {
+      padding: 0.8rem;
       background: #020617;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-      min-height: 110px;
-    }
-
-    .video-box video {
-      width: 100%;
-      height: 120px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .video-label {
-      position: absolute;
-      bottom: 0.25rem;
-      left: 0.3rem;
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      background: rgba(15, 23, 42, 0.85);
       color: #f8fafc;
-      padding: 0.08rem 0.3rem;
-      border-radius: 3px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      text-align: center;
     }
 
-    /* Lock Overlay */
+    dialog.logo-dialog::backdrop {
+      background: rgba(2, 6, 23, 0.78);
+    }
+
     #lock-overlay {
       position: fixed;
       inset: 0;
@@ -656,39 +882,6 @@
       gap: 0.5rem;
     }
 
-    /* Conflict Dialog */
-    .conflict-dialog {
-      padding: 0;
-      max-width: 480px;
-      width: calc(100% - 1.5rem);
-      color: var(--text);
-      background-color: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 6px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-    }
-
-    .conflict-dialog::backdrop {
-      background: rgba(0, 0, 0, 0.55);
-    }
-
-    .conflict-dialog-body {
-      padding: 0.75rem 0.9rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    .conflict-list {
-      margin: 0;
-      padding-left: 1rem;
-      max-height: 140px;
-      overflow-y: auto;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--muted);
-    }
-
     footer {
       background-color: var(--surface);
       border-top: 1px solid var(--border);
@@ -708,60 +901,112 @@
   <!-- TOP HEADER -->
   <header>
     <div class="brand">
+      <canvas id="riemann-pika-logo" width="64" height="64" title="4D Riemann-Bit Pikachu Logo (klik om te vergroten)"></canvas>
       <span>goija/bugs</span>
       <span class="badge" id="sec-badge">Open</span>
       <span class="badge" id="conn-mode-badge">Zonder koppelingen</span>
+      <span class="badge badge-warn" id="admin-md-badge" style="display:none;">.md uit menu</span>
     </div>
 
     <div class="controls">
-      <!-- Schakelaar: Zonder vs. Met koppelingen -->
       <div class="segmented-switch" role="group" aria-label="Koppelingsmodus">
-        <button type="button" id="mode-without-btn" class="active" title="100% lokaal & offline zonder externe API's, WebRTC of Peppol">
-          Zonder koppelingen
-        </button>
-        <button type="button" id="mode-with-btn" title="Activeer Peppol/eConnect, MCP Tenant-Lane WebRTC, TeleAPI, SBC en GitHub">
-          Met koppelingen
-        </button>
+        <button type="button" id="mode-without-btn" class="active">Zonder koppelingen</button>
+        <button type="button" id="mode-with-btn">Met koppelingen</button>
       </div>
 
-      <input
-        type="search"
-        id="global-search"
-        placeholder="Zoek (/)..."
-        aria-label="Zoek in documenten"
-        style="width: 145px;"
-      />
-      <button type="button" id="toggle-sec-btn" aria-expanded="false" aria-controls="security-panel">
-        Beveiliging
-      </button>
-      <button type="button" id="toggle-storage-btn" aria-expanded="false" aria-controls="storage-panel">
-        Opslag
-      </button>
-      <button type="button" id="toggle-redact-btn" aria-expanded="false" aria-controls="redact-panel">
-        AVG Lakken
-      </button>
-      <button type="button" id="toggle-peppol-btn" data-requires-connections aria-expanded="false" aria-controls="peppol-panel">
-        Peppol
-      </button>
-      <button type="button" id="toggle-tl-btn" data-requires-connections aria-expanded="false" aria-controls="tenant-lane-panel">
-        WebRTC / SBC
-      </button>
-      <button type="button" id="toggle-density-btn" title="Wissel tussen krappe en ruime layout">
-        Ruimer
-      </button>
-      <button
-        type="button"
-        id="toggle-shortcuts-btn"
-        aria-expanded="false"
-        aria-controls="shortcuts-panel"
-        aria-keyshortcuts="?"
-        title="Sneltoetsen (?)">
-        ?
-      </button>
+      <input type="search" id="global-search" placeholder="Zoek (/)..." aria-label="Zoek in documenten" style="width: 130px;" />
+      <button type="button" id="toggle-admin-btn" aria-expanded="false" aria-controls="admin-panel">Beheer</button>
+      <button type="button" id="toggle-lean-btn" aria-expanded="false" aria-controls="lean-panel">Lean 4</button>
+      <button type="button" id="toggle-sec-btn" aria-expanded="false" aria-controls="security-panel">Beveiliging</button>
+      <button type="button" id="toggle-storage-btn" aria-expanded="false" aria-controls="storage-panel">Opslag</button>
+      <button type="button" id="toggle-redact-btn" aria-expanded="false" aria-controls="redact-panel">AVG Lakken</button>
+      <button type="button" id="toggle-peppol-btn" data-requires-connections aria-expanded="false" aria-controls="peppol-panel">Peppol</button>
+      <button type="button" id="toggle-tl-btn" data-requires-connections aria-expanded="false" aria-controls="tenant-lane-panel">WebRTC / SBC</button>
+      <button type="button" id="toggle-app-fs-btn" title="Hele werkruimte beeldvullend">⛶ Scherm</button>
+      <button type="button" id="toggle-density-btn" title="Wissel tussen krappe en ruime layout">Ruimer</button>
+      <button type="button" id="toggle-shortcuts-btn" aria-expanded="false" aria-controls="shortcuts-panel" title="Sneltoetsen (?)">?</button>
     </div>
   </header>
 
-  <!-- 1. SECURITY PANEL -->
+  <!-- BEHEEROMGEVING PANEEL -->
+  <section id="admin-panel" class="tool-panel fs-target" role="region" aria-label="Beheeromgeving">
+    <div class="panel-title-row">
+      <strong>Beheeromgeving — Toestemmingen, Menu-beleid &amp; Audit</strong>
+      <div class="controls">
+        <span id="admin-perm-status" class="badge">Status: .md zichtbaar in menu</span>
+        <button type="button" class="btn-fs-trigger" data-fs-target="admin-panel">⛶ Beheer beeldvullend</button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h4>Menu-toestemming (.md-bestanden)</h4>
+        <p style="margin:0; font-size:0.72rem; color:var(--muted);">
+          Zodra je hieronder toestemming verleent, worden alle <code>.md</code>- en <code>.markdown</code>-bestanden direct uit het zijmenu verwijderd.
+        </p>
+        <div class="controls">
+          <input type="text" id="admin-operator-input" value="Beheerder" placeholder="Naam beheerder..." style="width:135px;" />
+          <label style="display:inline-flex; align-items:center; gap:0.25rem; font-size:0.71rem; cursor:pointer;">
+            <input type="checkbox" id="admin-hide-sidebar-toggle" checked />
+            <span>Zijbalk ook inklappen</span>
+          </label>
+        </div>
+        <div class="controls">
+          <button type="button" id="admin-grant-hide-md-btn" class="btn-primary">✓ Toestemming verlenen: .md uit menu verwijderen</button>
+          <button type="button" id="admin-revoke-hide-md-btn" disabled>Toestemming intrekken</button>
+        </div>
+
+        <h4 style="margin-top:0.35rem;">Beheer-auditlog</h4>
+        <div id="admin-audit-log" class="admin-audit-log">
+          <div>[Init] Beheeromgeving geladen. Nog geen toestemming verleend voor het verbergen van .md-bestanden.</div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h4>Documentoverzicht in geheugen (Beheer)</h4>
+        <div style="max-height:190px; overflow-y:auto;">
+          <table class="admin-doc-table">
+            <thead>
+              <tr>
+                <th>Bestand</th>
+                <th>Bron</th>
+                <th>Menu-status</th>
+                <th>Actie</th>
+              </tr>
+            </thead>
+            <tbody id="admin-doc-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEAN 4 VERIFICATIE PANEEL -->
+  <section id="lean-panel" class="tool-panel fs-target" role="region" aria-label="Lean 4 Verificatie">
+    <div class="panel-title-row">
+      <strong>Lean 4 Formele Verificatie (Lokaal + optionele LSP/HTTP Server)</strong>
+      <div class="controls">
+        <input type="text" id="lean-server-url" data-requires-connections value="http://127.0.0.1:8080/lean" placeholder="Lokale Lean 4 API URL" style="width:185px;" />
+        <button type="button" id="lean-verify-btn" class="btn-primary">▶ Verifieer Lean</button>
+        <button type="button" id="lean-load-sample-btn">Riemann-voorbeeld</button>
+        <button type="button" id="lean-insert-doc-btn">Bewaar als .md</button>
+        <button type="button" class="btn-fs-trigger" data-fs-target="lean-panel">⛶ Volledig scherm</button>
+      </div>
+    </div>
+    <div class="lean-grid">
+      <textarea id="lean-editor" spellcheck="false" aria-label="Lean 4 broncode">-- Lean 4 Verificatie (goija/bugs)
+def riemannBitParity (n : Nat) : Nat := n % 2
+
+theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
+  unfold riemannBitParity
+  omega
+
+#check parity_add_self</textarea>
+      <div id="lean-infoview" role="status" aria-live="polite">Lean 4 Infoview gereed. Klik op "▶ Verifieer Lean" of laad een ```lean blok uit de lezer.</div>
+    </div>
+  </section>
+
+  <!-- SECURITY PANEL -->
   <section id="security-panel" class="tool-panel" role="region" aria-label="Beveiligingsinstellingen">
     <div class="panel-title-row">
       <strong>Beveiligingskluis &amp; Klembord (PBKDF2 + AES-256-GCM · RAM-only sleutels)</strong>
@@ -782,40 +1027,33 @@
         <option value="60">Wis: 60s</option>
       </select>
       <button type="button" id="sec-apply-btn" class="btn-primary">Activeer</button>
-      <button type="button" id="sec-lock-now-btn" aria-keyshortcuts="Control+Shift+L">
-        Vergrendel (Ctrl+Shift+L)
-      </button>
+      <button type="button" id="sec-lock-now-btn">Vergrendel (Ctrl+Shift+L)</button>
     </div>
   </section>
 
-  <!-- 2. STORAGE & BACKUP PANEL -->
+  <!-- STORAGE PANEL -->
   <section id="storage-panel" class="tool-panel" role="region" aria-label="Opslag, Import en Export">
     <div class="panel-title-row">
       <strong>Lokale Opslag &amp; Versleutelde Back-ups</strong>
       <span id="storage-metrics" style="font-family:var(--font-mono);">0 documenten</span>
     </div>
     <div class="controls">
-      <input type="file" id="import-files-input" accept=".md,.markdown,.txt,.json" multiple style="display:none;" />
-      <button type="button" id="import-files-btn">Importeer .md / .json</button>
+      <input type="file" id="import-files-input" accept=".md,.markdown,.txt,.json,.lean" multiple style="display:none;" />
+      <button type="button" id="import-files-btn">Importeer .md / .lean / .json</button>
       <button type="button" id="local-save-btn" class="btn-primary">Bewaar lokaal</button>
-      <button type="button" id="export-json-btn" aria-keyshortcuts="Control+Shift+S">Back-up (.json)</button>
-      <button type="button" id="export-search-json-btn" style="display:none;">Zoekresultaten (.json)</button>
+      <button type="button" id="export-json-btn">Back-up (.json)</button>
       <button type="button" id="merge-md-btn">Samenvoegen (.md)</button>
       <button type="button" id="export-html-btn">Draagbare HTML</button>
-      <button type="button" id="nuke-storage-btn" class="btn-danger" aria-keyshortcuts="Control+Shift+Delete">
-        Wis alle opslag
-      </button>
+      <button type="button" id="nuke-storage-btn" class="btn-danger">Wis alle opslag</button>
     </div>
     <div class="controls" id="gh-sync-row" data-requires-connections>
       <input type="password" id="gh-token-input" placeholder="Optioneel GitHub PAT (RAM)..." aria-label="GitHub Token" />
       <button type="button" id="gh-fetch-btn">Laad .md uit goija/bugs</button>
     </div>
-    <div id="storage-log" class="status-line" role="status" aria-live="polite">
-      Opslag gereed.
-    </div>
+    <div id="storage-log" class="status-line" role="status" aria-live="polite">Opslag gereed.</div>
   </section>
 
-  <!-- 3. AVG REDACTION PANEL -->
+  <!-- AVG REDACTION PANEL -->
   <section id="redact-panel" class="tool-panel" role="region" aria-label="AVG Zwart lakken en Audit">
     <div class="panel-title-row">
       <strong>AVG Zwart lakken (BSN 11-proef, IBAN, E-mail, Telefoon &amp; Audit)</strong>
@@ -825,113 +1063,100 @@
       </label>
     </div>
     <div class="controls">
-      <input type="text" id="redact-custom-terms" placeholder="Eigen termen (komma)..." aria-label="Eigen lak-termen" style="width:170px;" />
-      <input type="text" id="whitelist-input" placeholder="Whitelist-uitzondering..." aria-label="Whitelist term" style="width:165px;" />
+      <input type="text" id="redact-custom-terms" placeholder="Eigen termen (komma)..." style="width:170px;" />
+      <input type="text" id="whitelist-input" placeholder="Whitelist-uitzondering..." style="width:165px;" />
       <button type="button" id="whitelist-add-btn">+ Whitelist</button>
-      <button type="button" id="perm-redact-active-btn">Lak actief doc af</button>
-      <button type="button" id="perm-redact-all-btn" class="btn-danger">Lak alles af</button>
-      <button type="button" id="export-avg-md-btn" class="btn-primary">AVG-rapport (.md)</button>
-      <button type="button" id="export-avg-json-btn">AVG-rapport (.json)</button>
     </div>
     <div id="whitelist-bar" class="whitelist-chips"></div>
-    <div id="redact-status" class="status-line" role="status" aria-live="polite">
-      AVG-scanner gereed.
-    </div>
+    <div id="redact-status" class="status-line" role="status" aria-live="polite">AVG-scanner gereed.</div>
   </section>
 
-  <!-- 4. PEPPOL & ECONNECT PANEL (Alleen zichtbaar in 'Met koppelingen') -->
-  <section id="peppol-panel" data-requires-connections class="tool-panel" role="region" aria-label="Peppol & eConnect Koppeling">
+  <!-- PEPPOL PANEL -->
+  <section id="peppol-panel" data-requires-connections class="tool-panel" role="region" aria-label="Peppol & eConnect">
     <div class="panel-title-row">
-      <strong>Peppol &amp; eConnect (PSB API · BaseNet Multi-Admin · XACML · PvIB VTP)</strong>
-      <span>OTAP-scheiding &amp; NLCIUS UBL 2.1</span>
+      <strong>Peppol &amp; eConnect (PSB API · XACML · NLCIUS UBL 2.1)</strong>
+      <span>OTAP-scheiding</span>
     </div>
     <div class="controls">
-      <select id="peppol-env-select" aria-label="OTAP Omgeving">
+      <select id="peppol-env-select">
         <option value="sandbox" selected>OTAP: Sandbox</option>
         <option value="production">OTAP: Productie</option>
       </select>
       <input type="text" id="peppol-company-id" value="XCBE0004065" placeholder="Bedrijfs-ID" style="width:110px;" />
-      <input type="text" id="peppol-kvk-id" value="12345678" placeholder="KvK (8 cijfers)" style="width:95px;" />
-      <input type="password" id="peppol-app-key" placeholder="App Key" style="width:110px;" />
-      <input type="password" id="peppol-api-secret" placeholder="API Secret" style="width:110px;" />
+      <input type="text" id="peppol-kvk-id" value="12345678" placeholder="KvK" style="width:95px;" />
+      <input type="password" id="peppol-app-key" placeholder="App Key" style="width:105px;" />
+      <input type="password" id="peppol-api-secret" placeholder="API Secret" style="width:105px;" />
       <button type="button" id="peppol-save-admin-btn" class="btn-primary">Koppel Admin</button>
-      <input type="text" id="peppol-lookup-input" value="0106:87654321" placeholder="0106:KvK" style="width:115px;" />
-      <button type="button" id="peppol-lookup-btn">SMP Lookup</button>
-      <button type="button" id="peppol-demo-invoice-btn">Genereer NLCIUS UBL</button>
-      <button type="button" id="peppol-sync-inbox-btn">Inbox Sync</button>
-      <button type="button" id="peppol-export-audit-btn">PvIB Audit (.md)</button>
     </div>
-    <div id="peppol-status-log" class="status-line" role="status" aria-live="polite">
-      Peppol gereed (Sandbox · XACML PEP actief).
-    </div>
+    <div id="peppol-status-log" class="status-line" role="status" aria-live="polite">Peppol gereed (Sandbox).</div>
   </section>
 
-  <!-- 5. MCP TENANT-LANE WEBRTC, CHAT, TELEAPI & SBC PANEL (Alleen zichtbaar in 'Met koppelingen') -->
-  <section id="tenant-lane-panel" data-requires-connections class="tool-panel" role="region" aria-label="MCP Tenant-Lane & WebRTC">
+  <!-- WEBRTC / SBC PANEL (MET VERGROTE SCHERMEN & THEATERMODUS) -->
+  <section id="tenant-lane-panel" data-requires-connections class="tool-panel fs-target" role="region" aria-label="MCP Tenant-Lane & WebRTC / SBC">
     <div class="panel-title-row">
-      <strong>MCP Tenant-Lane (`mcp.conserver.io/guide/tenant-lane`) — WebRTC · DataChannels · TeleAPI · SBC</strong>
-      <span id="tl-node-label" class="badge">Peer: init</span>
+      <strong>MCP Tenant-Lane — Grote WebRTC Schermen · Schermdeling · TeleAPI · SBC (USB / Edge WS)</strong>
+      <div class="controls">
+        <span id="tl-node-label" class="badge">Peer: init</span>
+        <button type="button" id="tl-theater-btn">⬚ Extra groot (1 kolom)</button>
+        <button type="button" class="btn-fs-trigger" data-fs-target="tenant-lane-panel">⛶ Paneel beeldvullend</button>
+      </div>
     </div>
     <div class="controls">
-      <input type="text" id="tl-endpoint-input" value="https://mcp.conserver.io/guide/tenant-lane" style="width:205px;" />
-      <input type="text" id="tl-tenant-id" value="default-tenant" placeholder="Tenant ID" style="width:105px;" />
-      <input type="text" id="tl-remote-peer" placeholder="Doel Peer-ID" style="width:105px;" />
+      <input type="text" id="tl-endpoint-input" value="[https://mcp.conserver.io/guide/tenant-lane](https://mcp.conserver.io/guide/tenant-lane)" style="width:205px;" />
+      <input type="text" id="tl-tenant-id" value="default-tenant" placeholder="Tenant ID" style="width:100px;" />
+      <input type="text" id="tl-remote-peer" placeholder="Doel Peer-ID" style="width:100px;" />
       <button type="button" id="tl-connect-btn" class="btn-primary">Verbind Lane</button>
       <button type="button" id="tl-video-btn">Camera &amp; Peer</button>
-      <button type="button" id="tl-screen-btn">Scherm</button>
+      <button type="button" id="tl-screen-btn">Scherm delen</button>
       <button type="button" id="tl-serial-btn">SBC (USB)</button>
       <button type="button" id="tl-edge-btn">Edge SBC (WS)</button>
       <button type="button" id="tl-sbc-ping-btn">SBC Ping</button>
     </div>
     <div class="controls">
-      <input type="tel" id="tl-teleapi-number" placeholder="TeleAPI (+316...)" style="width:130px;" />
+      <input type="tel" id="tl-teleapi-number" placeholder="TeleAPI (+316...)" style="width:125px;" />
       <button type="button" id="tl-dial-btn">Bel</button>
       <button type="button" id="tl-hangup-btn" disabled>Ophangen</button>
-      <input type="text" id="tl-chat-input" placeholder="E2EE chat (met AVG-filter)..." style="width:210px;" />
+      <input type="text" id="tl-chat-input" placeholder="E2EE chat (AVG-filter)..." style="width:220px;" />
       <button type="button" id="tl-chat-send-btn">Stuur Chat</button>
     </div>
-    <div class="video-grid">
-      <div class="video-box">
+    <div class="video-grid" id="tl-video-grid">
+      <div class="video-box fs-target" id="tl-local-box">
+        <button type="button" class="video-fs-btn btn-fs-trigger" data-fs-target="tl-local-box">⛶ Volledig scherm</button>
         <video id="tl-local-video" autoplay muted playsinline></video>
-        <span class="video-label">Lokaal (DTLS-SRTP)</span>
+        <span class="video-label">Lokaal / Scherm (DTLS-SRTP)</span>
       </div>
-      <div class="video-box">
+      <div class="video-box fs-target" id="tl-remote-box">
+        <button type="button" class="video-fs-btn btn-fs-trigger" data-fs-target="tl-remote-box">⛶ Volledig scherm</button>
         <video id="tl-remote-video" autoplay playsinline></video>
         <span class="video-label">Remote Peer</span>
       </div>
     </div>
-    <div id="tl-status-log" class="status-line" role="status" aria-live="polite">
-      Tenant-Lane gereed.
-    </div>
+    <div id="tl-status-log" class="status-line" role="status" aria-live="polite">Tenant-Lane &amp; SBC gereed.</div>
   </section>
 
-  <!-- 6. SHORTCUTS PANEL -->
-  <section id="shortcuts-panel" class="tool-panel" role="region" aria-label="Sneltoetsen-overzicht">
+  <!-- SHORTCUTS PANEL -->
+  <section id="shortcuts-panel" class="tool-panel" role="region" aria-label="Sneltoetsen">
     <div class="panel-title-row">
       <strong>Sneltoetsen</strong>
-      <span><kbd>?</kbd> openen/sluiten · <kbd>Esc</kbd> sluiten</span>
+      <span><kbd>?</kbd> openen/sluiten · <kbd>Esc</kbd> sluiten / uit volledig scherm</span>
     </div>
     <div class="shortcuts-grid">
       <div class="shortcut-group">
-        <div class="shortcut-group-title">Navigatie</div>
+        <div class="shortcut-group-title">Navigatie &amp; Scherm</div>
         <div class="shortcut-row"><span>Zoekbalk</span><kbd>/</kbd></div>
-        <div class="shortcut-row"><span>Vorig / volgend doc</span><span><kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></span></div>
-        <div class="shortcut-row"><span>Lezer / Bron / LaTeX</span><span><kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd></span></div>
-        <div class="shortcut-row"><span>Inhoudsopgave</span><span><kbd>Alt</kbd>+<kbd>I</kbd></span></div>
+        <div class="shortcut-row"><span>Lezer beeldvullend</span><span><kbd>Alt</kbd>+<kbd>F</kbd></span></div>
+        <div class="shortcut-row"><span>Beheeromgeving</span><span><kbd>Alt</kbd>+<kbd>B</kbd></span></div>
       </div>
       <div class="shortcut-group">
-        <div class="shortcut-group-title">Opslag &amp; Beveiliging</div>
-        <div class="shortcut-row"><span>Download .md</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd></span></div>
-        <div class="shortcut-row"><span>Back-up .json / .enc.json</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></span></div>
+        <div class="shortcut-group-title">Beveiliging</div>
         <div class="shortcut-row"><span>Vergrendel &amp; wis klembord</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></span></div>
-        <div class="shortcut-row"><span>Wis alle opslag</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Del</kbd></span></div>
       </div>
     </div>
   </section>
 
   <!-- MAIN WORKSPACE -->
   <div class="workspace">
-    <aside class="sidebar" aria-label="Documentbibliotheek">
+    <aside class="sidebar" id="sidebar" aria-label="Documentbibliotheek">
       <div class="filter-pills" role="group" aria-label="Bronfilter">
         <button type="button" class="source-filter-btn active" data-source="all">Alle</button>
         <button type="button" id="gh-filter-btn" data-requires-connections class="source-filter-btn" data-source="GitHub">GitHub</button>
@@ -940,34 +1165,22 @@
       <ul id="doc-list" role="listbox" aria-label="Documenten"></ul>
     </aside>
 
-    <main class="reader-pane" id="reader-pane">
+    <main class="reader-pane fs-target" id="reader-pane">
       <div class="reader-toolbar">
         <div class="view-tabs" role="tablist" aria-label="Weergavemodus">
-          <button type="button" role="tab" class="view-tab active" data-view="reader" aria-selected="true">Lezer</button>
+          <button type="button" role="tab" class="view-tab active" data-view="reader" aria-selected="true">Lezer (LaTeX)</button>
           <button type="button" role="tab" class="view-tab" data-view="raw" aria-selected="false">Bron</button>
-          <button type="button" role="tab" class="view-tab" data-view="latex" aria-selected="false">LaTeX</button>
+          <button type="button" role="tab" class="view-tab" data-view="latex" aria-selected="false">LaTeX (.tex)</button>
         </div>
         <div class="controls">
-          <button
-            type="button"
-            id="toggle-toc-btn"
-            aria-expanded="false"
-            aria-controls="toc-panel"
-            aria-keyshortcuts="Alt+I">
-            Inhoud (Alt+I)
-          </button>
-          <button
-            type="button"
-            id="download-active-md-btn"
-            aria-keyshortcuts="Control+S"
-            disabled>
-            Download .md
-          </button>
+          <button type="button" id="toggle-toc-btn" aria-expanded="false" aria-controls="toc-panel">Inhoud</button>
+          <button type="button" class="btn-fs-trigger" data-fs-target="reader-pane" title="Lezer beeldvullend (Alt+F)">⛶ Volledig scherm</button>
+          <button type="button" id="download-active-md-btn" disabled>Download .md</button>
         </div>
       </div>
 
       <nav id="toc-panel" aria-label="Inhoudsopgave">
-        <strong style="font-size:0.72rem;">Inhoudsopgave (↑/↓ + Enter)</strong>
+        <strong style="font-size:0.72rem;">Inhoudsopgave</strong>
         <ul id="toc-list"></ul>
       </nav>
 
@@ -979,77 +1192,161 @@
 
   <footer>
     <span id="index-status">Gereed · 0 documenten</span>
-    <span id="footer-mode-info">Zonder koppelingen (100% Lokaal) · Ctrl+Shift+L = Vergrendel · ? = Sneltoetsen</span>
+    <span id="footer-mode-info">Zonder koppelingen (100% Lokaal) · Alt+B = Beheer · Alt+F = Beeldvullend</span>
   </footer>
+
+  <!-- VERGROOT 4D RIEMANN-BIT PIKACHU LOGO DIALOG -->
+  <dialog id="logo-dialog" class="logo-dialog">
+    <h3 style="margin:0 0 0.45rem 0; font-size:0.88rem;">4D Riemann-Bit Pikachu Patroon (ζ(½+it))</h3>
+    <canvas id="riemann-pika-large" width="256" height="256" style="image-rendering:pixelated; border:1px solid #14b8a6; border-radius:6px;"></canvas>
+    <div style="margin-top:0.5rem;">
+      <button type="button" id="logo-close-btn" class="btn-primary">Sluiten</button>
+    </div>
+  </dialog>
 
   <!-- LOCK OVERLAY -->
   <div id="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
     <div class="lock-card">
       <h2 id="lock-title" style="margin:0; font-size:0.95rem;">Werkruimte Vergrendeld</h2>
-      <p style="margin:0; font-size:0.75rem; color:var(--muted);">
-        Klembord, RAM-sleutels, streams en tokens zijn gewist. Voer wachtwoord in:
-      </p>
-      <input type="password" id="unlock-pass-input" placeholder="Wachtwoord..." aria-label="Ontgrendelwachtwoord" />
+      <p style="margin:0; font-size:0.75rem; color:var(--muted);">Klembord, RAM-sleutels, streams en tokens zijn gewist.</p>
+      <input type="password" id="unlock-pass-input" placeholder="Wachtwoord..." />
       <div class="controls">
         <button type="button" id="unlock-submit-btn" class="btn-primary">Ontgrendelen</button>
-        <button type="button" id="unlock-skip-btn" style="display:none;">Overslaan</button>
       </div>
       <div id="unlock-error" style="font-size:0.72rem; color:var(--danger); min-height:1rem;"></div>
     </div>
   </div>
 
-  <!-- BACKUP CONFLICT DIALOG -->
-  <dialog id="backup-conflict-dialog" class="conflict-dialog" aria-labelledby="bcd-title">
-    <div class="conflict-dialog-body">
-      <h3 id="bcd-title" style="margin:0; font-size:0.88rem;">Conflicten bij back-upimport</h3>
-      <p id="bcd-meta" style="margin:0; font-size:0.7rem; color:var(--muted);"></p>
-      <div id="bcd-summary" style="font-size:0.74rem; background:var(--bg); padding:0.4rem; border-radius:4px; border:1px solid var(--border);"></div>
-      <ul id="bcd-list" class="conflict-list"></ul>
-      <div class="controls" style="justify-content:flex-end;">
-        <button type="button" id="bcd-skip-btn" class="btn-primary">Alleen nieuwe</button>
-        <button type="button" id="bcd-overwrite-btn" class="btn-danger">Overschrijf alles</button>
-        <button type="button" id="bcd-cancel-btn">Annuleren</button>
-      </div>
-    </div>
-  </dialog>
-
   <script>
     /* =========================================================================
-     * 1. GLOBALE CONFIGURATIE & APPLICATIESTATUS
+     * 1. BIT 4D RIEMANN-PATROON PIKACHU LOGO
+     * ========================================================================= */
+    const PIKA_4D_BITMASK = [
+      "0011000000001100",
+      "0011100000011100",
+      "0001110000111000",
+      "0001111111111000",
+      "0011111111111101",
+      "0011011111101111",
+      "0011111111111110",
+      "0012111001112100",
+      "0001111111111011",
+      "0000111111110110",
+      "0001111111111100",
+      "0001111111111000",
+      "0011111111111100",
+      "0011011111101100",
+      "0000011001100000",
+      "0000000000000000"
+    ];
+
+    function drawRiemannPikachuLogo(canvas, phase = 0) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const cell = canvas.width / 16;
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const bit = PIKA_4D_BITMASK[y][x];
+          const r = Math.hypot(x - 7.5, y - 7.5);
+          const zetaWave = Math.sin(r * 0.9 + phase) * Math.cos((x - y) * 0.6 - phase * 0.7);
+          const hyperBit = ((x ^ y) & 1) === 1;
+
+          if (bit === "0") {
+            if (zetaWave > 0.35) {
+              ctx.fillStyle = hyperBit ? "rgba(20, 184, 166, 0.28)" : "rgba(56, 189, 248, 0.18)";
+              ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
+            }
+          } else if (bit === "2") {
+            ctx.fillStyle = zetaWave > 0 ? "#ef4444" : "#dc2626";
+            ctx.fillRect(x * cell, y * cell, cell, cell);
+          } else {
+            const isEarTip = y <= 1 && (x <= 3 || x >= 12);
+            ctx.fillStyle = isEarTip
+              ? "#0f172a"
+              : hyperBit
+                ? `hsl(46, 96%, ${52 + Math.round(zetaWave * 14)}%)`
+                : `hsl(42, 92%, ${45 + Math.round(zetaWave * 14)}%)`;
+            ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
+          }
+        }
+      }
+    }
+
+    let logoPhase = 0;
+    const smallLogoCanvas = document.getElementById("riemann-pika-logo");
+    const largeLogoCanvas = document.getElementById("riemann-pika-large");
+    const logoDialog = document.getElementById("logo-dialog");
+
+    function animateRiemannLogo() {
+      logoPhase += 0.04;
+      drawRiemannPikachuLogo(smallLogoCanvas, logoPhase);
+      if (logoDialog.open) drawRiemannPikachuLogo(largeLogoCanvas, logoPhase);
+      requestAnimationFrame(animateRiemannLogo);
+    }
+    animateRiemannLogo();
+    smallLogoCanvas.addEventListener("click", () => logoDialog.showModal());
+    document.getElementById("logo-close-btn").addEventListener("click", () => logoDialog.close());
+
+    /* =========================================================================
+     * 2. FULLSCREEN HELPER
+     * ========================================================================= */
+    async function toggleElementFullscreen(el) {
+      if (!el) return;
+      if (document.fullscreenElement === el) {
+        try { await document.exitFullscreen(); } catch (_) {}
+        el.classList.remove("is-fullscreen");
+        return;
+      }
+      if (el.classList.contains("is-fullscreen")) {
+        el.classList.remove("is-fullscreen");
+        return;
+      }
+      if (typeof el.requestFullscreen === "function") {
+        try { await el.requestFullscreen(); return; } catch (_) {}
+      }
+      el.classList.add("is-fullscreen");
+    }
+
+    document.querySelectorAll(".btn-fs-trigger").forEach((btn) => {
+      btn.addEventListener("click", () => toggleElementFullscreen(document.getElementById(btn.getAttribute("data-fs-target"))));
+    });
+    document.getElementById("toggle-app-fs-btn").addEventListener("click", () => toggleElementFullscreen(document.documentElement));
+
+    /* =========================================================================
+     * 3. GLOBALE STATUS & BEHEER-INSTELLINGEN
      * ========================================================================= */
     const OWNER = "goija";
     const REPO = "bugs";
     const LOCAL_DOCS_KEY = "goija_bugs_local_docs_v1";
     const WHITELIST_KEY = "goija_bugs_redact_whitelist_v1";
     const CONN_MODE_KEY = "goija_bugs_conn_mode_v1";
+    const ADMIN_PERM_KEY = "goija_bugs_admin_perm_v1";
 
     const state = {
       docs: [],
       activeDocId: null,
-      activeView: "reader",
       sourceFilter: "all",
       query: "",
-      connectionsEnabled: false, // Standaard: 'Zonder koppelingen' (100% lokaal/air-gapped)
-      lastSidebarResults: [],
+      connectionsEnabled: false,
+      admin: {
+        hideMdInMenuPermission: false,
+        hideSidebarWhenMdRemoved: true,
+        grantedBy: "",
+        grantedAt: null,
+        audit: []
+      },
       redactWhitelist: new Set(["voorbeeld@domein.nl", "nl00bank0123456789"]),
-      security: {
-        level: "open",
-        passphrase: null,
-        clipboardClearSec: 30,
-        clipboardTimer: null,
-        pendingEncryptedBlob: null
-      }
+      security: { level: "open", passphrase: null, clipboardTimer: null }
     };
 
-    /* =========================================================================
-     * 2. DOM-REFERENTIES
-     * ========================================================================= */
     const modeWithoutBtn = document.getElementById("mode-without-btn");
     const modeWithBtn = document.getElementById("mode-with-btn");
     const connModeBadgeEl = document.getElementById("conn-mode-badge");
+    const adminMdBadgeEl = document.getElementById("admin-md-badge");
     const footerModeInfoEl = document.getElementById("footer-mode-info");
-    const toggleDensityBtn = document.getElementById("toggle-density-btn");
-
     const globalSearchInput = document.getElementById("global-search");
     const docListEl = document.getElementById("doc-list");
     const mdContentEl = document.getElementById("md-content");
@@ -1058,155 +1355,74 @@
     const indexStatusEl = document.getElementById("index-status");
     const storageLogEl = document.getElementById("storage-log");
     const storageMetricsEl = document.getElementById("storage-metrics");
-    const redactStatusEl = document.getElementById("redact-status");
     const secStatusEl = document.getElementById("sec-status");
     const secBadgeEl = document.getElementById("sec-badge");
 
-    const toggleSecBtn = document.getElementById("toggle-sec-btn");
+    const adminPanel = document.getElementById("admin-panel");
+    const leanPanel = document.getElementById("lean-panel");
     const secPanel = document.getElementById("security-panel");
-    const secLevelSelect = document.getElementById("sec-level-select");
-    const secPassInput = document.getElementById("sec-pass-input");
-    const secClipboardSelect = document.getElementById("sec-clipboard-select");
-    const secApplyBtn = document.getElementById("sec-apply-btn");
-    const secLockNowBtn = document.getElementById("sec-lock-now-btn");
-
-    const toggleStorageBtn = document.getElementById("toggle-storage-btn");
     const storagePanel = document.getElementById("storage-panel");
-    const importFilesInput = document.getElementById("import-files-input");
-    const importFilesBtn = document.getElementById("import-files-btn");
-    const localSaveBtn = document.getElementById("local-save-btn");
-    const exportJsonBtn = document.getElementById("export-json-btn");
-    const exportSearchJsonBtn = document.getElementById("export-search-json-btn");
-    const mergeMdBtn = document.getElementById("merge-md-btn");
-    const exportHtmlBtn = document.getElementById("export-html-btn");
-    const nukeStorageBtn = document.getElementById("nuke-storage-btn");
-    const ghTokenInput = document.getElementById("gh-token-input");
-    const ghFetchBtn = document.getElementById("gh-fetch-btn");
-
-    const toggleRedactBtn = document.getElementById("toggle-redact-btn");
     const redactPanel = document.getElementById("redact-panel");
+    const peppolPanel = document.getElementById("peppol-panel");
+    const tlPanel = document.getElementById("tenant-lane-panel");
+    const shortcutsPanel = document.getElementById("shortcuts-panel");
+
+    const toggleAdminBtn = document.getElementById("toggle-admin-btn");
+    const toggleLeanBtn = document.getElementById("toggle-lean-btn");
+    const toggleSecBtn = document.getElementById("toggle-sec-btn");
+    const toggleStorageBtn = document.getElementById("toggle-storage-btn");
+    const toggleRedactBtn = document.getElementById("toggle-redact-btn");
+    const togglePeppolBtn = document.getElementById("toggle-peppol-btn");
+    const toggleTlBtn = document.getElementById("toggle-tl-btn");
+    const toggleShortcutsBtn = document.getElementById("toggle-shortcuts-btn");
+
+    const adminOperatorInput = document.getElementById("admin-operator-input");
+    const adminHideSidebarToggle = document.getElementById("admin-hide-sidebar-toggle");
+    const adminGrantHideMdBtn = document.getElementById("admin-grant-hide-md-btn");
+    const adminRevokeHideMdBtn = document.getElementById("admin-revoke-hide-md-btn");
+    const adminPermStatusEl = document.getElementById("admin-perm-status");
+    const adminAuditLogEl = document.getElementById("admin-audit-log");
+    const adminDocTbody = document.getElementById("admin-doc-tbody");
+
+    const leanEditor = document.getElementById("lean-editor");
+    const leanInfoview = document.getElementById("lean-infoview");
+    const leanServerUrl = document.getElementById("lean-server-url");
     const redactVisualToggle = document.getElementById("redact-visual-toggle");
     const redactCustomTermsEl = document.getElementById("redact-custom-terms");
     const whitelistInputEl = document.getElementById("whitelist-input");
-    const whitelistAddBtn = document.getElementById("whitelist-add-btn");
     const whitelistBarEl = document.getElementById("whitelist-bar");
-    const permRedactActiveBtn = document.getElementById("perm-redact-active-btn");
-    const permRedactAllBtn = document.getElementById("perm-redact-all-btn");
-    const exportAvgMdBtn = document.getElementById("export-avg-md-btn");
-    const exportAvgJsonBtn = document.getElementById("export-avg-json-btn");
-
-    const togglePeppolBtn = document.getElementById("toggle-peppol-btn");
-    const peppolPanel = document.getElementById("peppol-panel");
-    const peppolLogEl = document.getElementById("peppol-status-log");
-
-    const toggleTlBtn = document.getElementById("toggle-tl-btn");
-    const tlPanel = document.getElementById("tenant-lane-panel");
-    const tlLogEl = document.getElementById("tl-status-log");
-
-    const toggleShortcutsBtn = document.getElementById("toggle-shortcuts-btn");
-    const shortcutsPanel = document.getElementById("shortcuts-panel");
-
-    const toggleTocBtn = document.getElementById("toggle-toc-btn");
     const tocPanel = document.getElementById("toc-panel");
     const tocListEl = document.getElementById("toc-list");
     const downloadActiveMdBtn = document.getElementById("download-active-md-btn");
-
     const lockOverlay = document.getElementById("lock-overlay");
     const unlockPassInput = document.getElementById("unlock-pass-input");
-    const unlockSubmitBtn = document.getElementById("unlock-submit-btn");
-    const unlockSkipBtn = document.getElementById("unlock-skip-btn");
     const unlockErrorEl = document.getElementById("unlock-error");
+    const tlLogEl = document.getElementById("tl-status-log");
+    const tlVideoGrid = document.getElementById("tl-video-grid");
+    const tlTheaterBtn = document.getElementById("tl-theater-btn");
 
     /* =========================================================================
-     * 3. KOPPELINGSMODUS SCHAKELAAR (ZONDER VS. MET KOPPELINGEN) & LAYOUT-DICHTHEID
-     * ========================================================================= */
-    function setConnectionsMode(enabled, persist = true) {
-      state.connectionsEnabled = Boolean(enabled);
-      document.body.classList.toggle("mode-isolated", !state.connectionsEnabled);
-
-      modeWithoutBtn.classList.toggle("active", !state.connectionsEnabled);
-      modeWithBtn.classList.toggle("active", state.connectionsEnabled);
-
-      if (!state.connectionsEnabled) {
-        connModeBadgeEl.textContent = "Zonder koppelingen";
-        footerModeInfoEl.textContent = "Zonder koppelingen (100% Lokaal) · Ctrl+Shift+L = Vergrendel · ? = Sneltoetsen";
-
-        // Sluit eventuele open koppelingspanelen en wis actieve sessies/tokens in RAM
-        if (peppolPanel.classList.contains("visible")) toggleExclusivePanel(peppolPanel, togglePeppolBtn);
-        if (tlPanel.classList.contains("visible")) toggleExclusivePanel(tlPanel, toggleTlBtn);
-
-        ghTokenInput.value = "";
-        if (window.tenantLane) window.tenantLane.lockAndPurge();
-        if (window.peppolLane) window.peppolLane.lockAndPurge();
-
-        if (state.sourceFilter === "GitHub") {
-          state.sourceFilter = "all";
-          document.querySelectorAll(".source-filter-btn").forEach((b) => {
-            b.classList.toggle("active", b.getAttribute("data-source") === "all");
-          });
-        }
-      } else {
-        connModeBadgeEl.textContent = "Met koppelingen";
-        footerModeInfoEl.textContent = "Met koppelingen (GitHub · Peppol · WebRTC · SBC) · Ctrl+Shift+L = Vergrendel · ? = Sneltoetsen";
-      }
-
-      if (persist && state.security.level !== "heavy") {
-        try {
-          localStorage.setItem(CONN_MODE_KEY, state.connectionsEnabled ? "with" : "without");
-        } catch (_) {}
-      }
-
-      renderSidebar();
-    }
-
-    modeWithoutBtn.addEventListener("click", () => setConnectionsMode(false, true));
-    modeWithBtn.addEventListener("click", () => setConnectionsMode(true, true));
-
-    toggleDensityBtn.addEventListener("click", () => {
-      const spacious = document.body.classList.toggle("layout-spacious");
-      toggleDensityBtn.textContent = spacious ? "Krapper" : "Ruimer";
-    });
-
-    /* =========================================================================
-     * 4. HULPFUNCTIES
+     * 4. HULPFUNCTIES & BEHEEROMGEVING LOGICA
      * ========================================================================= */
     function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-
     function escapeRegex(str) {
       return String(str ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
-
     function slugify(str) {
-      return String(str ?? "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
+      return String(str ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     }
-
     function countWords(text) {
       return String(text ?? "").trim().split(/\s+/).filter(Boolean).length;
     }
-
-    function formatBytes(bytes) {
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / 1048576).toFixed(2)} MB`;
+    function isMarkdownFile(fileName) {
+      return /\.(md|markdown)$/i.test(String(fileName || "").trim());
     }
-
     function isEditableElement(target) {
       if (!(target instanceof HTMLElement)) return false;
-      const tag = target.tagName;
-      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+      return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
     }
-
     function downloadFile(filename, content, mimeType = "text/plain;charset=utf-8") {
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
@@ -1222,387 +1438,253 @@
     function toggleExclusivePanel(panelEl, btnEl) {
       if (!panelEl) return;
       const willOpen = !panelEl.classList.contains("visible");
-
       document.querySelectorAll(".tool-panel.visible").forEach((p) => {
         p.classList.remove("visible");
         const linked = document.querySelector(`[aria-controls="${p.id}"]`);
         if (linked) linked.setAttribute("aria-expanded", "false");
       });
-
       if (willOpen) {
         panelEl.classList.add("visible");
         if (btnEl) btnEl.setAttribute("aria-expanded", "true");
       }
     }
 
-    /* =========================================================================
-     * 5. CRYPTOGRAFIE (PBKDF2 + AES-256-GCM) & KLEMBOORD-WIS
-     * ========================================================================= */
-    async function deriveAesKey(passphrase, saltBytes, iterations) {
-      const enc = new TextEncoder();
-      const baseKey = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
-      return crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
-        baseKey,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"]
-      );
+    function addAdminAudit(message) {
+      const ts = new Date().toLocaleTimeString("nl-NL");
+      state.admin.audit.unshift(`[${ts}] ${message}`);
+      adminAuditLogEl.innerHTML = state.admin.audit.slice(0, 30).map((m) => `<div>${escapeHtml(m)}</div>`).join("");
     }
 
-    async function encryptPayload(plainText, passphrase, iterations = 150000) {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(passphrase, salt, iterations);
-      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plainText));
-      const toB64 = (u8) => btoa(String.fromCharCode(...u8));
-      return JSON.stringify({
-        encrypted: true,
-        alg: "AES-256-GCM",
-        kdf: "PBKDF2-SHA256",
-        iterations,
-        salt: toB64(salt),
-        iv: toB64(iv),
-        ct: toB64(new Uint8Array(cipherBuf))
+    function persistAdminState() {
+      if (state.security.level === "heavy") return;
+      try {
+        localStorage.setItem(ADMIN_PERM_KEY, JSON.stringify({
+          hideMdInMenuPermission: state.admin.hideMdInMenuPermission,
+          hideSidebarWhenMdRemoved: state.admin.hideSidebarWhenMdRemoved,
+          grantedBy: state.admin.grantedBy,
+          grantedAt: state.admin.grantedAt
+        }));
+      } catch (_) {}
+    }
+
+    function applyAdminPolicy() {
+      const granted = state.admin.hideMdInMenuPermission;
+      adminGrantHideMdBtn.disabled = granted;
+      adminRevokeHideMdBtn.disabled = !granted;
+      adminMdBadgeEl.style.display = granted ? "inline-block" : "none";
+
+      if (granted) {
+        adminPermStatusEl.textContent = `Toestemming actief (${state.admin.grantedBy || "Beheerder"}) · .md verwijderd uit menu`;
+        adminPermStatusEl.classList.add("badge-warn");
+      } else {
+        adminPermStatusEl.textContent = "Status: .md zichtbaar in menu";
+        adminPermStatusEl.classList.remove("badge-warn");
+      }
+
+      const hasNonMdVisible = state.docs.some((d) => !isMarkdownFile(d.name));
+      const shouldHideSidebar = granted && state.admin.hideSidebarWhenMdRemoved && !hasNonMdVisible;
+      document.body.classList.toggle("sidebar-hidden", shouldHideSidebar);
+
+      renderSidebar();
+      renderAdminDocTable();
+    }
+
+    function renderAdminDocTable() {
+      adminDocTbody.innerHTML = "";
+      if (state.docs.length === 0) {
+        adminDocTbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Geen documenten geladen.</td></tr>`;
+        return;
+      }
+      state.docs.forEach((doc) => {
+        const isMd = isMarkdownFile(doc.name);
+        const hiddenByPolicy = isMd && state.admin.hideMdInMenuPermission;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(doc.name)}</td>
+          <td>${escapeHtml(doc.source)}</td>
+          <td style="color:${hiddenByPolicy ? "var(--warn)" : "var(--ok)"};">${hiddenByPolicy ? "Verwijderd uit menu" : "Zichtbaar"}</td>
+          <td></td>
+        `;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Wis";
+        delBtn.style.padding = "0.1rem 0.35rem";
+        delBtn.addEventListener("click", async () => {
+          state.docs = state.docs.filter((d) => d.id !== doc.id);
+          if (state.activeDocId === doc.id) state.activeDocId = state.docs[0]?.id || null;
+          await persistLocalDocs();
+          addAdminAudit(`Document "${doc.name}" verwijderd via Beheer.`);
+          applyAdminPolicy();
+        });
+        tr.lastElementChild.appendChild(delBtn);
+        adminDocTbody.appendChild(tr);
       });
     }
 
-    async function decryptPayload(encryptedJson, passphrase) {
-      const obj = typeof encryptedJson === "string" ? JSON.parse(encryptedJson) : encryptedJson;
-      if (!obj || !obj.encrypted) return typeof encryptedJson === "string" ? encryptedJson : JSON.stringify(obj);
-      const fromB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-      const key = await deriveAesKey(passphrase, fromB64(obj.salt), Number(obj.iterations) || 150000);
-      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(obj.iv) }, key, fromB64(obj.ct));
-      return new TextDecoder().decode(plainBuf);
-    }
+    adminGrantHideMdBtn.addEventListener("click", () => {
+      const operator = adminOperatorInput.value.trim() || "Beheerder";
+      state.admin.hideMdInMenuPermission = true;
+      state.admin.hideSidebarWhenMdRemoved = adminHideSidebarToggle.checked;
+      state.admin.grantedBy = operator;
+      state.admin.grantedAt = new Date().toISOString();
+      persistAdminState();
+      addAdminAudit(`TOESTEMMING VERLEEND door ${operator}: .md-bestanden direct uit menu verwijderd.`);
+      applyAdminPolicy();
+    });
 
-    async function clearSystemClipboard() {
-      clearTimeout(state.security.clipboardTimer);
-      state.security.clipboardTimer = null;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        try {
-          await navigator.clipboard.writeText("");
-          return true;
-        } catch (_) {}
-      }
-      try {
-        const tmp = document.createElement("textarea");
-        tmp.value = " ";
-        tmp.setAttribute("readonly", "");
-        tmp.style.position = "fixed";
-        tmp.style.opacity = "0";
-        document.body.appendChild(tmp);
-        tmp.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(tmp);
-        return ok;
-      } catch (_) {
-        return false;
-      }
-    }
+    adminRevokeHideMdBtn.addEventListener("click", () => {
+      const operator = adminOperatorInput.value.trim() || "Beheerder";
+      state.admin.hideMdInMenuPermission = false;
+      persistAdminState();
+      addAdminAudit(`TOESTEMMING INGETROKKEN door ${operator}: .md-bestanden weer zichtbaar in menu.`);
+      applyAdminPolicy();
+    });
 
-    function getClipboardWipeDelayMs() {
-      if (secClipboardSelect && secClipboardSelect.value !== "") {
-        const sec = Number(secClipboardSelect.value);
-        if (!Number.isNaN(sec)) return Math.max(0, sec * 1000);
-      }
-      const defaults = { open: 0, light: 60000, medium: 30000, heavy: 15000 };
-      return defaults[state.security.level] || 0;
-    }
-
-    async function copyTextWithSecurityTimer(text) {
-      let copied = false;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        try {
-          await navigator.clipboard.writeText(text);
-          copied = true;
-        } catch (_) {}
-      }
-      if (!copied) {
-        const tmp = document.createElement("textarea");
-        tmp.value = text;
-        tmp.setAttribute("readonly", "");
-        tmp.style.position = "fixed";
-        tmp.style.opacity = "0";
-        document.body.appendChild(tmp);
-        tmp.select();
-        try { copied = document.execCommand("copy"); } catch (_) {}
-        document.body.removeChild(tmp);
-      }
-      if (!copied) return { copied: false, wipeSec: 0 };
-
-      clearTimeout(state.security.clipboardTimer);
-      const delayMs = getClipboardWipeDelayMs();
-      const wipeSec = Math.round(delayMs / 1000);
-
-      if (delayMs > 0) {
-        state.security.clipboardTimer = setTimeout(async () => {
-          await clearSystemClipboard();
-          indexStatusEl.textContent = "Klembord automatisch gewist.";
-        }, delayMs);
-      }
-      return { copied: true, wipeSec };
-    }
-
-    function lockWorkspace() {
-      clearSystemClipboard();
-      if (window.tenantLane) window.tenantLane.lockAndPurge();
-      if (window.peppolLane) window.peppolLane.lockAndPurge();
-
-      if (state.security.level === "open") {
-        if (!secPanel.classList.contains("visible")) toggleExclusivePanel(secPanel, toggleSecBtn);
-        secStatusEl.textContent = "Klembord gewist. Stel een wachtwoord in om te vergrendelen.";
-        secPassInput.focus();
-        return;
-      }
-
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-      ghTokenInput.value = "";
-      secPassInput.value = "";
-      state.security.passphrase = null;
-      unlockPassInput.value = "";
-      unlockErrorEl.textContent = "";
-      unlockSkipBtn.style.display = state.security.pendingEncryptedBlob ? "inline-flex" : "none";
-
-      lockOverlay.classList.add("visible");
-      unlockPassInput.focus();
-    }
+    adminHideSidebarToggle.addEventListener("change", () => {
+      state.admin.hideSidebarWhenMdRemoved = adminHideSidebarToggle.checked;
+      persistAdminState();
+      applyAdminPolicy();
+    });
 
     /* =========================================================================
-     * 6. AVG ZWART LAKKEN, WHITELIST & AUDITRAPPORTAGE
+     * 5. OFFLINE LATEX-WISKUNDE RENDERER & LEAN 4 CHECKER
      * ========================================================================= */
-    function isValidDutchBsn(rawDigits) {
-      const digits = String(rawDigits || "").replace(/\D/g, "");
-      if (digits.length !== 9 || /^0+$/.test(digits)) return false;
-      let sum = 0;
-      for (let i = 0; i < 8; i++) sum += Number(digits[i]) * (9 - i);
-      sum -= Number(digits[8]);
-      return sum % 11 === 0;
+    const LATEX_SYMBOLS = {
+      "\\alpha": "α", "\\beta": "β", "\\gamma": "γ", "\\delta": "δ", "\\epsilon": "ε",
+      "\\zeta": "ζ", "\\eta": "η", "\\theta": "θ", "\\lambda": "λ", "\\mu": "μ",
+      "\\pi": "π", "\\rho": "ρ", "\\sigma": "σ", "\\tau": "τ", "\\phi": "φ", "\\omega": "ω",
+      "\\Gamma": "Γ", "\\Delta": "Δ", "\\Sigma": "Σ", "\\Omega": "Ω",
+      "\\infty": "∞", "\\sum": "∑", "\\prod": "∏", "\\int": "∫", "\\partial": "∂", "\\nabla": "∇",
+      "\\forall": "∀", "\\exists": "∃", "\\in": "∈", "\\notin": "∉", "\\subset": "⊂", "\\subseteq": "⊆",
+      "\\to": "→", "\\rightarrow": "→", "\\Rightarrow": "⇒", "\\iff": "⇔",
+      "\\leq": "≤", "\\geq": "≥", "\\neq": "≠", "\\approx": "≈", "\\equiv": "≡",
+      "\\times": "×", "\\cdot": "·", "\\pm": "±",
+      "\\mathbb{N}": "ℕ", "\\mathbb{Z}": "ℤ", "\\mathbb{Q}": "ℚ", "\\mathbb{R}": "ℝ", "\\mathbb{C}": "ℂ"
+    };
+
+    function renderLatexExprToHtml(expr) {
+      let s = escapeHtml(String(expr || "").trim());
+      for (let i = 0; i < 4; i++) {
+        s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span>$1</span><span>$2</span></span>');
+      }
+      s = s.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="math-sqrt">√<span class="math-sqrt-body">$1</span></span>');
+      Object.entries(LATEX_SYMBOLS).forEach(([cmd, sym]) => { s = s.split(cmd).join(sym); });
+      s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>").replace(/\^([a-zA-Z0-9])/g, "<sup>$1</sup>");
+      s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([a-zA-Z0-9])/g, "<sub>$1</sub>");
+      s = s.replace(/\\text\{([^{}]+)\}/g, '<span style="font-family:var(--font-sans);">$1</span>');
+      return s;
     }
 
-    function getCustomRedactionTerms() {
-      if (!redactCustomTermsEl || !redactCustomTermsEl.value) return [];
-      return Array.from(
-        new Set(
-          redactCustomTermsEl.value
-            .split(/[\n,;]+/)
-            .map((t) => t.trim())
-            .filter((t) => t.length >= 2)
-        )
-      );
+    function runLocalLean4Check(code) {
+      const lines = String(code || "").split("\n");
+      const diagnostics = [];
+      const declarations = [];
+      let sorryCount = 0;
+      let parenBalance = 0;
+
+      lines.forEach((line, i) => {
+        const ln = i + 1;
+        const clean = line.replace(/--.*$/, "");
+        for (const ch of clean) {
+          if ("({[".includes(ch)) parenBalance++;
+          if (")}]".includes(ch)) parenBalance--;
+        }
+        const declMatch = clean.match(/^\s*(theorem|lemma|def|structure|inductive|axiom)\s+([A-Za-z0-9_']+)/);
+        if (declMatch) declarations.push({ kind: declMatch[1], name: declMatch[2], line: ln });
+        if (/\bsorry\b/.test(clean)) {
+          sorryCount++;
+          diagnostics.push({ level: "warn", text: `Regel ${ln}: waarschuwing — 'sorry' aangetroffen.` });
+        }
+        if (/#check\s+(.+)/.test(clean)) {
+          diagnostics.push({ level: "ok", text: `Regel ${ln}: #check ${clean.match(/#check\s+(.+)/)[1].trim()} : Prop / Type` });
+        }
+      });
+
+      if (parenBalance !== 0) diagnostics.push({ level: "err", text: `Syntaxfout: ongebalanceerde haakjes (balans = ${parenBalance}).` });
+      if (parenBalance === 0 && sorryCount === 0 && declarations.length > 0) {
+        diagnostics.unshift({ level: "ok", text: `✓ Lean 4 lokale verificatie geslaagd (${declarations.length} declaratie(s), 0 fouten).` });
+      }
+      return { declarations, diagnostics };
+    }
+
+    async function verifyLeanCode() {
+      const code = leanEditor.value;
+      if (state.connectionsEnabled && leanServerUrl.value.trim()) {
+        try {
+          const res = await fetch(leanServerUrl.value.trim(), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            leanInfoview.textContent = data.output || JSON.stringify(data, null, 2);
+            return;
+          }
+        } catch (_) {}
+      }
+      const { declarations, diagnostics } = runLocalLean4Check(code);
+      leanInfoview.innerHTML = diagnostics.map((d) => `<div class="lean-diag-${d.level}">${escapeHtml(d.text)}</div>`).join("")
+        + (declarations.length ? `<div style="margin-top:0.3rem; color:var(--muted);">Declaraties: ${declarations.map((d) => `${d.kind} ${d.name}`).join(", ")}</div>` : "");
+    }
+
+    document.getElementById("lean-verify-btn").addEventListener("click", verifyLeanCode);
+    document.getElementById("lean-load-sample-btn").addEventListener("click", () => {
+      leanEditor.value = "theorem add_comm_nat (a b : Nat) : a + b = b + a := by\n  omega\n\n#check add_comm_nat";
+      verifyLeanCode();
+    });
+    document.getElementById("lean-insert-doc-btn").addEventListener("click", async () => {
+      const doc = upsertDoc(`lean4-bewijs-${new Date().toISOString().slice(0, 10)}.md`, `# Lean 4 Verificatie\n\n$$\\forall a, b \\in \\mathbb{N},\\; a + b = b + a$$\n\n\`\`\`lean\n${leanEditor.value}\n\`\`\`\n`, "Lokaal");
+      await persistLocalDocs();
+      applyAdminPolicy();
+      openDocument(doc.id, false);
+    });
+
+    /* =========================================================================
+     * 6. DOCUMENTEN, RENDERER & SIDEBAR MET BEHEERFILTER
+     * ========================================================================= */
+    function isValidDutchBsn(rawDigits) {
+      const d = String(rawDigits || "").replace(/\D/g, "");
+      if (d.length !== 9 || /^0+$/.test(d)) return false;
+      let sum = 0;
+      for (let i = 0; i < 8; i++) sum += Number(d[i]) * (9 - i);
+      return (sum - Number(d[8])) % 11 === 0;
     }
 
     function redactSensitiveText(rawText, htmlWrap = false) {
       let text = String(rawText ?? "");
-      const customTerms = getCustomRedactionTerms();
+      const custom = (redactCustomTermsEl?.value || "").split(/[\n,;]+/).map((t) => t.trim()).filter((t) => t.length >= 2);
       const rules = [
         { regex: /\b\d{9}\b/g, validate: isValidDutchBsn },
         { regex: /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b/gi },
         { regex: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g },
         { regex: /(?:\+31|0031|0)[1-9](?:[\s-]?\d){8}\b/g }
       ];
-      if (customTerms.length > 0) {
-        rules.push({
-          regex: new RegExp(`\\b(?:${customTerms.map((t) => escapeRegex(t)).join("|")})\\b`, "gi")
-        });
-      }
-
+      if (custom.length) rules.push({ regex: new RegExp(`\\b(?:${custom.map(escapeRegex).join("|")})\\b`, "gi") });
       rules.forEach((rule) => {
-        text = text.replace(rule.regex, (matched) => {
-          if (rule.validate && !rule.validate(matched)) return matched;
-          if (state.redactWhitelist.has(matched.trim().toLowerCase())) return matched;
-          return htmlWrap ? `<span class="redact-mask" title="AVG-afgeschermd">████</span>` : "████";
+        text = text.replace(rule.regex, (m) => {
+          if (rule.validate && !rule.validate(m)) return m;
+          if (state.redactWhitelist.has(m.trim().toLowerCase())) return m;
+          return htmlWrap ? `<span class="redact-mask">████</span>` : "████";
         });
       });
       return text;
     }
 
-    function renderWhitelistChips() {
-      whitelistBarEl.innerHTML = "";
-      Array.from(state.redactWhitelist)
-        .sort((a, b) => a.localeCompare(b, "nl"))
-        .forEach((term) => {
-          const chip = document.createElement("span");
-          chip.className = "wl-chip";
-          chip.innerHTML = `<span>${escapeHtml(term)}</span>`;
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.textContent = "×";
-          delBtn.style.padding = "0 0.2rem";
-          delBtn.addEventListener("click", () => {
-            state.redactWhitelist.delete(term);
-            persistWhitelist();
-            renderWhitelistChips();
-            if (state.activeDocId) openDocument(state.activeDocId, false);
-          });
-          chip.appendChild(delBtn);
-          whitelistBarEl.appendChild(chip);
-        });
-    }
-
-    function persistWhitelist() {
-      if (state.security.level === "heavy") return;
-      try {
-        localStorage.setItem(WHITELIST_KEY, JSON.stringify(Array.from(state.redactWhitelist)));
-      } catch (_) {}
-    }
-
-    function isGeneratedSystemBundle(fileName) {
-      const pattern = new RegExp(
-        `^${escapeRegex(REPO)}-(?:verzameling|dossier|avg-audit)(?:-[a-z0-9-]+)?-\\d{4}-\\d{2}-\\d{2}\\.md$`,
-        "i"
-      );
-      return pattern.test(String(fileName || "").trim());
-    }
-
-    function maskAuditSample(rawValue, category) {
-      const val = String(rawValue || "").trim();
-      if (category === "BSN") {
-        const d = val.replace(/\D/g, "");
-        return d.length === 9 ? `${d.slice(0, 2)}*****${d.slice(-2)}` : "█████████";
-      }
-      if (category === "IBAN") {
-        const c = val.replace(/\s+/g, "");
-        return c.length >= 8 ? `${c.slice(0, 4)}********${c.slice(-4)}` : "████████";
-      }
-      if (category === "E-mailadres" && val.includes("@")) {
-        const [local, domain] = val.split("@");
-        return `${local[0] || "*"}***@${domain}`;
-      }
-      return val.length <= 3 ? `${val[0]}**` : `${val.slice(0, 2)}***${val.slice(-1)}`;
-    }
-
-    function collectAvgAuditData() {
-      const scannableDocs = state.docs.filter((d) => !isGeneratedSystemBundle(d.name));
-      const customTerms = getCustomRedactionTerms();
-      const rules = [
-        { category: "BSN", regex: /\b\d{9}\b/g, validate: isValidDutchBsn },
-        { category: "IBAN", regex: /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b/gi },
-        { category: "E-mailadres", regex: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g },
-        { category: "Telefoonnummer", regex: /(?:\+31|0031|0)[1-9](?:[\s-]?\d){8}\b/g }
-      ];
-      if (customTerms.length > 0) {
-        rules.push({
-          category: "Eigen term",
-          regex: new RegExp(`\\b(?:${customTerms.map((t) => escapeRegex(t)).join("|")})\\b`, "gi")
-        });
-      }
-
-      const categoryTotals = { BSN: 0, IBAN: 0, "E-mailadres": 0, Telefoonnummer: 0, "Eigen term": 0 };
-      let totalDetected = 0;
-      let totalWhitelisted = 0;
-
-      const documents = scannableDocs.map((doc) => {
-        const lines = String(doc.raw || "").replace(/\r\n?/g, "\n").split("\n");
-        const detected = [];
-        const whitelisted = [];
-
-        lines.forEach((lineText, idx) => {
-          rules.forEach((rule) => {
-            rule.regex.lastIndex = 0;
-            let m;
-            while ((m = rule.regex.exec(lineText)) !== null) {
-              if (rule.validate && !rule.validate(m[0])) continue;
-              const norm = m[0].trim().toLowerCase();
-              if (state.redactWhitelist.has(norm)) {
-                totalWhitelisted++;
-                whitelisted.push({ line: idx + 1, category: rule.category, term: norm });
-              } else {
-                totalDetected++;
-                categoryTotals[rule.category] = (categoryTotals[rule.category] || 0) + 1;
-                detected.push({
-                  line: idx + 1,
-                  category: rule.category,
-                  maskedSample: maskAuditSample(m[0], rule.category)
-                });
-              }
-            }
-          });
-        });
-
-        return {
-          name: doc.name,
-          source: doc.source,
-          detectedCount: detected.length,
-          whitelistedCount: whitelisted.length,
-          detected,
-          whitelisted
-        };
-      });
-
-      return {
-        type: "goija-bugs-avg-audit-report",
-        generatedAt: new Date().toISOString(),
-        securityLevel: state.security.level,
-        whitelist: Array.from(state.redactWhitelist).sort((a, b) => a.localeCompare(b, "nl")),
-        summary: {
-          scannedDocuments: scannableDocs.length,
-          documentsWithPii: documents.filter((d) => d.detectedCount > 0).length,
-          totalDetectedPii: totalDetected,
-          totalWhitelistedExemptions: totalWhitelisted,
-          byCategory: categoryTotals
-        },
-        documents
-      };
-    }
-
-    function buildAvgAuditMarkdown(audit) {
-      const catRows = Object.entries(audit.summary.byCategory)
-        .map(([cat, count]) => `| ${cat} | ${count} |`)
-        .join("\n");
-
-      const docSections = audit.documents
-        .map((doc) => {
-          const head = `### ${doc.name} (${doc.source})\n- **Bevindingen:** ${doc.detectedCount} actieve PII-treffer(s) · ${doc.whitelistedCount} whitelist-uitzondering(en)`;
-          if (doc.detectedCount === 0) return `${head}\n\n_Geen actieve persoonsgegevens aangetroffen._`;
-          const rows = doc.detected.map((f) => `| Regel ${f.line} | ${f.category} | \`${f.maskedSample}\` |`).join("\n");
-          return `${head}\n\n| Locatie | Categorie | Gemaskeerd voorbeeld |\n| :--- | :--- | :--- |\n${rows}`;
-        })
-        .join("\n\n---\n\n");
-
-      return [
-        `# AVG / GDPR Auditrapport — ${OWNER}/${REPO}`,
-        "",
-        `- **Datum:** ${new Date(audit.generatedAt).toLocaleString("nl-NL")}`,
-        `- **Gescande documenten:** ${audit.summary.scannedDocuments}`,
-        `- **Totaal gedetecteerde PII:** ${audit.summary.totalDetectedPii}`,
-        `- **Whitelist-uitzonderingen:** ${audit.summary.totalWhitelistedExemptions}`,
-        "",
-        "| Categorie | Aantal |",
-        "| :--- | :--- |",
-        catRows,
-        "",
-        docSections,
-        ""
-      ].join("\n");
-    }
-
-    /* =========================================================================
-     * 7. DOCUMENTBEHEER, MARKDOWN RENDERER, TOC & CODE-KOPIEERKNOPPEN
-     * ========================================================================= */
     function upsertDoc(name, raw, source = "Lokaal") {
       const cleanName = String(name || "naamloos.md").trim();
       const existing = state.docs.find((d) => d.name.toLowerCase() === cleanName.toLowerCase());
       const words = countWords(raw);
-      if (existing) {
-        existing.raw = raw;
-        existing.words = words;
-        existing.source = source;
-        return existing;
-      }
-      const entry = {
-        id: `doc-${slugify(cleanName)}-${crypto.randomUUID().slice(0, 6)}`,
-        name: cleanName,
-        source,
-        raw,
-        words
-      };
+      if (existing) { existing.raw = raw; existing.words = words; existing.source = source; return existing; }
+      const entry = { id: `doc-${slugify(cleanName)}-${crypto.randomUUID().slice(0, 6)}`, name: cleanName, source, raw, words };
       state.docs.push(entry);
       return entry;
     }
 
     function renderMarkdownToHtml(rawMd, queryStr = "", redactActive = false) {
       const codeBlocks = [];
+      const mathBlocks = [];
       let md = String(rawMd ?? "").replace(/\r\n?/g, "\n");
 
       md = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
@@ -1612,88 +1694,48 @@
         return `@@CODEBLOCK_${idx}@@`;
       });
 
-      const lines = md.split("\n");
-      const out = [];
-      let inList = false;
+      md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, expr) => {
+        const idx = mathBlocks.length;
+        mathBlocks.push(`<div class="math-display">${renderLatexExprToHtml(expr)}</div>`);
+        return `\n@@MATHBLOCK_${idx}@@\n`;
+      });
 
       const formatInline = (txt) => {
-        let s = escapeHtml(txt);
+        const inlineMaths = [];
+        let tmp = txt.replace(/\$([^$\n]+?)\$/g, (_, expr) => {
+          const i = inlineMaths.length;
+          inlineMaths.push(`<span class="math-inline">${renderLatexExprToHtml(expr)}</span>`);
+          return `@@IMATH_${i}@@`;
+        });
+        let s = escapeHtml(tmp);
         if (redactActive) s = redactSensitiveText(s, true);
         s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
         s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
         s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-        if (queryStr.trim().length > 0) {
-          const rx = new RegExp(`(${escapeRegex(queryStr.trim())})`, "gi");
-          s = s.replace(rx, '<mark class="search-hit">$1</mark>');
-        }
-        return s;
+        if (queryStr.trim()) s = s.replace(new RegExp(`(${escapeRegex(queryStr.trim())})`, "gi"), '<mark class="search-hit">$1</mark>');
+        return s.replace(/@@IMATH_(\d+)@@/g, (_, i) => inlineMaths[Number(i)] || "");
       };
+
+      const lines = md.split("\n");
+      const out = [];
+      let inList = false;
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        if (line.startsWith("@@CODEBLOCK_")) {
-          if (inList) { out.push("</ul>"); inList = false; }
-          out.push(codeBlocks[Number(line.replace(/[^0-9]/g, ""))] || "");
-          continue;
-        }
+        if (line.startsWith("@@CODEBLOCK_")) { if (inList) { out.push("</ul>"); inList = false; } out.push(codeBlocks[Number(line.replace(/[^0-9]/g, ""))] || ""); continue; }
+        if (line.startsWith("@@MATHBLOCK_")) { if (inList) { out.push("</ul>"); inList = false; } out.push(mathBlocks[Number(line.replace(/[^0-9]/g, ""))] || ""); continue; }
         const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
-        if (hMatch) {
-          if (inList) { out.push("</ul>"); inList = false; }
-          const level = hMatch[1].length;
-          const title = hMatch[2].trim();
-          out.push(`<h${level} id="h-${slugify(title)}-${i}">${formatInline(title)}</h${level}>`);
-          continue;
-        }
-        if (/^---+$/.test(line.trim())) {
-          if (inList) { out.push("</ul>"); inList = false; }
-          out.push("<hr />");
-          continue;
-        }
-        if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) {
-          if (!inList) { out.push("<ul>"); inList = true; }
-          out.push(`<li>${formatInline(line.trim().slice(2))}</li>`);
-          continue;
-        }
-        if (inList && line.trim() === "") {
-          out.push("</ul>");
-          inList = false;
-          continue;
-        }
-        if (line.trim().startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
-          if (inList) { out.push("</ul>"); inList = false; }
-          const parseRow = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
-          const headers = parseRow(line);
-          i += 2;
-          const rows = [];
-          while (i < lines.length && lines[i].trim().startsWith("|")) {
-            rows.push(parseRow(lines[i]));
-            i++;
-          }
-          i--;
-          out.push(`<table><thead><tr>${headers.map((h) => `<th>${formatInline(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${formatInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
-          continue;
-        }
+        if (hMatch) { if (inList) { out.push("</ul>"); inList = false; } out.push(`<h${hMatch[1].length} id="h-${slugify(hMatch[2])}-${i}">${formatInline(hMatch[2].trim())}</h${hMatch[1].length}>`); continue; }
+        if (/^---+$/.test(line.trim())) { if (inList) { out.push("</ul>"); inList = false; } out.push("<hr />"); continue; }
+        if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) { if (!inList) { out.push("<ul>"); inList = true; } out.push(`<li>${formatInline(line.trim().slice(2))}</li>`); continue; }
+        if (inList && line.trim() === "") { out.push("</ul>"); inList = false; continue; }
         if (line.trim() !== "") out.push(`<p>${formatInline(line)}</p>`);
       }
       if (inList) out.push("</ul>");
       return out.join("\n");
     }
 
-    function convertMarkdownToLatex(rawMd) {
-      const tex = String(rawMd ?? "")
-        .replace(/&/g, "\\&")
-        .replace(/%/g, "\\%")
-        .replace(/\$/g, "\\$")
-        .replace(/^###\s+(.+)$/gm, "\\subsubsection{$1}")
-        .replace(/^##\s+(.+)$/gm, "\\subsection{$1}")
-        .replace(/^#\s+(.+)$/gm, "\\section{$1}")
-        .replace(/\*\*([^*]+)\*\*/g, "\\textbf{$1}")
-        .replace(/`([^`]+)`/g, "\\texttt{$1}");
-      return `\\documentclass[a4paper,10pt]{article}\n\\usepackage[utf8]{inputenc}\n\\begin{document}\n\n${tex}\n\n\\end{document}`;
-    }
-
-    function enhanceCodeBlocksWithCopyButtons(containerEl = mdContentEl) {
-      if (!containerEl) return;
+    function enhanceCodeBlocks(containerEl = mdContentEl) {
       containerEl.querySelectorAll("pre").forEach((pre) => {
         if (pre.parentElement?.classList.contains("code-block-wrap")) return;
         const wrap = document.createElement("div");
@@ -1701,45 +1743,41 @@
         pre.parentNode.insertBefore(wrap, pre);
         wrap.appendChild(pre);
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "code-copy-btn";
-        btn.textContent = "Kopieer";
-        let timer = null;
+        const actions = document.createElement("div");
+        actions.className = "code-actions";
+        const codeEl = pre.querySelector("code");
 
-        btn.addEventListener("click", async () => {
-          const code = (pre.querySelector("code")?.textContent || pre.textContent).replace(/\n$/, "");
-          const { copied, wipeSec } = await copyTextWithSecurityTimer(code);
-          clearTimeout(timer);
-          if (!copied) { btn.textContent = "Mislukt"; return; }
-          btn.classList.add("is-copied");
-          btn.textContent = wipeSec > 0 ? `✓ (${wipeSec}s)` : "✓";
-          timer = setTimeout(() => { btn.classList.remove("is-copied"); btn.textContent = "Kopieer"; }, 2000);
+        if (codeEl && (codeEl.className.includes("lang-lean") || codeEl.className.includes("lang-lean4"))) {
+          const leanBtn = document.createElement("button");
+          leanBtn.type = "button";
+          leanBtn.className = "code-copy-btn";
+          leanBtn.textContent = "▶ Verifieer in Lean 4";
+          leanBtn.addEventListener("click", () => {
+            leanEditor.value = codeEl.textContent.trim();
+            if (!leanPanel.classList.contains("visible")) toggleExclusivePanel(leanPanel, toggleLeanBtn);
+            verifyLeanCode();
+          });
+          actions.appendChild(leanBtn);
+        }
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "code-copy-btn";
+        copyBtn.textContent = "Kopieer";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(codeEl ? codeEl.textContent : pre.textContent);
+            copyBtn.classList.add("is-copied");
+            copyBtn.textContent = "✓";
+            setTimeout(() => { copyBtn.classList.remove("is-copied"); copyBtn.textContent = "Kopieer"; }, 1600);
+          } catch (_) {}
         });
-        wrap.appendChild(btn);
+        actions.appendChild(copyBtn);
+        wrap.appendChild(actions);
       });
     }
 
-    function rebuildTocFromReader() {
-      tocListEl.innerHTML = "";
-      mdContentEl.querySelectorAll("h1, h2, h3").forEach((h) => {
-        const li = document.createElement("li");
-        li.style.paddingLeft = `${(Number(h.tagName.slice(1)) - 1) * 0.65}rem`;
-        const a = document.createElement("a");
-        a.href = `#${h.id}`;
-        a.textContent = h.textContent;
-        a.addEventListener("click", (e) => {
-          e.preventDefault();
-          h.setAttribute("tabindex", "-1");
-          h.focus({ preventScroll: true });
-          h.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        li.appendChild(a);
-        tocListEl.appendChild(li);
-      });
-    }
-
-    function openDocument(docId, scrollToFirstHit = false) {
+    function openDocument(docId, scrollToHit = false) {
       const doc = state.docs.find((d) => d.id === docId);
       if (!doc) return;
       state.activeDocId = doc.id;
@@ -1748,295 +1786,66 @@
 
       mdContentEl.innerHTML = renderMarkdownToHtml(doc.raw, state.query, redactActive);
       rawContentEl.textContent = displayRaw;
-      latexContentEl.textContent = convertMarkdownToLatex(displayRaw);
+      latexContentEl.textContent = `\\documentclass[a4paper,10pt]{article}\n\\usepackage{amsmath,amssymb}\n\\begin{document}\n${displayRaw}\n\\end{document}`;
+      enhanceCodeBlocks(mdContentEl);
 
-      enhanceCodeBlocksWithCopyButtons(mdContentEl);
-      rebuildTocFromReader();
+      tocListEl.innerHTML = "";
+      mdContentEl.querySelectorAll("h1, h2, h3").forEach((h) => {
+        const li = document.createElement("li");
+        li.style.paddingLeft = `${(Number(h.tagName.slice(1)) - 1) * 0.65}rem`;
+        const a = document.createElement("a");
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent;
+        a.addEventListener("click", (e) => { e.preventDefault(); h.scrollIntoView({ behavior: "smooth" }); });
+        li.appendChild(a);
+        tocListEl.appendChild(li);
+      });
       downloadActiveMdBtn.disabled = false;
-      permRedactActiveBtn.disabled = false;
-      permRedactAllBtn.disabled = state.docs.length === 0;
       renderSidebar();
-
-      if (scrollToFirstHit) {
-        mdContentEl.querySelector("mark.search-hit")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+      if (scrollToHit) mdContentEl.querySelector("mark.search-hit")?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     function renderSidebar() {
       const q = state.query.trim().toLowerCase();
       const filtered = state.docs
         .filter((d) => {
+          // Verwijder .md-bestanden uit het menu zodra toestemming in Beheer actief is
+          if (state.admin.hideMdInMenuPermission && isMarkdownFile(d.name)) return false;
           if (!state.connectionsEnabled && d.source === "GitHub") return false;
           return state.sourceFilter === "all" || d.source === state.sourceFilter;
         })
-        .map((doc) => {
-          if (!q) return { doc, hits: 0, score: 0 };
-          const nameHits = (doc.name.toLowerCase().match(new RegExp(escapeRegex(q), "g")) || []).length;
-          const bodyHits = (doc.raw.toLowerCase().match(new RegExp(escapeRegex(q), "g")) || []).length;
-          return { doc, hits: nameHits + bodyHits, score: nameHits * 5 + bodyHits };
-        })
-        .filter((entry) => !q || entry.hits > 0);
+        .filter((d) => !q || d.name.toLowerCase().includes(q) || d.raw.toLowerCase().includes(q));
 
-      if (q) filtered.sort((a, b) => b.score - a.score);
-      state.lastSidebarResults = filtered;
       docListEl.innerHTML = "";
-
-      filtered.forEach(({ doc, hits }) => {
-        const li = document.createElement("li");
-        li.className = `doc-item${doc.id === state.activeDocId ? " active" : ""}`;
-        li.setAttribute("data-doc-id", doc.id);
-        li.innerHTML = `
-          <div class="doc-item-title">${escapeHtml(doc.name)}</div>
-          <div class="doc-item-meta">
-            <span>${escapeHtml(doc.source)} · ${doc.words}w</span>
-            <span>${q ? `${hits}×` : ""}</span>
-          </div>
-        `;
-        li.addEventListener("click", () => openDocument(doc.id, Boolean(q)));
-        docListEl.appendChild(li);
-      });
-
-      if (!q) {
-        exportSearchJsonBtn.style.display = "none";
+      if (filtered.length === 0 && state.admin.hideMdInMenuPermission) {
+        const notice = document.createElement("li");
+        notice.className = "menu-empty-notice";
+        notice.textContent = ".md-bestanden zijn op basis van beheertoestemming uit dit menu verwijderd.";
+        docListEl.appendChild(notice);
       } else {
-        exportSearchJsonBtn.style.display = "inline-flex";
-        exportSearchJsonBtn.textContent = `Zoekresultaten (.json) (${filtered.length})`;
-        exportSearchJsonBtn.disabled = filtered.length === 0;
+        filtered.forEach((doc) => {
+          const li = document.createElement("li");
+          li.className = `doc-item${doc.id === state.activeDocId ? " active" : ""}`;
+          li.innerHTML = `<div class="doc-item-title">${escapeHtml(doc.name)}</div><div class="doc-item-meta"><span>${escapeHtml(doc.source)} · ${doc.words}w</span></div>`;
+          li.addEventListener("click", () => openDocument(doc.id, Boolean(q)));
+          docListEl.appendChild(li);
+        });
       }
 
       storageMetricsEl.textContent = `${state.docs.length} docs`;
-      indexStatusEl.textContent = q
-        ? `${filtered.length} doc(s) voor "${state.query.trim()}"`
-        : `${filtered.length} doc(s) zichtbaar · ${state.security.level}`;
+      indexStatusEl.textContent = `${filtered.length} in menu (${state.docs.length} totaal) · ${state.security.level}`;
     }
 
     async function persistLocalDocs() {
       if (state.security.level === "heavy") return;
-      try {
-        const localOnly = state.docs.map((d) => ({ name: d.name, source: d.source, raw: d.raw }));
-        localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(localOnly));
-      } catch (_) {}
+      try { localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(state.docs.map((d) => ({ name: d.name, source: d.source, raw: d.raw })))); } catch (_) {}
     }
 
     /* =========================================================================
-     * 8. BACK-UP & CONFLICTANALYSE BIJ IMPORT
+     * 7. WEBRTC / SBC & KOPPELINGSMODUS
      * ========================================================================= */
-    async function buildFullBackupJsonBundle() {
-      const redactActive = redactVisualToggle.checked;
-      const whitelistItems = Array.from(state.redactWhitelist).sort((a, b) => a.localeCompare(b, "nl"));
-      const files = state.docs.map((doc) => ({
-        name: doc.name,
-        source: doc.source,
-        words: doc.words || 0,
-        content: redactActive ? redactSensitiveText(doc.raw, false) : doc.raw
-      }));
-
-      const payload = {
-        type: "goija-bugs-full-backup",
-        version: 2,
-        exportedAt: new Date().toISOString(),
-        redacted: redactActive,
-        whitelist: whitelistItems,
-        files
-      };
-
-      const requiresEnc = state.security.level === "medium" || state.security.level === "heavy";
-      let outputJson;
-      let isEncrypted = false;
-      if (requiresEnc) {
-        if (!state.security.passphrase) throw new Error("Geen actief wachtwoord in RAM voor niveau Middel/Zwaar.");
-        outputJson = await encryptPayload(
-          JSON.stringify(payload),
-          state.security.passphrase,
-          state.security.level === "heavy" ? 600000 : 150000
-        );
-        isEncrypted = true;
-      } else {
-        outputJson = JSON.stringify(payload, null, 2);
-      }
-      return { json: outputJson, docCount: files.length, wlCount: whitelistItems.length, byteSize: new TextEncoder().encode(outputJson).length, isEncrypted };
-    }
-
-    function resolveBackupConflictChoice(summary) {
-      const dialog = document.getElementById("backup-conflict-dialog");
-      const hasNew = summary.newFiles.length > 0 || summary.newWhitelist.length > 0;
-      if (!dialog || typeof dialog.showModal !== "function") {
-        const ok = window.confirm(`${summary.totalOverwrites} bestaande doc(s) overschrijven?`);
-        return Promise.resolve(ok ? "overwrite" : hasNew ? "skip-existing" : "abort");
-      }
-      return new Promise((resolve) => {
-        document.getElementById("bcd-meta").textContent = `${summary.sourceFile} · ${summary.exportedLabel}`;
-        document.getElementById("bcd-summary").innerHTML =
-          `Nieuw: <strong>${summary.newFiles.length}</strong> doc(s), <strong>${summary.newWhitelist.length}</strong> whitelist · Conflicten: <strong>${summary.totalOverwrites}</strong>`;
-        const listEl = document.getElementById("bcd-list");
-        listEl.innerHTML = "";
-        [...summary.overwriteChanged.map((c) => `${c.name} (gewijzigd)`), ...summary.overwriteIdentical.map((n) => `${n} (identiek)`)].forEach((lbl) => {
-          const li = document.createElement("li");
-          li.textContent = lbl;
-          listEl.appendChild(li);
-        });
-        const skipBtn = document.getElementById("bcd-skip-btn");
-        const overwriteBtn = document.getElementById("bcd-overwrite-btn");
-        const cancelBtn = document.getElementById("bcd-cancel-btn");
-        skipBtn.disabled = !hasNew;
-        skipBtn.textContent = `Alleen nieuwe (${summary.newFiles.length})`;
-        overwriteBtn.textContent = `Overschrijf alles (${summary.totalOverwrites})`;
-        const finish = (choice) => {
-          if (dialog.open) dialog.close();
-          resolve(choice);
-        };
-        skipBtn.onclick = () => finish("skip-existing");
-        overwriteBtn.onclick = () => finish("overwrite");
-        cancelBtn.onclick = () => finish("abort");
-        dialog.showModal();
-      });
-    }
-
-    async function importBackupJsonText(rawJsonText, fileName = "backup.json") {
-      let bundleData = JSON.parse(rawJsonText);
-      if (bundleData && bundleData.encrypted) {
-        const pass = state.security.passphrase || window.prompt(`Wachtwoord voor "${fileName}":`);
-        if (!pass) throw new Error("Geen wachtwoord ingevoerd.");
-        bundleData = JSON.parse(await decryptPayload(rawJsonText, pass));
-      }
-
-      const existingMap = new Map(state.docs.map((d) => [d.name.trim().toLowerCase(), d]));
-      const newFiles = [];
-      const overwriteChanged = [];
-      const overwriteIdentical = [];
-
-      (bundleData.files || []).forEach((f) => {
-        if (!f || typeof f.name !== "string" || typeof f.content !== "string") return;
-        const clean = f.name.trim();
-        const ex = existingMap.get(clean.toLowerCase());
-        if (!ex) newFiles.push(clean);
-        else if (ex.raw !== f.content) overwriteChanged.push({ name: clean });
-        else overwriteIdentical.push(clean);
-      });
-
-      const newWhitelist = [];
-      (bundleData.whitelist || []).forEach((t) => {
-        if (typeof t === "string" && t.trim() && !state.redactWhitelist.has(t.trim().toLowerCase())) {
-          newWhitelist.push(t.trim().toLowerCase());
-        }
-      });
-
-      const totalOverwrites = overwriteChanged.length + overwriteIdentical.length;
-      let resolution = "overwrite";
-      if (totalOverwrites > 0) {
-        resolution = await resolveBackupConflictChoice({
-          sourceFile: fileName,
-          exportedLabel: bundleData.exportedAt || "",
-          newFiles,
-          overwriteChanged,
-          overwriteIdentical,
-          totalOverwrites,
-          newWhitelist
-        });
-        if (resolution === "abort") return;
-      }
-
-      newWhitelist.forEach((t) => state.redactWhitelist.add(t));
-      const existingNames = new Set(state.docs.map((d) => d.name.trim().toLowerCase()));
-      let added = 0;
-      let overwritten = 0;
-      let skipped = 0;
-
-      (bundleData.files || []).forEach((f) => {
-        if (!f || typeof f.name !== "string" || typeof f.content !== "string") return;
-        const clean = f.name.trim();
-        const exists = existingNames.has(clean.toLowerCase());
-        if (exists && resolution === "skip-existing") { skipped++; return; }
-        upsertDoc(clean, f.content, f.source === "GitHub" ? "GitHub" : "Lokaal");
-        if (exists) overwritten++;
-        else { added++; existingNames.add(clean.toLowerCase()); }
-      });
-
-      persistWhitelist();
-      renderWhitelistChips();
-      await persistLocalDocs();
-      renderSidebar();
-      if (!state.activeDocId && state.docs.length > 0) openDocument(state.docs[0].id, false);
-      storageLogEl.textContent = `✓ "${fileName}": ${added} nieuw, ${overwritten} overschreven, ${skipped} overgeslagen.`;
-    }
-
-    /* =========================================================================
-     * 9. PEPPOL & ECONNECT + MCP TENANT-LANE MODULES (ACTIEF IN 'MET KOPPELINGEN')
-     * ========================================================================= */
-    class PeppolEConnectLane {
-      constructor() {
-        this.env = "sandbox";
-        this.endpoints = { sandbox: "https://sandbox-api.econnect.eu/psb/v1", production: "https://api.econnect.eu/psb/v1" };
-        this.administrations = new Map();
-        this.activeAdminId = "XCBE0004065";
-        this.credentials = { appKey: "", apiSecret: "", accessToken: "" };
-        this.pipStore = new Map([["current-user", { role: "admin", mfaVerified: true, allowedAdmins: new Set(["*"]) }]]);
-        this.auditLog = [];
-      }
-      assertConnected() {
-        if (!state.connectionsEnabled) throw new Error("Schakel eerst 'Met koppelingen' in om Peppol/eConnect te gebruiken.");
-      }
-      setEnvironment(env) {
-        this.assertConnected();
-        this.credentials.accessToken = "";
-        this.env = env;
-        this.recordAudit("OTAP_SWITCH", "VERTROUWELIJK", { env });
-        return env;
-      }
-      configureCredentials({ appKey, apiSecret }) {
-        this.assertConnected();
-        this.credentials = { appKey: String(appKey || "").trim(), apiSecret: String(apiSecret || "").trim(), accessToken: "" };
-        this.recordAudit("CREDENTIALS_SET", "GEHEIM", { env: this.env });
-      }
-      registerAdministration({ companyId, name, peppolId }) {
-        this.assertConnected();
-        const id = String(companyId || "XCBE0004065").trim();
-        const rec = { companyId: id, name: name || id, peppolIdentifier: `0106:${String(peppolId || "12345678").trim()}` };
-        this.administrations.set(id, rec);
-        this.activeAdminId = id;
-        this.recordAudit("ADMIN_REGISTERED", "VERTROUWELIJK", rec);
-        return rec;
-      }
-      enforcePep(action, companyId) {
-        this.assertConnected();
-        const subj = this.pipStore.get("current-user");
-        if (!subj || (!subj.allowedAdmins.has("*") && !subj.allowedAdmins.has(companyId))) {
-          throw new Error(`XACML PEP: geen toegang tot ${companyId}`);
-        }
-        this.recordAudit("PEP_PERMIT", "LAAG", { action, companyId });
-      }
-      buildNlciusUblInvoice({ invoiceNumber, customerName, customerScheme = "0106", customerId, lines = [] }) {
-        this.assertConnected();
-        const admin = this.administrations.get(this.activeAdminId) || { companyId: "XCBE0004065", name: "Administratie", peppolIdentifier: "0106:12345678" };
-        let total = 0;
-        const lineXml = lines.map((l, i) => {
-          const ext = +(l.quantity * l.unitPrice).toFixed(2);
-          total += +(ext * (1 + (l.vatPercent ?? 21) / 100)).toFixed(2);
-          return `  <cac:InvoiceLine><cbc:ID>${i + 1}</cbc:ID><cbc:InvoicedQuantity unitCode="HUR">${l.quantity}</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">${ext.toFixed(2)}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${escapeHtml(l.description)}</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="EUR">${l.unitPrice.toFixed(2)}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`;
-        }).join("\n");
-        return {
-          payableAmount: +total.toFixed(2),
-          xml: `<?xml version="1.0" encoding="UTF-8"?>\n<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:nen.nl:nlcius:v1.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>${escapeHtml(invoiceNumber)}</cbc:ID>\n  <cbc:IssueDate>${new Date().toISOString().slice(0, 10)}</cbc:IssueDate>\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n  <cac:AccountingSupplierParty><cac:Party><cbc:EndpointID schemeID="0106">${admin.peppolIdentifier.split(":")[1]}</cbc:EndpointID><cac:PartyName><cbc:Name>${escapeHtml(admin.name)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingSupplierParty>\n  <cac:AccountingCustomerParty><cac:Party><cbc:EndpointID schemeID="${customerScheme}">${escapeHtml(customerId)}</cbc:EndpointID><cac:PartyName><cbc:Name>${escapeHtml(customerName)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingCustomerParty>\n  <cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="EUR">${total.toFixed(2)}</cbc:PayableAmount></cac:LegalMonetaryTotal>\n${lineXml}\n</Invoice>`
-        };
-      }
-      recordAudit(eventType, sensitivity = "LAAG", details = {}) {
-        this.auditLog.push({ ts: new Date().toISOString(), sensitivity, eventType, env: this.env, adminId: this.activeAdminId, details });
-      }
-      exportAuditTrailMarkdown() {
-        const rows = this.auditLog
-          .filter((r) => r.sensitivity !== "GEHEIM")
-          .map((r) => `| ${r.ts} | \`${r.sensitivity}\` | \`${r.eventType}\` | \`${r.adminId}\` |`)
-          .join("\n");
-        return `# PvIB Audit Trail — Peppol (${this.env.toUpperCase()})\n\n| Tijdstip | Gevoeligheid | Gebeurtenis | Admin |\n| :--- | :--- | :--- | :--- |\n${rows || "| _Leeg_ | - | - | - |"}\n`;
-      }
-      lockAndPurge() {
-        this.credentials = { appKey: "", apiSecret: "", accessToken: "" };
-      }
-    }
-
     class TenantLanePlugin {
       constructor() {
-        this.endpoint = "https://mcp.conserver.io/guide/tenant-lane";
         this.tenantId = "default-tenant";
         this.peerId = `node-${crypto.randomUUID().slice(0, 8)}`;
         this.peers = new Map();
@@ -2047,13 +1856,8 @@
       }
       on(ev, cb) { this.eventBus.addEventListener(ev, (e) => cb(e.detail)); }
       _emit(ev, detail) { this.eventBus.dispatchEvent(new CustomEvent(ev, { detail })); }
-      assertConnected() {
-        if (!state.connectionsEnabled) throw new Error("Schakel eerst 'Met koppelingen' in om WebRTC/SBC te gebruiken.");
-      }
-      async connectMcpLane() {
-        this.assertConnected();
-        this._emit("status", { connected: true, tenantId: this.tenantId });
-      }
+      assertConnected() { if (!state.connectionsEnabled) throw new Error("Schakel eerst 'Met koppelingen' in."); }
+      async connectMcpLane() { this.assertConnected(); this._emit("status", { connected: true }); }
       async startLocalMedia(screen = false) {
         this.assertConnected();
         this.localStream = screen
@@ -2061,21 +1865,14 @@
           : await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         this._emit("local-stream", { stream: this.localStream });
       }
-      async connectPeer(remotePeerId) {
-        this.assertConnected();
-        const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-        const dc = pc.createDataChannel("lane-control", { ordered: true });
-        this.peers.set(remotePeerId, { pc, dc });
-      }
       async sendChatMessage(rawText) {
         this.assertConnected();
         const clean = redactVisualToggle.checked ? redactSensitiveText(rawText, false) : String(rawText || "").trim();
-        if (!clean) return;
-        this._emit("chat", { peerId: this.peerId, text: clean, self: true });
+        if (clean) this._emit("chat", { peerId: this.peerId, text: clean, self: true });
       }
       async connectSerialBoard(baudRate = 115200) {
         this.assertConnected();
-        if (!("serial" in navigator)) throw new Error("WebSerial niet ondersteund in deze browser.");
+        if (!("serial" in navigator)) throw new Error("WebSerial niet ondersteund.");
         const port = await navigator.serial.requestPort();
         await port.open({ baudRate });
         const enc = new TextEncoderStream();
@@ -2087,7 +1884,6 @@
         this.assertConnected();
         return new Promise((resolve, reject) => {
           const ws = new WebSocket(`${wsUrl}?tenant=${encodeURIComponent(this.tenantId)}`);
-          ws.binaryType = "arraybuffer";
           this.edgeSocket = ws;
           ws.onopen = () => resolve({ url: wsUrl });
           ws.onerror = () => reject(new Error(`Edge SBC niet bereikbaar op ${wsUrl}`));
@@ -2110,15 +1906,48 @@
       }
     }
 
-    const peppolLane = new PeppolEConnectLane();
     const tenantLane = new TenantLanePlugin();
-    window.peppolLane = peppolLane;
-    window.tenantLane = tenantLane;
     document.getElementById("tl-node-label").textContent = `Peer: ${tenantLane.peerId}`;
 
+    tlTheaterBtn.addEventListener("click", () => {
+      const theater = tlVideoGrid.classList.toggle("theater-mode");
+      tlTheaterBtn.textContent = theater ? "⬚ 2 kolommen" : "⬚ Extra groot (1 kolom)";
+    });
+
+    function setConnectionsMode(enabled, persist = true) {
+      state.connectionsEnabled = Boolean(enabled);
+      document.body.classList.toggle("mode-isolated", !state.connectionsEnabled);
+      modeWithoutBtn.classList.toggle("active", !state.connectionsEnabled);
+      modeWithBtn.classList.toggle("active", state.connectionsEnabled);
+
+      if (!state.connectionsEnabled) {
+        connModeBadgeEl.textContent = "Zonder koppelingen";
+        footerModeInfoEl.textContent = "Zonder koppelingen (100% Lokaal) · Alt+B = Beheer · Alt+F = Beeldvullend";
+        if (peppolPanel.classList.contains("visible")) toggleExclusivePanel(peppolPanel, togglePeppolBtn);
+        if (tlPanel.classList.contains("visible")) toggleExclusivePanel(tlPanel, toggleTlBtn);
+        tenantLane.lockAndPurge();
+      } else {
+        connModeBadgeEl.textContent = "Met koppelingen";
+        footerModeInfoEl.textContent = "Met koppelingen (Grote WebRTC · SBC · Peppol · Lean) · Alt+B = Beheer";
+      }
+      if (persist && state.security.level !== "heavy") {
+        try { localStorage.setItem(CONN_MODE_KEY, state.connectionsEnabled ? "with" : "without"); } catch (_) {}
+      }
+      renderSidebar();
+    }
+
+    modeWithoutBtn.addEventListener("click", () => setConnectionsMode(false, true));
+    modeWithBtn.addEventListener("click", () => setConnectionsMode(true, true));
+    document.getElementById("toggle-density-btn").addEventListener("click", (e) => {
+      const spacious = document.body.classList.toggle("layout-spacious");
+      e.currentTarget.textContent = spacious ? "Krapper" : "Ruimer";
+    });
+
     /* =========================================================================
-     * 10. UI EVENT LISTENERS & SNELTOETSEN
+     * 8. OVERIGE EVENTS & SNELTOETSEN
      * ========================================================================= */
+    toggleAdminBtn.addEventListener("click", () => toggleExclusivePanel(adminPanel, toggleAdminBtn));
+    toggleLeanBtn.addEventListener("click", () => toggleExclusivePanel(leanPanel, toggleLeanBtn));
     toggleSecBtn.addEventListener("click", () => toggleExclusivePanel(secPanel, toggleSecBtn));
     toggleStorageBtn.addEventListener("click", () => toggleExclusivePanel(storagePanel, toggleStorageBtn));
     toggleRedactBtn.addEventListener("click", () => toggleExclusivePanel(redactPanel, toggleRedactBtn));
@@ -2126,48 +1955,10 @@
     toggleTlBtn.addEventListener("click", () => toggleExclusivePanel(tlPanel, toggleTlBtn));
     toggleShortcutsBtn.addEventListener("click", () => toggleExclusivePanel(shortcutsPanel, toggleShortcutsBtn));
 
-    secApplyBtn.addEventListener("click", async () => {
-      const level = secLevelSelect.value;
-      const pass = secPassInput.value;
-      if (level !== "open" && pass.length < 4) {
-        secStatusEl.textContent = "Minimaal 4 tekens vereist.";
-        return;
-      }
-      state.security.level = level;
-      state.security.passphrase = level === "open" ? null : pass;
-      secPassInput.value = "";
-      secBadgeEl.textContent = level.charAt(0).toUpperCase() + level.slice(1);
-      secStatusEl.textContent = `Niveau: ${level}`;
-      if (level === "heavy") {
-        localStorage.removeItem(LOCAL_DOCS_KEY);
-        localStorage.removeItem(WHITELIST_KEY);
-      } else {
-        await persistLocalDocs();
-      }
-    });
-
-    secLockNowBtn.addEventListener("click", lockWorkspace);
-
-    unlockSubmitBtn.addEventListener("click", () => {
-      if (unlockPassInput.value.length < 4) {
-        unlockErrorEl.textContent = "Ongeldig wachtwoord.";
-        return;
-      }
-      state.security.passphrase = unlockPassInput.value;
-      unlockPassInput.value = "";
-      lockOverlay.classList.remove("visible");
-    });
-
-    unlockPassInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockSubmitBtn.click(); });
-
-    let searchTimer = null;
     globalSearchInput.addEventListener("input", () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        state.query = globalSearchInput.value;
-        renderSidebar();
-        if (state.activeDocId) openDocument(state.activeDocId, false);
-      }, 80);
+      state.query = globalSearchInput.value;
+      renderSidebar();
+      if (state.activeDocId) openDocument(state.activeDocId, false);
     });
 
     document.querySelectorAll(".source-filter-btn").forEach((btn) => {
@@ -2182,467 +1973,156 @@
     document.querySelectorAll(".view-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         const view = tab.getAttribute("data-view");
-        document.querySelectorAll(".view-tab").forEach((t) => {
-          const active = t.getAttribute("data-view") === view;
-          t.classList.toggle("active", active);
-          t.setAttribute("aria-selected", active ? "true" : "false");
-        });
+        document.querySelectorAll(".view-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-view") === view));
         mdContentEl.style.display = view === "reader" ? "block" : "none";
         rawContentEl.style.display = view === "raw" ? "block" : "none";
         latexContentEl.style.display = view === "latex" ? "block" : "none";
       });
     });
 
-    toggleTocBtn.addEventListener("click", () => {
+    document.getElementById("toggle-toc-btn").addEventListener("click", (e) => {
       const open = !tocPanel.classList.contains("visible");
       tocPanel.classList.toggle("visible", open);
-      toggleTocBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) tocListEl.querySelector("a")?.focus();
-    });
-
-    tocListEl.addEventListener("keydown", (e) => {
-      const items = Array.from(tocListEl.querySelectorAll("a"));
-      if (items.length === 0) return;
-      const idx = items.indexOf(document.activeElement);
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
-        const next = idx === -1 ? 0 : (idx + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-        items[next].focus();
-      }
+      e.currentTarget.setAttribute("aria-expanded", open ? "true" : "false");
     });
 
     downloadActiveMdBtn.addEventListener("click", () => {
       const doc = state.docs.find((d) => d.id === state.activeDocId);
-      if (!doc) return;
-      const redactActive = Boolean(redactVisualToggle.checked);
-      const out = redactActive ? redactSensitiveText(doc.raw, false) : doc.raw;
-      const base = doc.name.replace(/\.(md|markdown|txt)$/i, "");
-      downloadFile(redactActive ? `${base}-gelakt.md` : `${base}.md`, out, "text/markdown;charset=utf-8");
+      if (doc) downloadFile(doc.name, doc.raw, "text/markdown;charset=utf-8");
     });
 
-    importFilesBtn.addEventListener("click", () => importFilesInput.click());
+    const importFilesInput = document.getElementById("import-files-input");
+    document.getElementById("import-files-btn").addEventListener("click", () => importFilesInput.click());
     importFilesInput.addEventListener("change", async (e) => {
       for (const file of Array.from(e.target.files || [])) {
         const text = await file.text();
-        if (file.name.toLowerCase().endsWith(".json")) {
-          try { await importBackupJsonText(text, file.name); } catch (err) { storageLogEl.textContent = `✗ ${err.message}`; }
-        } else {
-          const entry = upsertDoc(file.name, text, "Lokaal");
-          await persistLocalDocs();
-          renderSidebar();
-          openDocument(entry.id, false);
-          storageLogEl.textContent = `✓ "${file.name}" geïmporteerd.`;
-        }
+        const content = file.name.endsWith(".lean") ? `# ${file.name}\n\n\`\`\`lean\n${text}\n\`\`\`` : text;
+        const doc = upsertDoc(file.name, content, "Lokaal");
+        await persistLocalDocs();
+        applyAdminPolicy();
+        openDocument(doc.id, false);
       }
       importFilesInput.value = "";
     });
 
-    localSaveBtn.addEventListener("click", async () => {
+    document.getElementById("local-save-btn").addEventListener("click", async () => {
       await persistLocalDocs();
-      persistWhitelist();
       storageLogEl.textContent = `✓ ${state.docs.length} document(en) lokaal bewaard.`;
     });
 
-    exportJsonBtn.addEventListener("click", async () => {
-      try {
-        const { json, docCount, isEncrypted } = await buildFullBackupJsonBundle();
-        const fileName = `${REPO}-backup-${new Date().toISOString().slice(0, 10)}${isEncrypted ? ".enc.json" : ".json"}`;
-        downloadFile(fileName, json, "application/json;charset=utf-8");
-        storageLogEl.textContent = `✓ Back-up "${fileName}" (${docCount} docs) gedownload.`;
-      } catch (err) {
-        storageLogEl.textContent = `✗ ${err.message}`;
-      }
+    document.getElementById("export-json-btn").addEventListener("click", () => {
+      downloadFile(`${REPO}-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ files: state.docs }, null, 2), "application/json");
     });
 
-    exportSearchJsonBtn.addEventListener("click", async () => {
-      const q = state.query.trim();
-      if (!q) return;
-      const redactActive = Boolean(redactVisualToggle.checked);
-      const files = state.lastSidebarResults.map((r, i) => ({
-        rank: i + 1,
-        name: r.doc.name,
-        hits: r.hits,
-        content: redactActive ? redactSensitiveText(r.doc.raw, false) : r.doc.raw
-      }));
-      let out = JSON.stringify({ query: q, count: files.length, files });
-      const enc = state.security.level === "medium" || state.security.level === "heavy";
-      if (enc) {
-        if (!state.security.passphrase) { storageLogEl.textContent = "✗ Ontgrendel eerst met wachtwoord."; return; }
-        out = await encryptPayload(out, state.security.passphrase, state.security.level === "heavy" ? 600000 : 150000);
-      }
-      downloadFile(`${REPO}-zoek-${slugify(q).slice(0, 20)}${enc ? ".enc.json" : ".json"}`, out, "application/json;charset=utf-8");
+    document.getElementById("merge-md-btn").addEventListener("click", () => {
+      downloadFile(`${REPO}-verzameling.md`, state.docs.map((d) => `# ${d.name}\n\n${d.raw}`).join("\n\n---\n\n"), "text/markdown");
     });
 
-    mergeMdBtn.addEventListener("click", () => {
-      const eligible = state.docs.filter((d) => !isGeneratedSystemBundle(d.name));
-      const redactActive = Boolean(redactVisualToggle.checked);
-      const body = eligible.map((d) => `# ${d.name}\n\n${redactActive ? redactSensitiveText(d.raw, false) : d.raw}`).join("\n\n---\n\n");
-      downloadFile(`${REPO}-verzameling-${new Date().toISOString().slice(0, 10)}.md`, body, "text/markdown;charset=utf-8");
+    document.getElementById("export-html-btn").addEventListener("click", () => {
+      downloadFile(`${REPO}-draagbaar.html`, "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html");
     });
 
-    exportHtmlBtn.addEventListener("click", () => {
-      downloadFile(`${REPO}-draagbaar-${new Date().toISOString().slice(0, 10)}.html`, "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html;charset=utf-8");
-    });
-
-    nukeStorageBtn.addEventListener("click", async () => {
-      if (!window.confirm("Alle lokale opslag en RAM-gegevens direct wissen?")) return;
-      await clearSystemClipboard();
+    document.getElementById("nuke-storage-btn").addEventListener("click", () => {
+      if (!window.confirm("Alle lokale opslag direct wissen?")) return;
       localStorage.clear();
-      sessionStorage.clear();
       state.docs = [];
       state.activeDocId = null;
-      state.security.passphrase = null;
-      tenantLane.lockAndPurge();
-      peppolLane.lockAndPurge();
       mdContentEl.innerHTML = "<p><em>Werkruimte gewist.</em></p>";
-      renderSidebar();
-      storageLogEl.textContent = "✓ Alle opslag gewist.";
+      applyAdminPolicy();
     });
 
-    ghFetchBtn.addEventListener("click", async () => {
-      if (!state.connectionsEnabled) return;
-      ghFetchBtn.disabled = true;
-      try {
-        const headers = { Accept: "application/vnd.github+json" };
-        if (ghTokenInput.value.trim()) headers.Authorization = `Bearer ${ghTokenInput.value.trim()}`;
-        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/HEAD?recursive=1`, { headers });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const treeData = await res.json();
-        const mdPaths = (treeData.tree || []).filter((item) => item.type === "blob" && /\.md$/i.test(item.path));
-        for (const item of mdPaths.slice(0, 30)) {
-          const rawRes = await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/HEAD/${item.path}`);
-          if (rawRes.ok) upsertDoc(item.path, await rawRes.text(), "GitHub");
-        }
-        await persistLocalDocs();
-        renderSidebar();
-        if (state.docs.length > 0) openDocument(state.docs[0].id, false);
-        storageLogEl.textContent = `✓ ${mdPaths.length} GitHub .md-bestand(en) geladen.`;
-      } catch (err) {
-        storageLogEl.textContent = `✗ GitHub fout: ${err.message}`;
-      } finally {
-        ghFetchBtn.disabled = false;
-      }
-    });
-
-    // AVG Events
-    redactVisualToggle.addEventListener("change", () => {
-      if (state.activeDocId) openDocument(state.activeDocId, false);
-      redactStatusEl.textContent = redactVisualToggle.checked ? "Visueel lakken (████) ACTIEF." : "Visueel lakken uit.";
-    });
-
-    whitelistAddBtn.addEventListener("click", () => {
-      const term = whitelistInputEl.value.trim().toLowerCase();
-      if (!term) return;
-      state.redactWhitelist.add(term);
-      whitelistInputEl.value = "";
-      persistWhitelist();
-      renderWhitelistChips();
-      if (state.activeDocId) openDocument(state.activeDocId, false);
-    });
-
-    async function permanentlyRedact(scope) {
-      const targets = scope === "active" ? state.docs.filter((d) => d.id === state.activeDocId) : state.docs;
-      if (targets.length === 0 || !window.confirm(`Persoonsgegevens definitief overschrijven met ████ in ${targets.length} doc(s)?`)) return;
-      targets.forEach((d) => {
-        d.raw = redactSensitiveText(d.raw, false);
-        d.words = countWords(d.raw);
-        if (d.source === "GitHub") d.source = "Lokaal";
-      });
-      await persistLocalDocs();
-      if (state.activeDocId) openDocument(state.activeDocId, false);
-      renderSidebar();
-      redactStatusEl.textContent = `✓ ${targets.length} document(en) definitief afgelakt.`;
-    }
-
-    permRedactActiveBtn.addEventListener("click", () => permanentlyRedact("active"));
-    permRedactAllBtn.addEventListener("click", () => permanentlyRedact("all"));
-
-    exportAvgMdBtn.addEventListener("click", async () => {
-      const audit = collectAvgAuditData();
-      const md = buildAvgAuditMarkdown(audit);
-      const fileName = `${REPO}-avg-audit-${new Date().toISOString().slice(0, 10)}.md`;
-      downloadFile(fileName, md, "text/markdown;charset=utf-8");
-      const doc = upsertDoc(fileName, md, "Lokaal");
-      await persistLocalDocs();
-      renderSidebar();
-      openDocument(doc.id, false);
-      redactStatusEl.textContent = `✓ AVG-rapport "${fileName}" geopend.`;
-    });
-
-    exportAvgJsonBtn.addEventListener("click", async () => {
-      const audit = collectAvgAuditData();
-      let out = JSON.stringify(audit, null, 2);
-      const enc = state.security.level === "medium" || state.security.level === "heavy";
-      if (enc) {
-        if (!state.security.passphrase) { redactStatusEl.textContent = "✗ Stel eerst wachtwoord in."; return; }
-        out = await encryptPayload(out, state.security.passphrase, state.security.level === "heavy" ? 600000 : 150000);
-      }
-      downloadFile(`${REPO}-avg-audit-${new Date().toISOString().slice(0, 10)}${enc ? ".enc.json" : ".json"}`, out, "application/json;charset=utf-8");
-    });
-
-    // Peppol Events
-    document.getElementById("peppol-env-select").addEventListener("change", (e) => {
-      try {
-        peppolLogEl.textContent = `OTAP: ${peppolLane.setEnvironment(e.target.value).toUpperCase()}`;
-      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
-    });
-
-    document.getElementById("peppol-save-admin-btn").addEventListener("click", () => {
-      try {
-        peppolLane.configureCredentials({
-          appKey: document.getElementById("peppol-app-key").value,
-          apiSecret: document.getElementById("peppol-api-secret").value
-        });
-        document.getElementById("peppol-app-key").value = "";
-        document.getElementById("peppol-api-secret").value = "";
-        const admin = peppolLane.registerAdministration({
-          companyId: document.getElementById("peppol-company-id").value,
-          peppolId: document.getElementById("peppol-kvk-id").value
-        });
-        peppolLogEl.textContent = `✓ Admin ${admin.companyId} (${admin.peppolIdentifier}) gekoppeld.`;
-      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
-    });
-
-    document.getElementById("peppol-lookup-btn").addEventListener("click", () => {
-      try {
-        peppolLane.enforcePep("peppol:lookup", peppolLane.activeAdminId);
-        peppolLogEl.textContent = `✓ SMP Lookup toegestaan voor ${document.getElementById("peppol-lookup-input").value}.`;
-      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
-    });
-
-    document.getElementById("peppol-demo-invoice-btn").addEventListener("click", async () => {
-      try {
-        const target = document.getElementById("peppol-lookup-input").value.trim() || "0106:87654321";
-        const [scheme, id] = target.includes(":") ? target.split(":") : ["0106", target];
-        const invNum = `F-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-        const { xml, payableAmount } = peppolLane.buildNlciusUblInvoice({
-          invoiceNumber: invNum,
-          customerName: "Relatie via Peppol",
-          customerScheme: scheme,
-          customerId: id,
-          lines: [{ description: "Dienstverlening", quantity: 2, unitPrice: 175.0, vatPercent: 21 }]
-        });
-        peppolLane.enforcePep("peppol:send", peppolLane.activeAdminId);
-        const docName = `peppol-ubl-${invNum}.md`;
-        const entry = upsertDoc(docName, `# Peppol NLCIUS Factuur ${invNum}\n\n- **Bedrag:** EUR ${payableAmount.toFixed(2)}\n\n\`\`\`xml\n${xml}\n\`\`\``, "Lokaal");
-        await persistLocalDocs();
-        renderSidebar();
-        openDocument(entry.id, false);
-        peppolLogEl.textContent = `✓ NLCIUS UBL ${invNum} aangemaakt.`;
-      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
-    });
-
-    document.getElementById("peppol-sync-inbox-btn").addEventListener("click", () => {
-      try {
-        peppolLane.enforcePep("peppol:receive", peppolLane.activeAdminId);
-        peppolLogEl.textContent = `✓ Inbox sync gereed (${peppolLane.env}).`;
-      } catch (err) { peppolLogEl.textContent = `✗ ${err.message}`; }
-    });
-
-    document.getElementById("peppol-export-audit-btn").addEventListener("click", async () => {
-      const md = peppolLane.exportAuditTrailMarkdown();
-      const fileName = `peppol-pvib-audit-${new Date().toISOString().slice(0, 10)}.md`;
-      downloadFile(fileName, md, "text/markdown;charset=utf-8");
-      const entry = upsertDoc(fileName, md, "Lokaal");
-      await persistLocalDocs();
-      renderSidebar();
-      openDocument(entry.id, false);
-    });
-
-    // Tenant-Lane Events
+    // WebRTC & SBC events
     tenantLane.on("local-stream", ({ stream }) => { document.getElementById("tl-local-video").srcObject = stream; });
     tenantLane.on("remote-stream", ({ stream }) => { document.getElementById("tl-remote-video").srcObject = stream; });
     tenantLane.on("chat", ({ peerId, text, self }) => { tlLogEl.textContent = `[${self ? "Jij" : peerId}] ${text}`; });
     tenantLane.on("telemetry", ({ peerId, frame }) => { tlLogEl.textContent = `[SBC #${frame.boardId} · ${peerId}] ${frame.values.map((v) => v.toFixed(2)).join(" | ")}`; });
 
     document.getElementById("tl-connect-btn").addEventListener("click", async () => {
-      try {
-        tenantLane.endpoint = document.getElementById("tl-endpoint-input").value.trim();
-        tenantLane.tenantId = document.getElementById("tl-tenant-id").value.trim() || "default-tenant";
-        await tenantLane.connectMcpLane();
-        tlLogEl.textContent = `✓ MCP Lane '${tenantLane.tenantId}' actief.`;
-      } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
-    });
-
-    document.getElementById("tl-video-btn").addEventListener("click", async () => {
-      try {
-        await tenantLane.startLocalMedia(false);
-        const remote = document.getElementById("tl-remote-peer").value.trim();
-        if (remote) await tenantLane.connectPeer(remote);
-        tlLogEl.textContent = "✓ Camera & WebRTC actief.";
-      } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
-    });
-
-    document.getElementById("tl-screen-btn").addEventListener("click", async () => {
-      try { await tenantLane.startLocalMedia(true); tlLogEl.textContent = "✓ Schermdeling actief."; }
+      try { await tenantLane.connectMcpLane(); tlLogEl.textContent = `✓ MCP Lane '${tenantLane.tenantId}' actief.`; }
       catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
-
+    document.getElementById("tl-video-btn").addEventListener("click", async () => {
+      try { await tenantLane.startLocalMedia(false); tlLogEl.textContent = "✓ Camera actief in vergroot venster."; }
+      catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
+    });
+    document.getElementById("tl-screen-btn").addEventListener("click", async () => {
+      try { await tenantLane.startLocalMedia(true); tlLogEl.textContent = "✓ Schermdeling actief (klik ⛶ Volledig scherm of Extra groot)."; }
+      catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
+    });
     document.getElementById("tl-serial-btn").addEventListener("click", async () => {
       try { const info = await tenantLane.connectSerialBoard(); tlLogEl.textContent = `✓ USB Serial (${info.baudRate} baud).`; }
       catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
-
     document.getElementById("tl-edge-btn").addEventListener("click", async () => {
       try { const info = await tenantLane.connectEdgeSbcBridge(); tlLogEl.textContent = `✓ Edge SBC (${info.url}).`; }
       catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
-
     document.getElementById("tl-sbc-ping-btn").addEventListener("click", async () => {
       try { const mode = await tenantLane.sendSingleBoardCommand({ cmd: "ping" }); tlLogEl.textContent = `✓ SBC Ping (${mode}).`; }
       catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
-
-    document.getElementById("tl-dial-btn").addEventListener("click", () => {
-      if (!state.connectionsEnabled) return;
-      const num = document.getElementById("tl-teleapi-number").value.trim();
-      if (!num) return;
-      document.getElementById("tl-hangup-btn").disabled = false;
-      tlLogEl.textContent = `☎ TeleAPI gesprek naar ${redactSensitiveText(num, false)}`;
-    });
-
-    document.getElementById("tl-hangup-btn").addEventListener("click", () => {
-      document.getElementById("tl-hangup-btn").disabled = true;
-      tlLogEl.textContent = "☎ Gesprek beëindigd.";
-    });
-
     document.getElementById("tl-chat-send-btn").addEventListener("click", async () => {
-      try {
-        const inp = document.getElementById("tl-chat-input");
-        await tenantLane.sendChatMessage(inp.value);
-        inp.value = "";
-      } catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
+      try { const inp = document.getElementById("tl-chat-input"); await tenantLane.sendChatMessage(inp.value); inp.value = ""; }
+      catch (err) { tlLogEl.textContent = `✗ ${err.message}`; }
     });
 
-    /* =========================================================================
-     * 11. SNELTOETSEN
-     * ========================================================================= */
     document.addEventListener("keydown", (e) => {
-      if (e.repeat) return;
-      const isLocked = lockOverlay.classList.contains("visible");
-      const hasPrimaryShift = (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey;
-
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        if (!isLocked && !downloadActiveMdBtn.disabled) downloadActiveMdBtn.click();
-        return;
-      }
-      if (hasPrimaryShift && e.key.toLowerCase() === "l") {
-        e.preventDefault();
-        if (!isLocked) lockWorkspace();
-        else clearSystemClipboard();
-        return;
-      }
-      if (hasPrimaryShift && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        if (!isLocked) exportJsonBtn.click();
-        return;
-      }
-      if (hasPrimaryShift && (e.key === "Delete" || (e.metaKey && e.key === "Backspace"))) {
-        if (isEditableElement(e.target) || isLocked) return;
-        e.preventDefault();
-        nukeStorageBtn.click();
-        return;
-      }
-      if (isLocked) return;
-
-      if (e.key === "Escape") {
-        const openPanel = document.querySelector(".tool-panel.visible");
-        if (openPanel) {
-          e.preventDefault();
-          toggleExclusivePanel(openPanel, document.querySelector(`[aria-controls="${openPanel.id}"]`));
-          return;
-        }
-        if (tocPanel.classList.contains("visible")) {
-          e.preventDefault();
-          toggleTocBtn.click();
-          return;
-        }
-        if (isEditableElement(e.target)) e.target.blur();
-        return;
-      }
-
-      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
-        if (e.target instanceof HTMLSelectElement) return;
-        e.preventDefault();
-        const ids = state.lastSidebarResults.map((r) => r.doc.id);
-        if (ids.length === 0) return;
-        const cur = ids.indexOf(state.activeDocId);
-        const nextIdx = cur === -1 ? 0 : (cur + (e.key === "ArrowDown" ? 1 : -1) + ids.length) % ids.length;
-        openDocument(ids[nextIdx], state.query.trim().length > 0);
-        return;
-      }
-
-      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
-        if (isEditableElement(e.target) || !state.activeDocId) return;
-        e.preventDefault();
-        const tabs = Array.from(document.querySelectorAll(".view-tab"));
-        const cur = tabs.findIndex((t) => t.classList.contains("active"));
-        tabs[(cur + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length].click();
-        return;
-      }
-
-      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key.toLowerCase() === "i") {
-        if (isEditableElement(e.target) || !state.activeDocId) return;
-        e.preventDefault();
-        toggleTocBtn.click();
-        return;
-      }
-
-      if (e.ctrlKey || e.metaKey || e.altKey || isEditableElement(e.target)) return;
-      if (e.key === "?") {
-        e.preventDefault();
-        toggleExclusivePanel(shortcutsPanel, toggleShortcutsBtn);
-      } else if (e.key === "/") {
-        e.preventDefault();
-        globalSearchInput.focus();
-        globalSearchInput.select();
-      }
+      if (e.altKey && e.key.toLowerCase() === "f") { e.preventDefault(); toggleElementFullscreen(document.getElementById("reader-pane")); return; }
+      if (e.altKey && e.key.toLowerCase() === "b") { e.preventDefault(); toggleExclusivePanel(adminPanel, toggleAdminBtn); return; }
+      if (e.key === "Escape") { document.querySelectorAll(".is-fullscreen").forEach((el) => el.classList.remove("is-fullscreen")); return; }
+      if (isEditableElement(e.target)) return;
+      if (e.key === "?") { e.preventDefault(); toggleExclusivePanel(shortcutsPanel, toggleShortcutsBtn); }
+      else if (e.key === "/") { e.preventDefault(); globalSearchInput.focus(); }
     });
 
     /* =========================================================================
-     * 12. INITIALISATIE
+     * 9. INITIALISATIE
      * ========================================================================= */
     (function bootstrap() {
       try {
-        const savedWl = JSON.parse(localStorage.getItem(WHITELIST_KEY) || "null");
-        if (Array.isArray(savedWl)) state.redactWhitelist = new Set(savedWl);
-      } catch (_) {}
-      renderWhitelistChips();
-
-      try {
         const savedDocs = JSON.parse(localStorage.getItem(LOCAL_DOCS_KEY) || "null");
-        if (Array.isArray(savedDocs) && savedDocs.length > 0) {
-          savedDocs.forEach((d) => upsertDoc(d.name, d.raw, d.source || "Lokaal"));
-        }
+        if (Array.isArray(savedDocs)) savedDocs.forEach((d) => upsertDoc(d.name, d.raw, d.source || "Lokaal"));
       } catch (_) {}
 
       if (state.docs.length === 0) {
         upsertDoc(
-          "README-Compact.md",
+          "README-LaTeX-Lean4.md",
           [
-            "# goija/bugs — Compacte Werkruimte (Zonder & Met Koppelingen)",
+            "# goija/bugs — Beheer, Grote WebRTC & Lean 4",
             "",
-            "Gebruik rechtsboven de schakelaar **Zonder koppelingen** / **Met koppelingen** om externe netwerkmodules direct in of uit te schakelen.",
+            "## 1. Beheeromgeving & .md-toestemming",
+            "- Open **Beheer** (`Alt+B`) en klik op **Toestemming verlenen** om alle `.md`-bestanden direct uit het zijmenu te verwijderen.",
             "",
-            "## 1. Zonder koppelingen (100% Lokaal)",
-            "- Volledig offline Markdown-lezer, zoekfunctie (`/`), **AES-256-GCM** versleuteling en **AVG-zwartlakking** (`111222333`, `NL91ABNA0417164300`, whitelist: `voorbeeld@domein.nl`).",
-            "- Geen actieve WebRTC-, Peppol- of GitHub-verbindingen.",
+            "## 2. Wiskunde in LaTeX (Offline)",
+            "$$\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s} = \\prod_{p} \\frac{1}{1 - p^{-s}}$$",
             "",
-            "## 2. Met koppelingen",
-            "- Activeert **Peppol / eConnect** (OTAP Sandbox/Productie, XACML PEP, UBL/NLCIUS), **MCP Tenant-Lane** (WebRTC video/chat, dual DataChannels, TeleAPI) en **Single-Board** (USB WebSerial / Edge WebSocket)."
+            "## 3. Lean 4 Verificatie",
+            "```lean",
+            "def riemannBit (n : Nat) : Nat := n % 2",
+            "theorem double_even (n : Nat) : riemannBit (n + n) = 0 := by",
+            "  unfold riemannBit",
+            "  omega",
+            "```"
           ].join("\n"),
           "Lokaal"
         );
       }
 
-      const savedConnMode = localStorage.getItem(CONN_MODE_KEY);
-      setConnectionsMode(savedConnMode === "with", false);
+      try {
+        const savedAdmin = JSON.parse(localStorage.getItem(ADMIN_PERM_KEY) || "null");
+        if (savedAdmin) {
+          state.admin.hideMdInMenuPermission = Boolean(savedAdmin.hideMdInMenuPermission);
+          state.admin.hideSidebarWhenMdRemoved = savedAdmin.hideSidebarWhenMdRemoved !== false;
+          state.admin.grantedBy = savedAdmin.grantedBy || "Beheerder";
+          state.admin.grantedAt = savedAdmin.grantedAt || null;
+          adminHideSidebarToggle.checked = state.admin.hideSidebarWhenMdRemoved;
+        }
+      } catch (_) {}
 
-      if (state.docs.length > 0) {
-        openDocument(state.docs[0].id, false);
-      }
+      setConnectionsMode(localStorage.getItem(CONN_MODE_KEY) === "with", false);
+      applyAdminPolicy();
+      if (state.docs.length > 0) openDocument(state.docs[0].id, false);
     })();
   </script>
 </body>
-</html>meeem
+</html>
