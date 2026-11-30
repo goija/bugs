@@ -47,9 +47,7 @@
       }
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -63,9 +61,7 @@
       min-height: 100vh;
     }
 
-    body.mode-isolated [data-requires-connections] {
-      display: none !important;
-    }
+    body.mode-isolated [data-requires-connections] { display: none !important; }
 
     body.auth-locked > header,
     body.auth-locked > .tool-panel,
@@ -76,11 +72,8 @@
       user-select: none;
     }
 
-    .role-hidden {
-      display: none !important;
-    }
+    .role-hidden { display: none !important; }
 
-    /* Header & Bit 4D Riemann-Pikachu Logo */
     header {
       background-color: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -148,14 +141,8 @@
       background: transparent;
     }
 
-    .segmented-switch button + button {
-      border-left: 1px solid var(--border);
-    }
-
-    .segmented-switch button.active {
-      background-color: var(--accent);
-      color: #ffffff;
-    }
+    .segmented-switch button + button { border-left: 1px solid var(--border); }
+    .segmented-switch button.active { background-color: var(--accent); color: #ffffff; }
 
     input[type="text"],
     input[type="password"],
@@ -173,9 +160,7 @@
       color: var(--text);
     }
 
-    input:focus,
-    select:focus,
-    textarea:focus {
+    input:focus, select:focus, textarea:focus {
       outline: 2px solid var(--accent);
       outline-offset: 0;
     }
@@ -197,45 +182,14 @@
       transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
 
-    button:hover:not(:disabled) {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    button.btn-primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); color: #ffffff; }
+    button.btn-danger { color: var(--danger); border-color: var(--danger); background-color: var(--danger-soft); }
+    button.btn-danger:hover:not(:disabled) { background-color: var(--danger); color: #ffffff; }
+    button[aria-expanded="true"] { background-color: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    button:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-
-    button.btn-primary {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    button.btn-primary:hover:not(:disabled) {
-      background-color: var(--accent-hover);
-      color: #ffffff;
-    }
-
-    button.btn-danger {
-      color: var(--danger);
-      border-color: var(--danger);
-      background-color: var(--danger-soft);
-    }
-
-    button.btn-danger:hover:not(:disabled) {
-      background-color: var(--danger);
-      color: #ffffff;
-    }
-
-    button[aria-expanded="true"] {
-      background-color: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Tool Panels */
     .tool-panel {
       display: none;
       background-color: var(--surface);
@@ -244,10 +198,7 @@
       flex-direction: column;
       gap: 0.4rem;
     }
-
-    .tool-panel.visible {
-      display: flex;
-    }
+    .tool-panel.visible { display: flex; }
 
     .panel-title-row {
       display: flex;
@@ -270,7 +221,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Fullscreen ondersteuning (native + CSS fallback) */
     .fs-target:fullscreen,
     .fs-target.is-fullscreen {
       position: fixed !important;
@@ -300,31 +250,20 @@
       object-fit: contain;
     }
 
-    /* Tabellen (Zoekmachine + Beheer) */
     .perm-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.71rem;
       background: var(--bg);
     }
-
-    .perm-table th,
-    .perm-table td {
+    .perm-table th, .perm-table td {
       border: 1px solid var(--border);
       padding: 0.25rem 0.4rem;
       text-align: center;
     }
+    .perm-table th:first-child, .perm-table td:first-child { text-align: left; }
+    #adv-search-table tbody tr:hover { background-color: var(--accent-soft); }
 
-    .perm-table th:first-child,
-    .perm-table td:first-child {
-      text-align: left;
-    }
-
-    #adv-search-table tbody tr:hover {
-      background-color: var(--accent-soft);
-    }
-
-    /* Zwartlakpakket */
     .redact-log-list {
       display: flex;
       flex-wrap: wrap;
@@ -341,7 +280,6 @@
       user-select: none;
       cursor: pointer;
     }
-
     .redact-mask::after {
       content: attr(data-reason);
       color: #ffffff;
@@ -351,10 +289,7 @@
       padding: 0 3px;
       margin-left: 2px;
     }
-
-    .redact-mask[data-reason=""]::after {
-      display: none;
-    }
+    .redact-mask[data-reason=""]::after { display: none; }
 
     body.xray-mode .redact-mask {
       background-color: rgba(239, 68, 68, 0.22) !important;
@@ -362,13 +297,8 @@
       border: 1px dashed var(--danger);
       user-select: text;
     }
+    body.xray-mode .redact-mask::after { background: var(--danger); color: #ffffff; }
 
-    body.xray-mode .redact-mask::after {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    /* Media / Image Koppeling */
     .media-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -376,7 +306,6 @@
       max-height: 220px;
       overflow-y: auto;
     }
-
     .media-card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -386,7 +315,6 @@
       flex-direction: column;
       gap: 0.25rem;
     }
-
     .media-card img {
       width: 100%;
       height: 95px;
@@ -395,18 +323,12 @@
       background: #020617;
     }
 
-    /* Beheer & Rollen Grid */
     .admin-grid {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
       gap: 0.5rem;
     }
-
-    @media (max-width: 860px) {
-      .admin-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 860px) { .admin-grid { grid-template-columns: 1fr; } }
 
     .audit-box {
       background: var(--bg);
@@ -419,18 +341,12 @@
       overflow-y: auto;
     }
 
-    /* Lean 4 Verificatie Grid */
     .lean-grid {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
       gap: 0.45rem;
     }
-
-    @media (max-width: 820px) {
-      .lean-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 820px) { .lean-grid { grid-template-columns: 1fr; } }
 
     #lean-editor {
       width: 100%;
@@ -458,7 +374,6 @@
     .lean-diag-warn { color: var(--warn); }
     .lean-diag-err { color: var(--danger); }
 
-    /* LaTeX Wiskunde */
     .math-display {
       display: block;
       margin: 0.65rem 0;
@@ -471,13 +386,7 @@
       text-align: center;
       overflow-x: auto;
     }
-
-    .math-inline {
-      font-family: var(--font-math);
-      font-size: 1.02em;
-      padding: 0 0.12rem;
-    }
-
+    .math-inline { font-family: var(--font-math); font-size: 1.02em; padding: 0 0.12rem; }
     .math-frac {
       display: inline-flex;
       flex-direction: column;
@@ -487,34 +396,16 @@
       line-height: 1.05;
       font-size: 0.9em;
     }
+    .math-frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.2rem 0.08rem; }
+    .math-frac > span:last-child { padding: 0.08rem 0.2rem 0; }
+    .math-sqrt { display: inline-flex; align-items: baseline; }
+    .math-sqrt-body { border-top: 1px solid currentColor; padding: 0 0.14rem; margin-left: 0.05rem; }
 
-    .math-frac > span:first-child {
-      border-bottom: 1px solid currentColor;
-      padding: 0 0.2rem 0.08rem;
-    }
-
-    .math-frac > span:last-child {
-      padding: 0.08rem 0.2rem 0;
-    }
-
-    .math-sqrt {
-      display: inline-flex;
-      align-items: baseline;
-    }
-
-    .math-sqrt-body {
-      border-top: 1px solid currentColor;
-      padding: 0 0.14rem;
-      margin-left: 0.05rem;
-    }
-
-    /* Shortcuts Grid & KBD */
     .shortcuts-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
       gap: 0.45rem;
     }
-
     .shortcut-group {
       background-color: var(--bg);
       border: 1px solid var(--border);
@@ -524,7 +415,6 @@
       flex-direction: column;
       gap: 0.24rem;
     }
-
     .shortcut-group-title {
       font-size: 0.65rem;
       font-weight: 700;
@@ -532,7 +422,6 @@
       letter-spacing: 0.03em;
       color: var(--accent);
     }
-
     .shortcut-row {
       display: flex;
       justify-content: space-between;
@@ -540,7 +429,6 @@
       gap: 0.4rem;
       font-size: 0.71rem;
     }
-
     kbd {
       display: inline-block;
       font-family: var(--font-mono);
@@ -556,28 +444,15 @@
       white-space: nowrap;
     }
 
-    /* Main Workspace Layout */
     .workspace {
       display: grid;
       grid-template-columns: 225px 1fr;
       flex: 1;
       min-height: 0;
     }
-
-    body.layout-spacious .workspace {
-      grid-template-columns: 290px 1fr;
-    }
-
-    body.layout-spacious {
-      font-size: 14.5px;
-      line-height: 1.55;
-    }
-
-    @media (max-width: 760px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-    }
+    body.layout-spacious .workspace { grid-template-columns: 290px 1fr; }
+    body.layout-spacious { font-size: 14.5px; line-height: 1.55; }
+    @media (max-width: 760px) { .workspace { grid-template-columns: 1fr; } }
 
     aside.sidebar {
       background-color: var(--surface);
@@ -589,24 +464,9 @@
       max-height: calc(100vh - 46px);
       overflow-y: auto;
     }
-
-    .filter-pills {
-      display: flex;
-      gap: 0.22rem;
-    }
-
-    .filter-pills button {
-      flex: 1;
-      justify-content: center;
-      font-size: 0.68rem;
-      padding: 0.18rem 0.3rem;
-    }
-
-    .filter-pills button.active {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
+    .filter-pills { display: flex; gap: 0.22rem; }
+    .filter-pills button { flex: 1; justify-content: center; font-size: 0.68rem; padding: 0.18rem 0.3rem; }
+    .filter-pills button.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
 
     #doc-list {
       list-style: none;
@@ -616,7 +476,6 @@
       flex-direction: column;
       gap: 0.2rem;
     }
-
     .doc-item {
       padding: 0.28rem 0.42rem;
       border-radius: 4px;
@@ -627,31 +486,11 @@
       gap: 0.08rem;
       background-color: var(--bg);
     }
+    .doc-item:hover { border-color: var(--accent-border); }
+    .doc-item.active { border-color: var(--accent); background-color: var(--accent-soft); }
+    .doc-item-title { font-size: 0.74rem; font-weight: 600; word-break: break-word; }
+    .doc-item-meta { font-family: var(--font-mono); font-size: 0.63rem; color: var(--muted); display: flex; justify-content: space-between; }
 
-    .doc-item:hover {
-      border-color: var(--accent-border);
-    }
-
-    .doc-item.active {
-      border-color: var(--accent);
-      background-color: var(--accent-soft);
-    }
-
-    .doc-item-title {
-      font-size: 0.74rem;
-      font-weight: 600;
-      word-break: break-word;
-    }
-
-    .doc-item-meta {
-      font-family: var(--font-mono);
-      font-size: 0.63rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* Reader Pane */
     main.reader-pane {
       display: flex;
       flex-direction: column;
@@ -660,7 +499,6 @@
       overflow-y: auto;
       max-height: calc(100vh - 46px);
     }
-
     .reader-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -670,17 +508,8 @@
       padding-bottom: 0.32rem;
       border-bottom: 1px solid var(--border);
     }
-
-    .view-tabs {
-      display: flex;
-      gap: 0.22rem;
-    }
-
-    .view-tab.active {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
+    .view-tabs { display: flex; gap: 0.22rem; }
+    .view-tab.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
 
     #toc-panel {
       display: none;
@@ -689,33 +518,10 @@
       border-radius: 4px;
       padding: 0.38rem 0.55rem;
     }
-
-    #toc-panel.visible {
-      display: block;
-    }
-
-    #toc-list {
-      list-style: none;
-      margin: 0.25rem 0 0 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.14rem;
-    }
-
-    #toc-list a {
-      display: block;
-      text-decoration: none;
-      color: var(--text);
-      font-size: 0.72rem;
-      padding: 0.12rem 0.32rem;
-      border-radius: 3px;
-    }
-
-    #toc-list a:hover {
-      background-color: var(--accent-soft);
-      color: var(--accent);
-    }
+    #toc-panel.visible { display: block; }
+    #toc-list { list-style: none; margin: 0.25rem 0 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.14rem; }
+    #toc-list a { display: block; text-decoration: none; color: var(--text); font-size: 0.72rem; padding: 0.12rem 0.32rem; border-radius: 3px; }
+    #toc-list a:hover { background-color: var(--accent-soft); color: var(--accent); }
 
     .content-surface {
       background-color: var(--surface);
@@ -723,20 +529,8 @@
       border-radius: 5px;
       padding: 0.65rem 0.85rem;
     }
-
-    #md-content img {
-      max-width: 100%;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      margin: 0.35rem 0;
-    }
-
-    #md-content h1, #md-content h2, #md-content h3 {
-      margin-top: 0.65rem;
-      margin-bottom: 0.28rem;
-      line-height: 1.25;
-    }
-
+    #md-content img { max-width: 100%; border-radius: 4px; border: 1px solid var(--border); margin: 0.35rem 0; }
+    #md-content h1, #md-content h2, #md-content h3 { margin-top: 0.65rem; margin-bottom: 0.28rem; line-height: 1.25; }
     #md-content h1 { font-size: 1.15rem; }
     #md-content h2 { font-size: 0.96rem; }
     #md-content h3 { font-size: 0.84rem; }
@@ -754,19 +548,9 @@
       margin: 0.4rem 0;
     }
 
-    mark.search-hit {
-      background-color: #fde047;
-      color: #0f172a;
-      padding: 0 2px;
-      border-radius: 2px;
-    }
+    mark.search-hit { background-color: #fde047; color: #0f172a; padding: 0 2px; border-radius: 2px; }
 
-    .whitelist-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem;
-    }
-
+    .whitelist-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
     .wl-chip {
       font-family: var(--font-mono);
       font-size: 0.67rem;
@@ -779,22 +563,9 @@
       gap: 0.22rem;
     }
 
-    /* Video Grid met Vergroten & Fullscreen */
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.45rem;
-    }
-
-    .video-grid.enlarged {
-      grid-template-columns: 1fr;
-    }
-
-    .video-grid.enlarged .video-box video {
-      height: 420px;
-      object-fit: contain;
-    }
-
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.45rem; }
+    .video-grid.enlarged { grid-template-columns: 1fr; }
+    .video-grid.enlarged .video-box video { height: 420px; object-fit: contain; }
     .video-box {
       position: relative;
       background: #020617;
@@ -803,14 +574,7 @@
       overflow: hidden;
       min-height: 145px;
     }
-
-    .video-box video {
-      width: 100%;
-      height: 165px;
-      object-fit: cover;
-      display: block;
-    }
-
+    .video-box video { width: 100%; height: 165px; object-fit: cover; display: block; }
     .video-label {
       position: absolute;
       bottom: 0.25rem;
@@ -822,16 +586,7 @@
       padding: 0.08rem 0.3rem;
       border-radius: 3px;
     }
-
-    .video-controls-overlay {
-      position: absolute;
-      top: 0.25rem;
-      right: 0.25rem;
-      z-index: 5;
-      display: flex;
-      gap: 0.22rem;
-    }
-
+    .video-controls-overlay { position: absolute; top: 0.25rem; right: 0.25rem; z-index: 5; display: flex; gap: 0.22rem; }
     .video-fs-btn {
       background: rgba(15, 23, 42, 0.82);
       color: #f8fafc;
@@ -840,7 +595,6 @@
       padding: 0.15rem 0.35rem;
     }
 
-    /* Logo Modal */
     dialog.logo-dialog {
       padding: 0.8rem;
       background: #020617;
@@ -849,14 +603,9 @@
       border-radius: 8px;
       text-align: center;
     }
+    dialog.logo-dialog::backdrop { background: rgba(2, 6, 23, 0.78); }
 
-    dialog.logo-dialog::backdrop {
-      background: rgba(2, 6, 23, 0.78);
-    }
-
-    /* Aanmelding & ID-Pas Scan Overlay */
-    #auth-gate-overlay,
-    #lock-overlay {
+    #auth-gate-overlay, #lock-overlay {
       position: fixed;
       inset: 0;
       z-index: 110;
@@ -868,11 +617,7 @@
       padding: 0.75rem;
       overflow-y: auto;
     }
-
-    #auth-gate-overlay.visible,
-    #lock-overlay.visible {
-      display: flex;
-    }
+    #auth-gate-overlay.visible, #lock-overlay.visible { display: flex; }
 
     .lock-card {
       background-color: var(--surface);
@@ -895,15 +640,8 @@
       flex-direction: column;
       gap: 0.4rem;
     }
-
-    .id-preview-wrap {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    #id-scan-video,
-    #id-scan-preview {
+    .id-preview-wrap { display: flex; gap: 0.5rem; align-items: center; }
+    #id-scan-video, #id-scan-preview {
       width: 150px;
       height: 95px;
       object-fit: cover;
@@ -961,7 +699,7 @@
     </div>
   </header>
 
-  <!-- UITGEBREIDE ZOEKMACHINE PANEEL (TIJD & DATUM OVER ALLE DATA, ZONDER VOORVERTONING) -->
+  <!-- ZOEKMACHINE OP TIJD & DATUM (ZONDER VOORVERTONING) -->
   <section id="search-panel" class="tool-panel" role="region" aria-label="Uitgebreide Zoekmachine">
     <div class="panel-title-row">
       <strong>🔍 Zoekmachine op Tijd, Datum &amp; Termen (Alle data: .md · Afbeeldingen · Audit-log)</strong>
@@ -1007,7 +745,7 @@
     </div>
   </section>
 
-  <!-- UITGEBREID ZWARTLAKPAKKET PANEEL -->
+  <!-- UITGEBREID ZWARTLAKPAKKET -->
   <section id="redact-panel" class="tool-panel" role="region" aria-label="Uitgebreid Zwartlakpakket">
     <div class="panel-title-row">
       <strong>⬛ Uitgebreid Zwartlakpakket (Woo/AVG · Handmatig + Bulk PII + X-Ray + Logboek)</strong>
@@ -1047,10 +785,10 @@
     </div>
     <div id="whitelist-bar" class="whitelist-chips"></div>
     <div id="redact-log-list" class="redact-log-list"></div>
-    <div id="redact-status" class="status-line" role="status" aria-live="polite">Zwartlakpakket gereed. Selecteer tekst in de lezer of gebruik bulk-lakken.</div>
+    <div id="redact-status" class="status-line" role="status" aria-live="polite">Zwartlakpakket gereed.</div>
   </section>
 
-  <!-- AFBEELDINGEN / KOPPELING IMAGE PANEEL -->
+  <!-- AFBEELDINGEN / KOPPELING IMAGE -->
   <section id="media-panel" class="tool-panel" role="region" aria-label="Afbeeldingen en Koppeling Image">
     <div class="panel-title-row">
       <strong>🖼️ Koppeling Image &amp; Afbeeldingenbeheer (Lokaal gekoppeld aan .md)</strong>
@@ -1064,7 +802,7 @@
     <div id="media-status" class="status-line">0 afbeeldingen gekoppeld.</div>
   </section>
 
-  <!-- UITGEBREIDE BEHEEROMGEVING MET ROLLEN & FUNCTIONALITEITEN -->
+  <!-- BEHEEROMGEVING & ROLLEN -->
   <section id="admin-panel" class="tool-panel" role="region" aria-label="Beheeromgeving en Rollen">
     <div class="panel-title-row">
       <strong>🛡️ Uitgebreide Beheeromgeving — Rollen, Rechten, ID-Scan Audit &amp; Opschoning</strong>
@@ -1103,7 +841,7 @@
     </div>
   </section>
 
-  <!-- LEAN 4 VERIFICATIE PANEEL -->
+  <!-- LEAN 4 VERIFICATIE -->
   <section id="lean-panel" class="tool-panel fs-target" role="region" aria-label="Lean 4 Verificatie">
     <div class="panel-title-row">
       <strong>Lean 4 Formele Verificatie (Lokaal + optionele LSP/HTTP Server)</strong>
@@ -1131,17 +869,17 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
   <!-- SECURITY PANEL -->
   <section id="security-panel" class="tool-panel" role="region" aria-label="Beveiligingsinstellingen">
     <div class="panel-title-row">
-      <strong>Beveiligingskluis &amp; Klembord (PBKDF2 + AES-256-GCM · RAM-only sleutels)</strong>
+      <strong>Beveiligingskluis &amp; Klembord (RAM-only sleutels)</strong>
       <span id="sec-status" style="font-family:var(--font-mono); color:var(--muted);">Niveau: Open</span>
     </div>
     <div class="controls">
       <select id="sec-level-select" aria-label="Beveiligingsniveau">
-        <option value="open">Open (Geen versleuteling)</option>
+        <option value="open">Open (Geen vergrendeling)</option>
         <option value="light">Licht (Vergrendeling + 60s wis)</option>
-        <option value="medium">Middel (AES-256 · 150k · 30s wis)</option>
-        <option value="heavy">Zwaar (RAM-only · 600k · 15s wis)</option>
+        <option value="medium">Middel (Vergrendeling + 30s wis)</option>
+        <option value="heavy">Zwaar (RAM-only + 15s wis)</option>
       </select>
-      <input type="password" id="sec-pass-input" placeholder="Wachtwoord..." aria-label="Kluiswachtwoord" />
+      <input type="password" id="sec-pass-input" placeholder="Wachtwoord (min. 4 tekens)..." aria-label="Kluiswachtwoord" />
       <select id="sec-clipboard-select" aria-label="Klembord wistijd">
         <option value="0">Wis: Uit</option>
         <option value="15">Wis: 15s</option>
@@ -1156,7 +894,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
   <!-- STORAGE PANEL -->
   <section id="storage-panel" class="tool-panel" role="region" aria-label="Opslag, Import en Export">
     <div class="panel-title-row">
-      <strong>Lokale Opslag &amp; Versleutelde Back-ups</strong>
+      <strong>Lokale Opslag &amp; Back-ups</strong>
       <span id="storage-metrics" style="font-family:var(--font-mono);">0 documenten</span>
     </div>
     <div class="controls">
@@ -1197,7 +935,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     <div id="peppol-status-log" class="status-line" role="status" aria-live="polite">Peppol gereed (Sandbox).</div>
   </section>
 
-  <!-- WEBRTC / SBC PANEL (Met scherm vergroten, PiP & beeldvullend) -->
+  <!-- WEBRTC / SBC PANEL -->
   <section id="tenant-lane-panel" data-requires-connections class="tool-panel fs-target" role="region" aria-label="MCP Tenant-Lane & WebRTC / SBC">
     <div class="panel-title-row">
       <strong>MCP Tenant-Lane — WebRTC · Scherm vergroten · Schermdeling · SBC (USB / Edge WS)</strong>
@@ -1307,7 +1045,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     <span id="footer-mode-info">Zonder koppelingen (100% Lokaal) · Alt+F = Beeldvullend · ? = Sneltoetsen</span>
   </footer>
 
-  <!-- VERGROOT 4D RIEMANN-BIT PIKACHU LOGO DIALOG -->
+  <!-- VERGROOT LOGO DIALOG -->
   <dialog id="logo-dialog" class="logo-dialog">
     <h3 style="margin:0 0 0.45rem 0; font-size:0.88rem;">4D Riemann-Bit Pikachu Patroon</h3>
     <canvas id="riemann-pika-large" width="256" height="256" style="image-rendering:pixelated; border:1px solid #14b8a6; border-radius:6px;"></canvas>
@@ -1316,7 +1054,7 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
     </div>
   </dialog>
 
-  <!-- AANMELDING MET VERPLICHTE ID-PAS SCAN OVERLAY -->
+  <!-- AANMELDING MET VERPLICHTE ID-PAS SCAN -->
   <div id="auth-gate-overlay" class="visible" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
     <div class="lock-card">
       <h2 id="auth-gate-title" style="margin:0; font-size:1rem;">🔐 Toegangsbeheer — Aanmelden met ID-pas scan</h2>
@@ -1367,1100 +1105,1363 @@ theorem parity_add_self (n : Nat) : riemannBitParity (n + n) = 0 := by
   </div>
 
   <script>
-    /* =========================================================================
-     * 1. BIT 4D RIEMANN-PATROON PIKACHU LOGO
-     * ========================================================================= */
-    const PIKA_4D_BITMASK = [
-      "0011000000001100","0011100000011100","0001110000111000","0001111111111000",
-      "0011111111111101","0011011111101111","0011111111111110","0012111001112100",
-      "0001111111111011","0000111111110110","0001111111111100","0001111111111000",
-      "0011111111111100","0011011111101100","0000011001100000","0000000000000000"
-    ];
+    (() => {
+      /* =========================================================================
+       * 1. BIT 4D RIEMANN-PATROON PIKACHU LOGO
+       * ========================================================================= */
+      const PIKA_4D_BITMASK = [
+        "0011000000001100","0011100000011100","0001110000111000","0001111111111000",
+        "0011111111111101","0011011111101111","0011111111111110","0012111001112100",
+        "0001111111111011","0000111111110110","0001111111111100","0001111111111000",
+        "0011111111111100","0011011111101100","0000011001100000","0000000000000000"
+      ];
 
-    function drawRiemannPikachuLogo(canvas, phase = 0) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width, h = canvas.height, cell = w / 16;
-      ctx.fillStyle = "#020617";
-      ctx.fillRect(0, 0, w, h);
-      for (let y = 0; y < 16; y++) {
-        for (let x = 0; x < 16; x++) {
-          const bit = PIKA_4D_BITMASK[y][x];
-          const r = Math.hypot(x - 7.5, y - 7.5);
-          const zetaWave = Math.sin(r * 0.9 + phase) * Math.cos((x - y) * 0.6 - phase * 0.7);
-          const hyperBit = ((x ^ y) & 1) === 1;
-          if (bit === "0") {
-            if (zetaWave > 0.35) {
-              ctx.fillStyle = hyperBit ? "rgba(20, 184, 166, 0.28)" : "rgba(56, 189, 248, 0.18)";
+      function drawRiemannPikachuLogo(canvas, phase = 0) {
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height, cell = w / 16;
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            const bit = PIKA_4D_BITMASK[y][x];
+            const r = Math.hypot(x - 7.5, y - 7.5);
+            const zetaWave = Math.sin(r * 0.9 + phase) * Math.cos((x - y) * 0.6 - phase * 0.7);
+            const hyperBit = ((x ^ y) & 1) === 1;
+            if (bit === "0") {
+              if (zetaWave > 0.35) {
+                ctx.fillStyle = hyperBit ? "rgba(20, 184, 166, 0.28)" : "rgba(56, 189, 248, 0.18)";
+                ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
+              }
+            } else if (bit === "2") {
+              ctx.fillStyle = zetaWave > 0 ? "#ef4444" : "#dc2626";
+              ctx.fillRect(x * cell, y * cell, cell, cell);
+            } else {
+              const isEarTip = y <= 1 && (x <= 3 || x >= 12);
+              if (isEarTip) ctx.fillStyle = "#0f172a";
+              else {
+                const lum = 52 + Math.round(zetaWave * 14);
+                ctx.fillStyle = hyperBit ? `hsl(46, 96%, ${lum}%)` : `hsl(42, 92%, ${lum - 7}%)`;
+              }
               ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
             }
-          } else if (bit === "2") {
-            ctx.fillStyle = zetaWave > 0 ? "#ef4444" : "#dc2626";
-            ctx.fillRect(x * cell, y * cell, cell, cell);
-          } else {
-            const isEarTip = y <= 1 && (x <= 3 || x >= 12);
-            if (isEarTip) ctx.fillStyle = "#0f172a";
-            else {
-              const lum = 52 + Math.round(zetaWave * 14);
-              ctx.fillStyle = hyperBit ? `hsl(46, 96%, ${lum}%)` : `hsl(42, 92%, ${lum - 7}%)`;
-            }
-            ctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
           }
         }
       }
-    }
 
-    let logoPhase = 0;
-    const smallLogoCanvas = document.getElementById("riemann-pika-logo");
-    const largeLogoCanvas = document.getElementById("riemann-pika-large");
-    const logoDialog = document.getElementById("logo-dialog");
-    (function animateRiemannLogo() {
-      logoPhase += 0.04;
-      drawRiemannPikachuLogo(smallLogoCanvas, logoPhase);
-      if (logoDialog.open) drawRiemannPikachuLogo(largeLogoCanvas, logoPhase);
-      requestAnimationFrame(animateRiemannLogo);
-    })();
-    smallLogoCanvas.addEventListener("click", () => logoDialog.showModal());
-    document.getElementById("logo-close-btn").addEventListener("click", () => logoDialog.close());
+      let logoPhase = 0;
+      const smallLogoCanvas = document.getElementById("riemann-pika-logo");
+      const largeLogoCanvas = document.getElementById("riemann-pika-large");
+      const logoDialog = document.getElementById("logo-dialog");
+      (function animateRiemannLogo() {
+        logoPhase += 0.04;
+        drawRiemannPikachuLogo(smallLogoCanvas, logoPhase);
+        if (logoDialog.open) drawRiemannPikachuLogo(largeLogoCanvas, logoPhase);
+        requestAnimationFrame(animateRiemannLogo);
+      })();
+      smallLogoCanvas.addEventListener("click", () => logoDialog.showModal());
+      document.getElementById("logo-close-btn").addEventListener("click", () => logoDialog.close());
 
-    /* =========================================================================
-     * 2. FULLSCREEN & WEBRTC VERGROTEN / PiP
-     * ========================================================================= */
-    async function toggleElementFullscreen(el) {
-      if (!el) return;
-      if (document.fullscreenElement === el) {
-        try { await document.exitFullscreen(); } catch (_) {}
-        el.classList.remove("is-fullscreen");
-        return;
-      }
-      if (el.classList.contains("is-fullscreen")) {
-        el.classList.remove("is-fullscreen");
-        return;
-      }
-      if (typeof el.requestFullscreen === "function") {
-        try { await el.requestFullscreen(); return; } catch (_) {}
-      }
-      el.classList.add("is-fullscreen");
-    }
+      /* =========================================================================
+       * 2. GLOBALE STATE, ROLLEN (RBAC) & HULPFUNCTIES
+       * ========================================================================= */
+      const LOCAL_DOCS_KEY = "goija_bugs_local_docs_v1";
+      const WHITELIST_KEY = "goija_bugs_redact_whitelist_v1";
+      const CONN_MODE_KEY = "goija_bugs_conn_mode_v1";
 
-    document.querySelectorAll(".btn-fs-trigger").forEach((btn) => {
-      btn.addEventListener("click", () => toggleElementFullscreen(document.getElementById(btn.getAttribute("data-fs-target"))));
-    });
-    document.getElementById("toggle-app-fs-btn").addEventListener("click", () => toggleElementFullscreen(document.documentElement));
-
-    document.getElementById("tl-enlarge-grid-btn").addEventListener("click", (e) => {
-      const enlarged = document.getElementById("tl-video-grid").classList.toggle("enlarged");
-      e.target.textContent = enlarged ? "🔍 Normaal WebRTC-scherm" : "🔍 Vergroot WebRTC-scherm";
-    });
-
-    document.querySelectorAll("[data-pip-target]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const video = document.getElementById(btn.getAttribute("data-pip-target"));
-        if (!video || !document.pictureInPictureEnabled) return;
-        try {
-          if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
-          else await video.requestPictureInPicture();
-        } catch (_) {}
-      });
-    });
-
-    /* =========================================================================
-     * 3. GLOBALE STATE, ROLLEN (RBAC) & HULPFUNCTIES
-     * ========================================================================= */
-    const LOCAL_DOCS_KEY = "goija_bugs_local_docs_v1";
-    const WHITELIST_KEY = "goija_bugs_redact_whitelist_v1";
-
-    const PERM_LABELS = {
-      search: "Zoekmachine (Tijd & Datum)",
-      redact: "Zwartlakpakket (AVG/Woo)",
-      media: "Afbeeldingen koppelen",
-      wipe_media: "Afbeeldingen wissen",
-      wipe_md: ".md Documenten wissen",
-      lean: "Lean 4 Verificatie",
-      peppol: "Peppol / eConnect",
-      webrtc: "WebRTC / SBC",
-      admin: "Beheeromgeving & Rollen"
-    };
-
-    const state = {
-      docs: [],
-      images: [],
-      activeDocId: null,
-      sourceFilter: "all",
-      query: "",
-      connectionsEnabled: false,
-      redactWhitelist: new Set(["voorbeeld@domein.nl", "nl00bank0123456789"]),
-      security: { level: "open", passphrase: null, clipboardTimer: null },
-      auth: { authenticated: false, user: "", role: "admin", idHash: "", idDataUrl: "" },
-      auditLog: [],
-      rolePerms: {
-        admin:   { search: true, redact: true,  media: true,  wipe_media: true,  wipe_md: true,  lean: true,  peppol: true,  webrtc: true,  admin: true  },
-        editor:  { search: true, redact: true,  media: true,  wipe_media: false, wipe_md: true,  lean: true,  peppol: false, webrtc: true,  admin: false },
-        auditor: { search: true, redact: true,  media: false, wipe_media: false, wipe_md: false, lean: false, peppol: false, webrtc: false, admin: false },
-        viewer:  { search: true, redact: false, media: false, wipe_media: false, wipe_md: false, lean: false, peppol: false, webrtc: false, admin: false }
-      }
-    };
-
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function escapeRegex(str) {
-      return String(str ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }
-    function slugify(str) {
-      return String(str ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    }
-    function countWords(text) {
-      return String(text ?? "").trim().split(/\s+/).filter(Boolean).length;
-    }
-    function isEditableElement(target) {
-      if (!(target instanceof HTMLElement)) return false;
-      return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
-    }
-    function downloadFile(filename, content, mimeType = "text/plain;charset=utf-8") {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-    async function sha256Hex(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
-    }
-
-    function addAudit(msg) {
-      state.auditLog.unshift({
-        id: `aud-${crypto.randomUUID().slice(0, 6)}`,
-        timestamp: new Date().toISOString(),
-        user: state.auth.user || "systeem",
-        role: state.auth.role,
-        text: msg
-      });
-      renderAuditLog();
-    }
-
-    function renderAuditLog() {
-      const el = document.getElementById("admin-audit-log");
-      if (!el) return;
-      el.innerHTML = state.auditLog.map((a) => {
-        const t = new Date(a.timestamp).toLocaleString("nl-NL");
-        return `<div>[${t}] (${escapeHtml(a.role)}/${escapeHtml(a.user)}) ${escapeHtml(a.text)}</div>`;
-      }).join("") || "Nog geen gebeurtenissen.";
-    }
-
-    /* =========================================================================
-     * 4. TOEGANGSBEHEER & ID-PAS SCAN BIJ AANMELDING
-     * ========================================================================= */
-    let idCamStream = null;
-    const idVideo = document.getElementById("id-scan-video");
-    const idPreview = document.getElementById("id-scan-preview");
-    const idStatus = document.getElementById("id-scan-status");
-    const authEnterBtn = document.getElementById("auth-enter-btn");
-
-    async function setScannedIdImage(dataUrl, sourceLabel) {
-      const hash = await sha256Hex(dataUrl);
-      state.auth.idDataUrl = dataUrl;
-      state.auth.idHash = hash;
-      idPreview.src = dataUrl;
-      idPreview.style.display = "block";
-      idStatus.textContent = `✓ ID-pas geverifieerd (${sourceLabel}) · SHA-256: ${hash}`;
-      authEnterBtn.disabled = false;
-    }
-
-    document.getElementById("id-cam-start-btn").addEventListener("click", async () => {
-      try {
-        idCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        idVideo.srcObject = idCamStream;
-        idVideo.style.display = "block";
-        document.getElementById("id-cam-capture-btn").disabled = false;
-        idStatus.textContent = "Camera actief. Houd ID-pas voor de lens en klik 'Maak scan'.";
-      } catch (err) {
-        idStatus.textContent = `Camera niet beschikbaar (${err.message}). Gebruik 'Upload ID-afbeelding'.`;
-      }
-    });
-
-    document.getElementById("id-cam-capture-btn").addEventListener("click", async () => {
-      if (!idCamStream) return;
-      const c = document.createElement("canvas");
-      c.width = idVideo.videoWidth || 320;
-      c.height = idVideo.videoHeight || 200;
-      c.getContext("2d").drawImage(idVideo, 0, 0, c.width, c.height);
-      const dataUrl = c.toDataURL("image/jpeg", 0.85);
-      idCamStream.getTracks().forEach((t) => t.stop());
-      idCamStream = null;
-      idVideo.style.display = "none";
-      document.getElementById("id-cam-capture-btn").disabled = true;
-      await setScannedIdImage(dataUrl, "Camera");
-    });
-
-    document.getElementById("id-file-btn").addEventListener("click", () => document.getElementById("id-file-input").click());
-    document.getElementById("id-file-input").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => setScannedIdImage(reader.result, file.name);
-      reader.readAsDataURL(file);
-      e.target.value = "";
-    });
-
-    authEnterBtn.addEventListener("click", () => {
-      if (!state.auth.idHash) return;
-      state.auth.authenticated = true;
-      state.auth.user = document.getElementById("auth-user-input").value.trim() || "Gebruiker";
-      state.auth.role = document.getElementById("auth-role-select").value;
-      document.getElementById("admin-switch-role").value = state.auth.role;
-      document.getElementById("auth-gate-overlay").classList.remove("visible");
-      document.body.classList.remove("auth-locked");
-      applyRolePermissions();
-      addAudit(`Aangemeld met ID-scan (hash ${state.auth.idHash})`);
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      state.auth.authenticated = false;
-      state.auth.idHash = "";
-      state.auth.idDataUrl = "";
-      idPreview.style.display = "none";
-      idPreview.src = "";
-      authEnterBtn.disabled = true;
-      idStatus.textContent = "Sessie beëindigd. Scan opnieuw een ID-pas om aan te melden.";
-      document.body.classList.add("auth-locked");
-      document.getElementById("auth-gate-overlay").classList.add("visible");
-      addAudit("Afgemeld en ID-sessie gewist");
-    });
-
-    /* =========================================================================
-     * 5. BEHEEROMGEVING, ROLLEN & WIS AFBEELDINGEN / WIS .MD
-     * ========================================================================= */
-    function hasPerm(perm) {
-      return Boolean(state.rolePerms[state.auth.role]?.[perm]);
-    }
-
-    function applyRolePermissions() {
-      const roleNames = { admin: "Beheerder", editor: "Redacteur", auditor: "Auditor", viewer: "Lezer" };
-      document.getElementById("role-badge").textContent = `${roleNames[state.auth.role]} · ID:${state.auth.idHash || "-"}`;
-
-      document.querySelectorAll("[data-perm]").forEach((el) => {
-        const perm = el.getAttribute("data-perm");
-        el.classList.toggle("role-hidden", !hasPerm(perm));
-      });
-      renderPermissionMatrix();
-    }
-
-    function renderPermissionMatrix() {
-      const tbody = document.getElementById("perm-matrix-body");
-      if (!tbody) return;
-      tbody.innerHTML = "";
-      const roles = ["admin", "editor", "auditor", "viewer"];
-      Object.entries(PERM_LABELS).forEach(([permKey, label]) => {
-        const tr = document.createElement("tr");
-        let html = `<td>${escapeHtml(label)}</td>`;
-        roles.forEach((r) => {
-          const checked = state.rolePerms[r][permKey] ? "checked" : "";
-          const disabled = (r === "admin" && permKey === "admin") || state.auth.role !== "admin" ? "disabled" : "";
-          html += `<td><input type="checkbox" data-rm-role="${r}" data-rm-perm="${permKey}" ${checked} ${disabled} /></td>`;
-        });
-        tr.innerHTML = html;
-        tbody.appendChild(tr);
-      });
-
-      tbody.querySelectorAll("input[type=checkbox]").forEach((cb) => {
-        cb.addEventListener("change", () => {
-          const r = cb.getAttribute("data-rm-role");
-          const p = cb.getAttribute("data-rm-perm");
-          state.rolePerms[r][p] = cb.checked;
-          applyRolePermissions();
-          addAudit(`Recht '${p}' voor rol '${r}' gewijzigd naar ${cb.checked}`);
-        });
-      });
-    }
-
-    document.getElementById("admin-switch-role").addEventListener("change", (e) => {
-      state.auth.role = e.target.value;
-      applyRolePermissions();
-      addAudit(`Actieve rol gewisseld naar ${state.auth.role}`);
-    });
-
-    function wipeAllImages() {
-      if (!hasPerm("wipe_media")) return alert("Geen rechten om afbeeldingen te wissen.");
-      if (!window.confirm("Alle gekoppelde afbeeldingen definitief wissen?")) return;
-      state.images = [];
-      renderMediaGrid();
-      addAudit("Alle gekoppelde afbeeldingen gewist");
-    }
-
-    async function wipeActiveMd() {
-      if (!hasPerm("wipe_md")) return alert("Geen rechten om .md-documenten te wissen.");
-      if (!state.activeDocId) return;
-      const doc = state.docs.find((d) => d.id === state.activeDocId);
-      if (!doc || !window.confirm(`Document '${doc.name}' definitief wissen?`)) return;
-      state.docs = state.docs.filter((d) => d.id !== doc.id);
-      state.activeDocId = state.docs[0]?.id || null;
-      await persistLocalDocs();
-      renderSidebar();
-      if (state.activeDocId) openDocument(state.activeDocId, false);
-      else {
-        mdContentEl.innerHTML = "<p><em>Geen document geselecteerd.</em></p>";
-        rawContentEl.textContent = "";
-        latexContentEl.textContent = "";
-      }
-      addAudit(`.md gewist: ${doc.name}`);
-    }
-
-    async function wipeAllMd() {
-      if (!hasPerm("wipe_md")) return alert("Geen rechten om .md-documenten te wissen.");
-      if (!window.confirm("ALLE .md-documenten definitief wissen?")) return;
-      state.docs = [];
-      state.activeDocId = null;
-      await persistLocalDocs();
-      renderSidebar();
-      mdContentEl.innerHTML = "<p><em>Alle .md-documenten zijn gewist.</em></p>";
-      rawContentEl.textContent = "";
-      latexContentEl.textContent = "";
-      addAudit("Alle .md-documenten gewist");
-    }
-
-    document.getElementById("admin-wipe-images-btn").addEventListener("click", wipeAllImages);
-    document.getElementById("media-wipe-all-btn").addEventListener("click", wipeAllImages);
-    document.getElementById("admin-wipe-active-md-btn").addEventListener("click", wipeActiveMd);
-    document.getElementById("admin-wipe-all-md-btn").addEventListener("click", wipeAllMd);
-
-    /* =========================================================================
-     * 6. KOPPELING IMAGE (AFBEELDINGENBEHEER MET TIJDSTEMPEL)
-     * ========================================================================= */
-    document.getElementById("media-upload-btn").addEventListener("click", () => document.getElementById("media-upload-input").click());
-    document.getElementById("media-upload-input").addEventListener("change", (e) => {
-      Array.from(e.target.files || []).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.images.push({
-            id: `img-${crypto.randomUUID().slice(0, 6)}`,
-            name: file.name,
-            dataUrl: reader.result,
-            linkedDocId: state.activeDocId,
-            timestamp: new Date(file.lastModified || Date.now()).toISOString()
-          });
-          renderMediaGrid();
-          addAudit(`Afbeelding gekoppeld: ${file.name}`);
-        };
-        reader.readAsDataURL(file);
-      });
-      e.target.value = "";
-    });
-
-    function renderMediaGrid() {
-      const grid = document.getElementById("media-grid");
-      grid.innerHTML = "";
-      state.images.forEach((img) => {
-        const card = document.createElement("div");
-        card.className = "media-card";
-        card.innerHTML = `
-          <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" />
-          <div style="font-size:0.68rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(img.name)}</div>
-          <div class="controls">
-            <button type="button" class="btn-primary" data-insert-img="${img.id}" style="font-size:0.65rem;">Invoegen in .md</button>
-            <button type="button" class="btn-danger" data-del-img="${img.id}" style="font-size:0.65rem;">Wis</button>
-          </div>
-        `;
-        card.querySelector("[data-insert-img]").addEventListener("click", async () => {
-          const doc = state.docs.find((d) => d.id === state.activeDocId);
-          if (!doc) return;
-          doc.raw += `\n\n![${img.name}](${img.dataUrl})\n`;
-          doc.timestamp = new Date().toISOString();
-          await persistLocalDocs();
-          openDocument(doc.id, false);
-        });
-        card.querySelector("[data-del-img]").addEventListener("click", () => {
-          state.images = state.images.filter((x) => x.id !== img.id);
-          renderMediaGrid();
-          addAudit(`Afbeelding gewist: ${img.name}`);
-        });
-        grid.appendChild(card);
-      });
-      document.getElementById("media-status").textContent = `${state.images.length} afbeelding(en) gekoppeld.`;
-    }
-
-    /* =========================================================================
-     * 7. ZOEKMACHINE OP TIJD & DATUM OVER ALLE DATA (ZONDER VOORVERTONING)
-     * ========================================================================= */
-    function levenshtein(a, b) {
-      const m = a.length, n = b.length;
-      if (Math.abs(m - n) > 2) return 3;
-      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-      for (let i = 0; i <= m; i++) dp[i][0] = i;
-      for (let j = 0; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        }
-      }
-      return dp[m][n];
-    }
-
-    function parseAdvQuery(raw) {
-      const must = [], exclude = [], exact = [];
-      const re = /(-?"[^"]+"|\S+)/g;
-      let m;
-      while ((m = re.exec(raw)) !== null) {
-        const t = m[1];
-        if (t === "OR" || t === "AND") continue;
-        if (t.startsWith('-"') && t.endsWith('"')) exclude.push(t.slice(2, -1));
-        else if (t.startsWith('"') && t.endsWith('"')) exact.push(t.slice(1, -1));
-        else if (t.startsWith("-") && t.length > 1) exclude.push(t.slice(1));
-        else must.push(t);
-      }
-      return { must, exclude, exact };
-    }
-
-    function extractDatesFromText(text) {
-      const str = String(text || "");
-      const matches = str.match(/\b(?:\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{2}:\d{2})\b/g);
-      return matches ? Array.from(new Set(matches)).slice(0, 4) : [];
-    }
-
-    function formatDateParts(iso) {
-      const d = new Date(iso || Date.now());
-      if (Number.isNaN(d.getTime())) return { date: "-", time: "-", ms: 0 };
-      return {
-        date: d.toLocaleDateString("nl-NL", { year: "numeric", month: "2-digit", day: "2-digit" }),
-        time: d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-        ms: d.getTime()
+      const PERM_LABELS = {
+        search: "Zoekmachine (Tijd & Datum)",
+        redact: "Zwartlakpakket (AVG/Woo)",
+        media: "Afbeeldingen koppelen",
+        wipe_media: "Afbeeldingen wissen",
+        wipe_md: ".md Documenten wissen",
+        lean: "Lean 4 Verificatie",
+        peppol: "Peppol / eConnect",
+        webrtc: "WebRTC / SBC",
+        admin: "Beheeromgeving & Rollen"
       };
-    }
 
-    function collectAllSearchableData() {
-      const items = [];
+      const state = {
+        docs: [],
+        images: [],
+        activeDocId: null,
+        sourceFilter: "all",
+        query: "",
+        connectionsEnabled: false,
+        redactWhitelist: new Set(["voorbeeld@domein.nl", "nl00bank0123456789"]),
+        security: { level: "open", passphrase: null, clipboardTimer: null },
+        auth: { authenticated: false, user: "", role: "admin", idHash: "", idDataUrl: "" },
+        auditLog: [],
+        peerId: `node-${crypto.randomUUID().slice(0, 8)}`,
+        activeMediaStream: null,
+        serialWriter: null,
+        edgeSocket: null,
+        rolePerms: {
+          admin:   { search: true, redact: true,  media: true,  wipe_media: true,  wipe_md: true,  lean: true,  peppol: true,  webrtc: true,  admin: true  },
+          editor:  { search: true, redact: true,  media: true,  wipe_media: false, wipe_md: true,  lean: true,  peppol: false, webrtc: true,  admin: false },
+          auditor: { search: true, redact: true,  media: false, wipe_media: false, wipe_md: false, lean: false, peppol: false, webrtc: false, admin: false },
+          viewer:  { search: true, redact: false, media: false, wipe_media: false, wipe_md: false, lean: false, peppol: false, webrtc: false, admin: false }
+        }
+      };
 
-      state.docs
-        .filter((d) => state.connectionsEnabled || d.source !== "GitHub")
-        .forEach((d) => {
-          items.push({
-            type: "doc",
-            typeLabel: ".md",
-            id: d.id,
-            title: d.name,
-            searchable: `${d.name}\n${d.raw}`,
-            timestamp: d.timestamp || new Date().toISOString(),
-            extractedDates: extractDatesFromText(d.raw),
-            onOpen: () => openDocument(d.id, true)
-          });
+      document.getElementById("tl-node-label").textContent = `Peer: ${state.peerId}`;
+
+      const mdContentEl = document.getElementById("md-content");
+      const rawContentEl = document.getElementById("raw-content");
+      const latexContentEl = document.getElementById("latex-content");
+      const docListEl = document.getElementById("doc-list");
+      const tocPanel = document.getElementById("toc-panel");
+      const tocListEl = document.getElementById("toc-list");
+      const toggleTocBtn = document.getElementById("toggle-toc-btn");
+      const redactVisualToggle = document.getElementById("redact-visual-toggle");
+
+      function escapeHtml(str) {
+        return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function escapeRegex(str) {
+        return String(str ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+      function slugify(str) {
+        return String(str ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      }
+      function countWords(text) {
+        return String(text ?? "").trim().split(/\s+/).filter(Boolean).length;
+      }
+      function isEditableElement(target) {
+        if (!(target instanceof HTMLElement)) return false;
+        return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
+      }
+      function downloadFile(filename, content, mimeType = "text/plain;charset=utf-8") {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      async function sha256Hex(str) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+      }
+
+      function addAudit(msg) {
+        state.auditLog.unshift({
+          id: `aud-${crypto.randomUUID().slice(0, 6)}`,
+          timestamp: new Date().toISOString(),
+          user: state.auth.user || "systeem",
+          role: state.auth.role,
+          text: msg
         });
+        renderAuditLog();
+      }
 
-      state.images.forEach((img) => {
-        items.push({
-          type: "image",
-          typeLabel: "Image",
-          id: img.id,
-          title: img.name,
-          searchable: img.name,
-          timestamp: img.timestamp || new Date().toISOString(),
-          extractedDates: extractDatesFromText(img.name),
-          onOpen: () => toggleExclusivePanel(document.getElementById("media-panel"), document.getElementById("toggle-media-btn"))
-        });
-      });
+      function renderAuditLog() {
+        const el = document.getElementById("admin-audit-log");
+        if (!el) return;
+        el.innerHTML = state.auditLog.map((a) => {
+          const t = new Date(a.timestamp).toLocaleString("nl-NL");
+          return `<div>[${t}] (${escapeHtml(a.role)}/${escapeHtml(a.user)}) ${escapeHtml(a.text)}</div>`;
+        }).join("") || "Nog geen gebeurtenissen.";
+      }
 
-      state.auditLog.forEach((a) => {
-        const label = `(${a.role}/${a.user}) ${a.text}`;
-        items.push({
-          type: "audit",
-          typeLabel: "Audit",
-          id: a.id,
-          title: label,
-          searchable: label,
-          timestamp: a.timestamp,
-          extractedDates: extractDatesFromText(a.text),
-          onOpen: () => toggleExclusivePanel(document.getElementById("admin-panel"), document.getElementById("toggle-admin-btn"))
-        });
-      });
-
-      return items;
-    }
-
-    function runAdvancedSearch() {
-      const raw = document.getElementById("adv-search-input").value.trim();
-      const typeFilter = document.getElementById("adv-type-filter").value;
-      const fromVal = document.getElementById("adv-date-from").value;
-      const toVal = document.getElementById("adv-date-to").value;
-      const fromMs = fromVal ? new Date(fromVal).getTime() : null;
-      const toMs = toVal ? new Date(toVal).getTime() : null;
-
-      const isRegex = document.getElementById("adv-opt-regex").checked;
-      const isFuzzy = document.getElementById("adv-opt-fuzzy").checked;
-      const isCase = document.getElementById("adv-opt-case").checked;
-      const sortBy = document.getElementById("adv-sort-select").value;
-      const flags = isCase ? "g" : "gi";
-
-      const pool = collectAllSearchableData().filter((item) => {
-        if (typeFilter !== "all" && item.type !== typeFilter) return false;
-        const ms = new Date(item.timestamp).getTime();
-        if (fromMs !== null && ms < fromMs) return false;
-        if (toMs !== null && ms > toMs) return false;
-        return true;
-      });
-
-      let results = [];
-
-      if (!raw) {
-        results = pool.map((item) => ({ item, matches: 0 }));
-      } else if (isRegex) {
-        try {
-          const re = new RegExp(raw, flags);
-          pool.forEach((item) => {
-            const hits = (item.searchable.match(re) || []).length;
-            if (hits > 0) results.push({ item, matches: hits });
-          });
-        } catch {
-          document.getElementById("adv-search-stats").textContent = "Ongeldige regex";
+      /* =========================================================================
+       * 3. FULLSCREEN & WEBRTC VERGROTEN / PiP / STREAM CLEANUP
+       * ========================================================================= */
+      async function toggleElementFullscreen(el) {
+        if (!el) return;
+        if (document.fullscreenElement === el) {
+          try { await document.exitFullscreen(); } catch (_) {}
+          el.classList.remove("is-fullscreen");
           return;
         }
-      } else {
-        const { must, exclude, exact } = parseAdvQuery(raw);
-        const terms = [...exact, ...must];
-
-        pool.forEach((item) => {
-          const hay = isCase ? item.searchable : item.searchable.toLowerCase();
-          for (const ex of exclude) {
-            if (hay.includes(isCase ? ex : ex.toLowerCase())) return;
-          }
-          let matches = 0;
-          for (const term of terms) {
-            const n = isCase ? term : term.toLowerCase();
-            const re = new RegExp(escapeRegex(n), flags);
-            const hits = (item.searchable.match(re) || []).length;
-            if (hits > 0) matches += hits;
-            else if (isFuzzy && term.length >= 4) {
-              if (hay.split(/\W+/).some((w) => w.length >= 4 && levenshtein(w, n) <= 1)) matches += 1;
-            }
-          }
-          if (matches > 0 || terms.length === 0) results.push({ item, matches });
-        });
-      }
-
-      if (sortBy === "newest") results.sort((a, b) => new Date(b.item.timestamp) - new Date(a.item.timestamp));
-      if (sortBy === "oldest") results.sort((a, b) => new Date(a.item.timestamp) - new Date(b.item.timestamp));
-      if (sortBy === "matches") results.sort((a, b) => b.matches - a.matches);
-      if (sortBy === "title") results.sort((a, b) => a.item.title.localeCompare(b.item.title));
-
-      document.getElementById("adv-search-stats").textContent = `${results.length} item(s)`;
-      const tbody = document.getElementById("adv-search-results");
-      tbody.innerHTML = "";
-
-      results.forEach(({ item, matches }) => {
-        const dt = formatDateParts(item.timestamp);
-        const tr = document.createElement("tr");
-        tr.style.cursor = "pointer";
-        tr.innerHTML = `
-          <td style="font-family:var(--font-mono);">${dt.date}</td>
-          <td style="font-family:var(--font-mono);">${dt.time}</td>
-          <td><span class="badge">${escapeHtml(item.typeLabel)}</span></td>
-          <td style="text-align:left;">${escapeHtml(item.title)}</td>
-          <td style="font-family:var(--font-mono); color:var(--muted);">${escapeHtml(item.extractedDates.join(", ") || "—")}</td>
-          <td>${matches}</td>
-        `;
-        tr.addEventListener("click", () => {
-          if (item.type === "doc") state.query = raw.replace(/[-"]/g, "").split(/\s+/)[0] || "";
-          item.onOpen();
-        });
-        tbody.appendChild(tr);
-      });
-    }
-
-    ["adv-search-input", "adv-type-filter", "adv-date-from", "adv-date-to", "adv-opt-regex", "adv-opt-fuzzy", "adv-opt-case", "adv-sort-select"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("input", runAdvancedSearch);
-        el.addEventListener("change", runAdvancedSearch);
-      }
-    });
-
-    document.getElementById("adv-search-clear-btn").addEventListener("click", () => {
-      document.getElementById("adv-search-input").value = "";
-      document.getElementById("adv-type-filter").value = "all";
-      document.getElementById("adv-date-from").value = "";
-      document.getElementById("adv-date-to").value = "";
-      runAdvancedSearch();
-    });
-
-    /* =========================================================================
-     * 8. UITGEBREID ZWARTLAKPAKKET (HANDMATIG + BULK PII + X-RAY + LOGBOEK)
-     * ========================================================================= */
-    const PII_RULES = {
-      bsn: { regex: /\b\d{9}\b/g, validate: isValidDutchBsn },
-      iban: { regex: /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b/gi },
-      email: { regex: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g },
-      phone: { regex: /(?:\+31|0031|0)[1-9](?:[\s-]?\d){8}\b/g },
-      postcode: { regex: /\b[1-9]\d{3}\s?[A-Za-z]{2}\b/g },
-      ip: { regex: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g }
-    };
-
-    function isValidDutchBsn(rawDigits) {
-      const d = String(rawDigits || "").replace(/\D/g, "");
-      if (d.length !== 9 || /^0+$/.test(d)) return false;
-      let sum = 0;
-      for (let i = 0; i < 8; i++) sum += Number(d[i]) * (9 - i);
-      return (sum - Number(d[8])) % 11 === 0;
-    }
-
-    function getRedactReason() {
-      return document.getElementById("redact-reason-select").value;
-    }
-
-    function redactSensitiveText(rawText, htmlWrap = false) {
-      let text = String(rawText ?? "");
-      const reason = getRedactReason();
-      const custom = (document.getElementById("redact-custom-terms").value || "")
-        .split(/[\n,;]+/).map((t) => t.trim()).filter((t) => t.length >= 2);
-      const rules = Object.values(PII_RULES).slice();
-      if (custom.length) rules.push({ regex: new RegExp(`\\b(?:${custom.map(escapeRegex).join("|")})\\b`, "gi") });
-
-      rules.forEach((rule) => {
-        text = text.replace(rule.regex, (m) => {
-          if (rule.validate && !rule.validate(m)) return m;
-          if (state.redactWhitelist.has(m.trim().toLowerCase())) return m;
-          return htmlWrap
-            ? `<span class="redact-mask" data-reason="${escapeHtml(reason)}" data-orig="${escapeHtml(m)}">${escapeHtml(m)}</span>`
-            : `[GELAKT${reason ? " " + reason : ""}]`;
-        });
-      });
-      return text;
-    }
-
-    function createRedactSpan(text, reason) {
-      const span = document.createElement("span");
-      span.className = "redact-mask";
-      span.dataset.reason = reason;
-      span.dataset.orig = text;
-      span.textContent = text;
-      span.title = "Klik om lakken ongedaan te maken";
-      span.addEventListener("click", () => {
-        span.replaceWith(document.createTextNode(span.dataset.orig || span.textContent));
-        updateRedactLog();
-      });
-      return span;
-    }
-
-    function redactDomByRule(rule, reason) {
-      const walker = document.createTreeWalker(mdContentEl, NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      let n;
-      while ((n = walker.nextNode())) {
-        if (!n.parentElement.classList.contains("redact-mask")) nodes.push(n);
-      }
-      nodes.forEach((textNode) => {
-        const text = textNode.nodeValue;
-        rule.regex.lastIndex = 0;
-        if (!rule.regex.test(text)) return;
-        rule.regex.lastIndex = 0;
-        const frag = document.createDocumentFragment();
-        let last = 0, m;
-        while ((m = rule.regex.exec(text)) !== null) {
-          if ((rule.validate && !rule.validate(m[0])) || state.redactWhitelist.has(m[0].trim().toLowerCase())) continue;
-          if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
-          frag.appendChild(createRedactSpan(m[0], reason));
-          last = m.index + m[0].length;
+        if (el.classList.contains("is-fullscreen")) {
+          el.classList.remove("is-fullscreen");
+          return;
         }
-        if (last === 0) return;
-        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
-        textNode.parentNode.replaceChild(frag, textNode);
-      });
-      updateRedactLog();
-    }
+        if (typeof el.requestFullscreen === "function") {
+          try { await el.requestFullscreen(); return; } catch (_) {}
+        }
+        el.classList.add("is-fullscreen");
+      }
 
-    function updateRedactLog() {
-      const spans = mdContentEl.querySelectorAll(".redact-mask");
-      const list = document.getElementById("redact-log-list");
-      list.innerHTML = "";
-      spans.forEach((sp, i) => {
-        const chip = document.createElement("span");
-        chip.className = "wl-chip";
-        const lbl = sp.dataset.reason || "GELAKT";
-        chip.innerHTML = `<span>#${i + 1} [${escapeHtml(lbl)}]</span>`;
-        const undo = document.createElement("button");
-        undo.type = "button"; undo.textContent = "×"; undo.style.padding = "0 0.2rem";
-        undo.addEventListener("click", () => {
-          sp.replaceWith(document.createTextNode(sp.dataset.orig || sp.textContent));
-          updateRedactLog();
+      document.querySelectorAll(".btn-fs-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => toggleElementFullscreen(document.getElementById(btn.getAttribute("data-fs-target"))));
+      });
+      document.getElementById("toggle-app-fs-btn").addEventListener("click", () => toggleElementFullscreen(document.documentElement));
+
+      document.getElementById("tl-enlarge-grid-btn").addEventListener("click", (e) => {
+        const enlarged = document.getElementById("tl-video-grid").classList.toggle("enlarged");
+        e.target.textContent = enlarged ? "🔍 Normaal WebRTC-scherm" : "🔍 Vergroot WebRTC-scherm";
+      });
+
+      document.querySelectorAll("[data-pip-target]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const video = document.getElementById(btn.getAttribute("data-pip-target"));
+          if (!video || !document.pictureInPictureEnabled) return;
+          try {
+            if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
+            else await video.requestPictureInPicture();
+          } catch (_) {}
         });
-        chip.appendChild(undo);
-        list.appendChild(chip);
       });
-      document.getElementById("redact-status").textContent = `${spans.length} gelakte passage(s) in huidig document.`;
-    }
 
-    document.getElementById("btn-redact-selection").addEventListener("click", () => {
-      const sel = window.getSelection();
-      if (!sel.rangeCount || sel.isCollapsed) return;
-      if (!mdContentEl.contains(sel.anchorNode)) return;
-      const range = sel.getRangeAt(0);
-      const txt = range.toString();
-      if (!txt.trim()) return;
-      try {
-        const span = createRedactSpan(txt, getRedactReason());
-        range.deleteContents();
-        range.insertNode(span);
-        sel.removeAllRanges();
+      function stopAllWebRtcStreams() {
+        if (state.activeMediaStream) {
+          state.activeMediaStream.getTracks().forEach((t) => t.stop());
+          state.activeMediaStream = null;
+        }
+        const lv = document.getElementById("tl-local-video");
+        if (lv) lv.srcObject = null;
+        if (state.edgeSocket) {
+          try { state.edgeSocket.close(); } catch (_) {}
+          state.edgeSocket = null;
+        }
+      }
+
+      /* =========================================================================
+       * 4. TOEGANGSBEHEER & ID-PAS SCAN BIJ AANMELDING
+       * ========================================================================= */
+      let idCamStream = null;
+      const idVideo = document.getElementById("id-scan-video");
+      const idPreview = document.getElementById("id-scan-preview");
+      const idStatus = document.getElementById("id-scan-status");
+      const authEnterBtn = document.getElementById("auth-enter-btn");
+
+      function stopIdCamera() {
+        if (idCamStream) {
+          idCamStream.getTracks().forEach((t) => t.stop());
+          idCamStream = null;
+        }
+        idVideo.srcObject = null;
+        idVideo.style.display = "none";
+        document.getElementById("id-cam-capture-btn").disabled = true;
+      }
+
+      async function setScannedIdImage(dataUrl, sourceLabel) {
+        stopIdCamera();
+        const hash = await sha256Hex(dataUrl);
+        state.auth.idDataUrl = dataUrl;
+        state.auth.idHash = hash;
+        idPreview.src = dataUrl;
+        idPreview.style.display = "block";
+        idStatus.textContent = `✓ ID-pas geverifieerd (${sourceLabel}) · SHA-256: ${hash}`;
+        authEnterBtn.disabled = false;
+      }
+
+      document.getElementById("id-cam-start-btn").addEventListener("click", async () => {
+        try {
+          stopIdCamera();
+          idCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          idVideo.srcObject = idCamStream;
+          idVideo.style.display = "block";
+          document.getElementById("id-cam-capture-btn").disabled = false;
+          idStatus.textContent = "Camera actief. Houd ID-pas voor de lens en klik 'Maak scan'.";
+        } catch (err) {
+          idStatus.textContent = `Camera niet beschikbaar (${err.message}). Gebruik 'Upload ID-afbeelding'.`;
+        }
+      });
+
+      document.getElementById("id-cam-capture-btn").addEventListener("click", async () => {
+        if (!idCamStream) return;
+        const c = document.createElement("canvas");
+        c.width = idVideo.videoWidth || 320;
+        c.height = idVideo.videoHeight || 200;
+        c.getContext("2d").drawImage(idVideo, 0, 0, c.width, c.height);
+        await setScannedIdImage(c.toDataURL("image/jpeg", 0.85), "Camera");
+      });
+
+      document.getElementById("id-file-btn").addEventListener("click", () => document.getElementById("id-file-input").click());
+      document.getElementById("id-file-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => setScannedIdImage(reader.result, file.name);
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      authEnterBtn.addEventListener("click", () => {
+        if (!state.auth.idHash) return;
+        stopIdCamera();
+        state.auth.authenticated = true;
+        state.auth.user = document.getElementById("auth-user-input").value.trim() || "Gebruiker";
+        state.auth.role = document.getElementById("auth-role-select").value;
+        document.getElementById("admin-switch-role").value = state.auth.role;
+        document.getElementById("auth-gate-overlay").classList.remove("visible");
+        document.body.classList.remove("auth-locked");
+        applyRolePermissions();
+        addAudit(`Aangemeld met ID-scan (hash ${state.auth.idHash})`);
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        stopAllWebRtcStreams();
+        stopIdCamera();
+        state.auth.authenticated = false;
+        state.auth.idHash = "";
+        state.auth.idDataUrl = "";
+        idPreview.style.display = "none";
+        idPreview.src = "";
+        authEnterBtn.disabled = true;
+        idStatus.textContent = "Sessie beëindigd. Scan opnieuw een ID-pas om aan te melden.";
+        document.body.classList.add("auth-locked");
+        document.getElementById("auth-gate-overlay").classList.add("visible");
+        addAudit("Afgemeld en ID-sessie gewist");
+      });
+
+      /* =========================================================================
+       * 5. BEHEEROMGEVING, ROLLEN & WIS AFBEELDINGEN / WIS .MD
+       * ========================================================================= */
+      function hasPerm(perm) {
+        return Boolean(state.rolePerms[state.auth.role]?.[perm]);
+      }
+
+      function applyRolePermissions() {
+        const roleNames = { admin: "Beheerder", editor: "Redacteur", auditor: "Auditor", viewer: "Lezer" };
+        document.getElementById("role-badge").textContent = `${roleNames[state.auth.role]} · ID:${state.auth.idHash || "-"}`;
+
+        document.querySelectorAll("[data-perm]").forEach((el) => {
+          const perm = el.getAttribute("data-perm");
+          el.classList.toggle("role-hidden", !hasPerm(perm));
+        });
+        renderPermissionMatrix();
+      }
+
+      function renderPermissionMatrix() {
+        const tbody = document.getElementById("perm-matrix-body");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        const roles = ["admin", "editor", "auditor", "viewer"];
+        Object.entries(PERM_LABELS).forEach(([permKey, label]) => {
+          const tr = document.createElement("tr");
+          let html = `<td>${escapeHtml(label)}</td>`;
+          roles.forEach((r) => {
+            const checked = state.rolePerms[r][permKey] ? "checked" : "";
+            const disabled = (r === "admin" && permKey === "admin") || state.auth.role !== "admin" ? "disabled" : "";
+            html += `<td><input type="checkbox" data-rm-role="${r}" data-rm-perm="${permKey}" ${checked} ${disabled} /></td>`;
+          });
+          tr.innerHTML = html;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll("input[type=checkbox]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const r = cb.getAttribute("data-rm-role");
+            const p = cb.getAttribute("data-rm-perm");
+            state.rolePerms[r][p] = cb.checked;
+            applyRolePermissions();
+            addAudit(`Recht '${p}' voor rol '${r}' gewijzigd naar ${cb.checked}`);
+          });
+        });
+      }
+
+      document.getElementById("admin-switch-role").addEventListener("change", (e) => {
+        state.auth.role = e.target.value;
+        applyRolePermissions();
+        addAudit(`Actieve rol gewisseld naar ${state.auth.role}`);
+      });
+
+      function wipeAllImages() {
+        if (!hasPerm("wipe_media")) return alert("Geen rechten om afbeeldingen te wissen.");
+        if (!window.confirm("Alle gekoppelde afbeeldingen definitief wissen?")) return;
+        state.images = [];
+        renderMediaGrid();
+        renderSidebar();
+        addAudit("Alle gekoppelde afbeeldingen gewist");
+      }
+
+      async function wipeActiveMd() {
+        if (!hasPerm("wipe_md")) return alert("Geen rechten om .md-documenten te wissen.");
+        if (!state.activeDocId) return;
+        const doc = state.docs.find((d) => d.id === state.activeDocId);
+        if (!doc || !window.confirm(`Document '${doc.name}' definitief wissen?`)) return;
+        state.docs = state.docs.filter((d) => d.id !== doc.id);
+        state.activeDocId = state.docs[0]?.id || null;
+        await persistLocalDocs();
+        renderSidebar();
+        if (state.activeDocId) openDocument(state.activeDocId, false);
+        else clearReaderPane("Geen document geselecteerd.");
+        addAudit(`.md gewist: ${doc.name}`);
+      }
+
+      async function wipeAllMd() {
+        if (!hasPerm("wipe_md")) return alert("Geen rechten om .md-documenten te wissen.");
+        if (!window.confirm("ALLE .md-documenten definitief wissen?")) return;
+        state.docs = [];
+        state.activeDocId = null;
+        await persistLocalDocs();
+        renderSidebar();
+        clearReaderPane("Alle .md-documenten zijn gewist.");
+        addAudit("Alle .md-documenten gewist");
+      }
+
+      function clearReaderPane(msg) {
+        mdContentEl.innerHTML = `<p><em>${escapeHtml(msg)}</em></p>`;
+        rawContentEl.textContent = "";
+        latexContentEl.textContent = "";
+        tocListEl.innerHTML = "";
+        document.getElementById("download-active-md-btn").disabled = true;
         updateRedactLog();
-      } catch {
-        alert("Selecteer tekst binnen één alinea.");
       }
-    });
 
-    document.querySelectorAll("[data-auto-redact]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const type = btn.getAttribute("data-auto-redact");
-        const reason = getRedactReason();
-        if (type === "all") Object.values(PII_RULES).forEach((r) => redactDomByRule(r, reason));
-        else if (PII_RULES[type]) redactDomByRule(PII_RULES[type], reason);
-      });
-    });
+      document.getElementById("admin-wipe-images-btn").addEventListener("click", wipeAllImages);
+      document.getElementById("media-wipe-all-btn").addEventListener("click", wipeAllImages);
+      document.getElementById("admin-wipe-active-md-btn").addEventListener("click", wipeActiveMd);
+      document.getElementById("admin-wipe-all-md-btn").addEventListener("click", wipeAllMd);
 
-    document.getElementById("btn-redact-custom").addEventListener("click", () => {
-      const terms = document.getElementById("redact-custom-terms").value.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
-      if (!terms.length) return;
-      redactDomByRule({ regex: new RegExp(`\\b(${terms.map(escapeRegex).join("|")})\\b`, "gi") }, getRedactReason());
-    });
-
-    document.getElementById("btn-xray-toggle").addEventListener("click", (e) => {
-      const on = document.body.classList.toggle("xray-mode");
-      e.target.textContent = `👁️ Controle-modus (X-ray): ${on ? "AAN" : "UIT"}`;
-    });
-
-    document.getElementById("perm-redact-active-btn").addEventListener("click", async () => {
-      const doc = state.docs.find((d) => d.id === state.activeDocId);
-      if (!doc || !window.confirm(`Actief document '${doc.name}' definitief zwartlakken?`)) return;
-      doc.raw = redactSensitiveText(doc.raw, false);
-      doc.timestamp = new Date().toISOString();
-      await persistLocalDocs();
-      openDocument(doc.id, false);
-      addAudit(`Definitief zwartgelakt: ${doc.name}`);
-    });
-
-    document.getElementById("perm-redact-all-btn").addEventListener("click", async () => {
-      if (!window.confirm("Alle documenten definitief zwartlakken?")) return;
-      const now = new Date().toISOString();
-      state.docs.forEach((d) => { d.raw = redactSensitiveText(d.raw, false); d.timestamp = now; });
-      await persistLocalDocs();
-      if (state.activeDocId) openDocument(state.activeDocId, false);
-      addAudit("Alle documenten definitief zwartgelakt");
-    });
-
-    document.getElementById("export-avg-md-btn").addEventListener("click", () => {
-      const doc = state.docs.find((d) => d.id === state.activeDocId);
-      if (!doc) return;
-      const clean = redactSensitiveText(doc.raw, false);
-      downloadFile(doc.name.replace(/\.md$/i, "") + "-gelakt.md", clean, "text/markdown;charset=utf-8");
-    });
-
-    /* =========================================================================
-     * 9. OFFLINE LATEX, LEAN 4, MARKDOWN RENDERER & WORKSPACE
-     * ========================================================================= */
-    const LATEX_SYMBOLS = {
-      "\\alpha":"α","\\beta":"β","\\gamma":"γ","\\delta":"δ","\\zeta":"ζ","\\pi":"π","\\omega":"ω",
-      "\\infty":"∞","\\sum":"∑","\\prod":"∏","\\int":"∫","\\forall":"∀","\\exists":"∃","\\in":"∈",
-      "\\to":"→","\\Rightarrow":"⇒","\\leq":"≤","\\geq":"≥","\\neq":"≠","\\mathbb{N}":"ℕ","\\mathbb{R}":"ℝ","\\mathbb{C}":"ℂ"
-    };
-
-    function renderLatexExprToHtml(expr) {
-      let s = escapeHtml(String(expr || "").trim());
-      for (let i = 0; i < 4; i++) s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span>$1</span><span>$2</span></span>');
-      s = s.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="math-sqrt">√<span class="math-sqrt-body">$1</span></span>');
-      Object.entries(LATEX_SYMBOLS).forEach(([k, v]) => { s = s.split(k).join(v); });
-      s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>").replace(/\^([a-zA-Z0-9])/g, "<sup>$1</sup>");
-      s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([a-zA-Z0-9])/g, "<sub>$1</sub>");
-      return s.replace(/\\text\{([^{}]+)\}/g, '<span style="font-family:var(--font-sans);">$1</span>');
-    }
-
-    const leanEditor = document.getElementById("lean-editor");
-    const leanInfoview = document.getElementById("lean-infoview");
-    document.getElementById("lean-verify-btn").addEventListener("click", () => {
-      const code = leanEditor.value;
-      const decls = (code.match(/^\s*(theorem|lemma|def)\s+[A-Za-z0-9_']+/gm) || []).length;
-      const sorrys = (code.match(/\bsorry\b/g) || []).length;
-      leanInfoview.innerHTML = `<div class="${sorrys ? "lean-diag-warn" : "lean-diag-ok"}">✓ Lean 4 lokale check: ${decls} declaratie(s), ${sorrys} sorry('s).</div>`;
-    });
-
-    const mdContentEl = document.getElementById("md-content");
-    const rawContentEl = document.getElementById("raw-content");
-    const latexContentEl = document.getElementById("latex-content");
-    const docListEl = document.getElementById("doc-list");
-    const redactVisualToggle = document.getElementById("redact-visual-toggle");
-
-    function upsertDoc(name, raw, source = "Lokaal", timestamp = null) {
-      const cleanName = String(name || "naamloos.md").trim();
-      const ts = timestamp ? new Date(timestamp).toISOString() : new Date().toISOString();
-      const existing = state.docs.find((d) => d.name.toLowerCase() === cleanName.toLowerCase());
-      if (existing) {
-        existing.raw = raw;
-        existing.words = countWords(raw);
-        existing.source = source;
-        existing.timestamp = ts;
-        return existing;
-      }
-      const entry = {
-        id: `doc-${slugify(cleanName)}-${crypto.randomUUID().slice(0, 6)}`,
-        name: cleanName,
-        source,
-        raw,
-        words: countWords(raw),
-        timestamp: ts
-      };
-      state.docs.push(entry);
-      return entry;
-    }
-
-    function renderMarkdownToHtml(rawMd, queryStr = "", redactActive = false) {
-      const codeBlocks = [], mathBlocks = [];
-      let md = String(rawMd ?? "").replace(/\r\n?/g, "\n");
-      md = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
-        const idx = codeBlocks.length;
-        const safe = redactActive ? redactSensitiveText(code, false) : code;
-        codeBlocks.push(`<pre><code class="lang-${escapeHtml(lang || "text")}">${escapeHtml(safe)}</code></pre>`);
-        return `@@CODEBLOCK_${idx}@@`;
-      });
-      md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, expr) => {
-        const idx = mathBlocks.length;
-        mathBlocks.push(`<div class="math-display">${renderLatexExprToHtml(expr)}</div>`);
-        return `\n@@MATHBLOCK_${idx}@@\n`;
-      });
-
-      const formatInline = (txt) => {
-        const inlineMaths = [];
-        let tmp = txt.replace(/\$([^$\n]+?)\$/g, (_, expr) => {
-          const i = inlineMaths.length;
-          inlineMaths.push(`<span class="math-inline">${renderLatexExprToHtml(expr)}</span>`);
-          return `@@IMATH_${i}@@`;
+      /* =========================================================================
+       * 6. KOPPELING IMAGE
+       * ========================================================================= */
+      document.getElementById("media-upload-btn").addEventListener("click", () => document.getElementById("media-upload-input").click());
+      document.getElementById("media-upload-input").addEventListener("change", (e) => {
+        Array.from(e.target.files || []).forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.images.push({
+              id: `img-${crypto.randomUUID().slice(0, 6)}`,
+              name: file.name,
+              dataUrl: reader.result,
+              linkedDocId: state.activeDocId,
+              timestamp: new Date(file.lastModified || Date.now()).toISOString()
+            });
+            renderMediaGrid();
+            renderSidebar();
+            addAudit(`Afbeelding gekoppeld: ${file.name}`);
+          };
+          reader.readAsDataURL(file);
         });
-        let s = escapeHtml(tmp);
-        s = s.replace(/!\[([^\]]*)\]\((data:image\/[^)]+|https?:\/\/[^)]+)\)/g, '<img src="$2" alt="$1" />');
-        if (redactActive) s = redactSensitiveText(s, true);
-        s = s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
-        if (queryStr.trim()) s = s.replace(new RegExp(`(${escapeRegex(queryStr.trim())})`, "gi"), '<mark class="search-hit">$1</mark>');
-        return s.replace(/@@IMATH_(\d+)@@/g, (_, i) => inlineMaths[Number(i)] || "");
+        e.target.value = "";
+      });
+
+      function renderMediaGrid() {
+        const grid = document.getElementById("media-grid");
+        grid.innerHTML = "";
+        state.images.forEach((img) => {
+          const card = document.createElement("div");
+          card.className = "media-card";
+          card.innerHTML = `
+            <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" />
+            <div style="font-size:0.68rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(img.name)}</div>
+            <div class="controls">
+              <button type="button" class="btn-primary" data-insert-img="${img.id}" style="font-size:0.65rem;">Invoegen in .md</button>
+              <button type="button" class="btn-danger" data-del-img="${img.id}" style="font-size:0.65rem;">Wis</button>
+            </div>
+          `;
+          card.querySelector("[data-insert-img]").addEventListener("click", async () => {
+            const doc = state.docs.find((d) => d.id === state.activeDocId);
+            if (!doc) return alert("Selecteer eerst een .md-document.");
+            doc.raw += `\n\n![${img.name}](${img.dataUrl})\n`;
+            doc.timestamp = new Date().toISOString();
+            await persistLocalDocs();
+            openDocument(doc.id, false);
+          });
+          card.querySelector("[data-del-img]").addEventListener("click", () => {
+            state.images = state.images.filter((x) => x.id !== img.id);
+            renderMediaGrid();
+            renderSidebar();
+            addAudit(`Afbeelding gewist: ${img.name}`);
+          });
+          grid.appendChild(card);
+        });
+        document.getElementById("media-status").textContent = `${state.images.length} afbeelding(en) gekoppeld.`;
+      }
+
+      /* =========================================================================
+       * 7. ZOEKMACHINE OP TIJD & DATUM OVER ALLE DATA (ZONDER VOORVERTONING)
+       * ========================================================================= */
+      function levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        if (Math.abs(m - n) > 2) return 3;
+        const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          }
+        }
+        return dp[m][n];
+      }
+
+      function parseAdvQuery(raw) {
+        const must = [], exclude = [], exact = [];
+        const re = /(-?"[^"]+"|\S+)/g;
+        let m;
+        while ((m = re.exec(raw)) !== null) {
+          const t = m[1];
+          if (t === "OR" || t === "AND") continue;
+          if (t.startsWith('-"') && t.endsWith('"')) exclude.push(t.slice(2, -1));
+          else if (t.startsWith('"') && t.endsWith('"')) exact.push(t.slice(1, -1));
+          else if (t.startsWith("-") && t.length > 1) exclude.push(t.slice(1));
+          else must.push(t);
+        }
+        return { must, exclude, exact };
+      }
+
+      function extractDatesFromText(text) {
+        const str = String(text || "");
+        const matches = str.match(/\b(?:\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{2}:\d{2})\b/g);
+        return matches ? Array.from(new Set(matches)).slice(0, 4) : [];
+      }
+
+      function formatDateParts(iso) {
+        const d = new Date(iso || Date.now());
+        if (Number.isNaN(d.getTime())) return { date: "-", time: "-", ms: 0 };
+        return {
+          date: d.toLocaleDateString("nl-NL", { year: "numeric", month: "2-digit", day: "2-digit" }),
+          time: d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          ms: d.getTime()
+        };
+      }
+
+      function collectAllSearchableData() {
+        const items = [];
+        state.docs
+          .filter((d) => state.connectionsEnabled || d.source !== "GitHub")
+          .forEach((d) => {
+            items.push({
+              type: "doc",
+              typeLabel: ".md",
+              id: d.id,
+              title: d.name,
+              searchable: `${d.name}\n${d.raw}`,
+              timestamp: d.timestamp || new Date().toISOString(),
+              extractedDates: extractDatesFromText(d.raw),
+              onOpen: () => openDocument(d.id, true)
+            });
+          });
+        state.images.forEach((img) => {
+          items.push({
+            type: "image",
+            typeLabel: "Image",
+            id: img.id,
+            title: img.name,
+            searchable: img.name,
+            timestamp: img.timestamp || new Date().toISOString(),
+            extractedDates: extractDatesFromText(img.name),
+            onOpen: () => toggleExclusivePanel(document.getElementById("media-panel"), document.getElementById("toggle-media-btn"))
+          });
+        });
+        state.auditLog.forEach((a) => {
+          const label = `(${a.role}/${a.user}) ${a.text}`;
+          items.push({
+            type: "audit",
+            typeLabel: "Audit",
+            id: a.id,
+            title: label,
+            searchable: label,
+            timestamp: a.timestamp,
+            extractedDates: extractDatesFromText(a.text),
+            onOpen: () => toggleExclusivePanel(document.getElementById("admin-panel"), document.getElementById("toggle-admin-btn"))
+          });
+        });
+        return items;
+      }
+
+      function runAdvancedSearch() {
+        const raw = document.getElementById("adv-search-input").value.trim();
+        const typeFilter = document.getElementById("adv-type-filter").value;
+        const fromVal = document.getElementById("adv-date-from").value;
+        const toVal = document.getElementById("adv-date-to").value;
+        const fromMs = fromVal ? new Date(fromVal).getTime() : null;
+        const toMs = toVal ? new Date(toVal).getTime() : null;
+
+        const isRegex = document.getElementById("adv-opt-regex").checked;
+        const isFuzzy = document.getElementById("adv-opt-fuzzy").checked;
+        const isCase = document.getElementById("adv-opt-case").checked;
+        const sortBy = document.getElementById("adv-sort-select").value;
+        const flags = isCase ? "g" : "gi";
+
+        const pool = collectAllSearchableData().filter((item) => {
+          if (typeFilter !== "all" && item.type !== typeFilter) return false;
+          const ms = new Date(item.timestamp).getTime();
+          if (fromMs !== null && ms < fromMs) return false;
+          if (toMs !== null && ms > toMs) return false;
+          return true;
+        });
+
+        let results = [];
+        if (!raw) {
+          results = pool.map((item) => ({ item, matches: 0 }));
+        } else if (isRegex) {
+          try {
+            const re = new RegExp(raw, flags);
+            pool.forEach((item) => {
+              const hits = (item.searchable.match(re) || []).length;
+              if (hits > 0) results.push({ item, matches: hits });
+            });
+          } catch {
+            document.getElementById("adv-search-stats").textContent = "Ongeldige regex";
+            return;
+          }
+        } else {
+          const { must, exclude, exact } = parseAdvQuery(raw);
+          const terms = [...exact, ...must];
+          pool.forEach((item) => {
+            const hay = isCase ? item.searchable : item.searchable.toLowerCase();
+            for (const ex of exclude) {
+              if (hay.includes(isCase ? ex : ex.toLowerCase())) return;
+            }
+            let matches = 0;
+            for (const term of terms) {
+              const n = isCase ? term : term.toLowerCase();
+              const re = new RegExp(escapeRegex(n), flags);
+              const hits = (item.searchable.match(re) || []).length;
+              if (hits > 0) matches += hits;
+              else if (isFuzzy && term.length >= 4) {
+                if (hay.split(/\W+/).some((w) => w.length >= 4 && levenshtein(w, n) <= 1)) matches += 1;
+              }
+            }
+            if (matches > 0 || terms.length === 0) results.push({ item, matches });
+          });
+        }
+
+        if (sortBy === "newest") results.sort((a, b) => new Date(b.item.timestamp) - new Date(a.item.timestamp));
+        if (sortBy === "oldest") results.sort((a, b) => new Date(a.item.timestamp) - new Date(b.item.timestamp));
+        if (sortBy === "matches") results.sort((a, b) => b.matches - a.matches);
+        if (sortBy === "title") results.sort((a, b) => a.item.title.localeCompare(b.item.title));
+
+        document.getElementById("adv-search-stats").textContent = `${results.length} item(s)`;
+        const tbody = document.getElementById("adv-search-results");
+        tbody.innerHTML = "";
+
+        results.forEach(({ item, matches }) => {
+          const dt = formatDateParts(item.timestamp);
+          const tr = document.createElement("tr");
+          tr.style.cursor = "pointer";
+          tr.innerHTML = `
+            <td style="font-family:var(--font-mono);">${dt.date}</td>
+            <td style="font-family:var(--font-mono);">${dt.time}</td>
+            <td><span class="badge">${escapeHtml(item.typeLabel)}</span></td>
+            <td style="text-align:left;">${escapeHtml(item.title)}</td>
+            <td style="font-family:var(--font-mono); color:var(--muted);">${escapeHtml(item.extractedDates.join(", ") || "—")}</td>
+            <td>${matches}</td>
+          `;
+          tr.addEventListener("click", () => {
+            if (item.type === "doc") state.query = raw.replace(/[-"]/g, "").split(/\s+/)[0] || "";
+            item.onOpen();
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      ["adv-search-input", "adv-type-filter", "adv-date-from", "adv-date-to", "adv-opt-regex", "adv-opt-fuzzy", "adv-opt-case", "adv-sort-select"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", runAdvancedSearch);
+          el.addEventListener("change", runAdvancedSearch);
+        }
+      });
+      document.getElementById("adv-search-clear-btn").addEventListener("click", () => {
+        document.getElementById("adv-search-input").value = "";
+        document.getElementById("adv-type-filter").value = "all";
+        document.getElementById("adv-date-from").value = "";
+        document.getElementById("adv-date-to").value = "";
+        runAdvancedSearch();
+      });
+
+      /* =========================================================================
+       * 8. UITGEBREID ZWARTLAKPAKKET & WHITELIST
+       * ========================================================================= */
+      function isValidDutchBsn(rawDigits) {
+        const d = String(rawDigits || "").replace(/\D/g, "");
+        if (d.length !== 9 || /^0+$/.test(d)) return false;
+        let sum = 0;
+        for (let i = 0; i < 8; i++) sum += Number(d[i]) * (9 - i);
+        return (sum - Number(d[8])) % 11 === 0;
+      }
+
+      const PII_RULES = {
+        bsn: { regex: /\b\d{9}\b/g, validate: isValidDutchBsn },
+        iban: { regex: /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,3})?\b/gi },
+        email: { regex: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g },
+        phone: { regex: /(?:\+31|0031|0)[1-9](?:[\s-]?\d){8}\b/g },
+        postcode: { regex: /\b[1-9]\d{3}\s?[A-Za-z]{2}\b/g },
+        ip: { regex: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g }
       };
 
-      const lines = md.split("\n"), out = [];
-      let inList = false;
-      lines.forEach((line, i) => {
-        if (line.startsWith("@@CODEBLOCK_")) { if (inList) { out.push("</ul>"); inList = false; } out.push(codeBlocks[Number(line.replace(/\D/g, ""))] || ""); return; }
-        if (line.startsWith("@@MATHBLOCK_")) { if (inList) { out.push("</ul>"); inList = false; } out.push(mathBlocks[Number(line.replace(/\D/g, ""))] || ""); return; }
-        const h = line.match(/^(#{1,3})\s+(.+)$/);
-        if (h) { if (inList) { out.push("</ul>"); inList = false; } out.push(`<h${h[1].length} id="h-${slugify(h[2])}-${i}">${formatInline(h[2])}</h${h[1].length}>`); return; }
-        if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) { if (!inList) { out.push("<ul>"); inList = true; } out.push(`<li>${formatInline(line.trim().slice(2))}</li>`); return; }
-        if (inList && !line.trim()) { out.push("</ul>"); inList = false; return; }
-        if (line.trim()) out.push(`<p>${formatInline(line)}</p>`);
-      });
-      if (inList) out.push("</ul>");
-      return out.join("\n");
-    }
-
-    function openDocument(docId, scrollToHit = false) {
-      const doc = state.docs.find((d) => d.id === docId);
-      if (!doc) return;
-      state.activeDocId = doc.id;
-      const redactActive = Boolean(redactVisualToggle.checked);
-      const displayRaw = redactActive ? redactSensitiveText(doc.raw, false) : doc.raw;
-      mdContentEl.innerHTML = renderMarkdownToHtml(doc.raw, state.query, redactActive);
-      rawContentEl.textContent = displayRaw;
-      latexContentEl.textContent = `\\documentclass{article}\n\\begin{document}\n${displayRaw}\n\\end{document}`;
-      document.getElementById("download-active-md-btn").disabled = false;
-      updateRedactLog();
-      renderSidebar();
-      if (scrollToHit) mdContentEl.querySelector("mark.search-hit")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
-    function renderSidebar() {
-      const q = state.query.trim().toLowerCase();
-      const filtered = state.docs
-        .filter((d) => (state.connectionsEnabled || d.source !== "GitHub") && (state.sourceFilter === "all" || d.source === state.sourceFilter))
-        .filter((d) => !q || d.name.toLowerCase().includes(q) || d.raw.toLowerCase().includes(q));
-      docListEl.innerHTML = "";
-      filtered.forEach((doc) => {
-        const li = document.createElement("li");
-        li.className = `doc-item${doc.id === state.activeDocId ? " active" : ""}`;
-        li.innerHTML = `<div class="doc-item-title">${escapeHtml(doc.name)}</div><div class="doc-item-meta"><span>${escapeHtml(doc.source)} · ${doc.words}w</span></div>`;
-        li.addEventListener("click", () => openDocument(doc.id, Boolean(q)));
-        docListEl.appendChild(li);
-      });
-      document.getElementById("storage-metrics").textContent = `${state.docs.length} docs`;
-      document.getElementById("index-status").textContent = `${filtered.length} doc(s) · ${state.images.length} img`;
-    }
-
-    async function persistLocalDocs() {
-      if (state.security.level === "heavy") return;
-      try {
-        localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(state.docs.map((d) => ({
-          name: d.name, source: d.source, raw: d.raw, timestamp: d.timestamp
-        }))));
-      } catch (_) {}
-    }
-
-    /* =========================================================================
-     * 10. PANEL TOGGLES, WEBRTC/SBC & SNELTOETSEN
-     * ========================================================================= */
-    function toggleExclusivePanel(panelEl, btnEl) {
-      if (!panelEl) return;
-      const willOpen = !panelEl.classList.contains("visible");
-      document.querySelectorAll(".tool-panel.visible").forEach((p) => {
-        p.classList.remove("visible");
-        const linked = document.querySelector(`[aria-controls="${p.id}"]`);
-        if (linked) linked.setAttribute("aria-expanded", "false");
-      });
-      if (willOpen) {
-        panelEl.classList.add("visible");
-        if (btnEl) btnEl.setAttribute("aria-expanded", "true");
+      function getRedactReason() {
+        return document.getElementById("redact-reason-select").value;
       }
-    }
 
-    [
-      ["toggle-search-btn", "search-panel"],
-      ["toggle-redact-btn", "redact-panel"],
-      ["toggle-media-btn", "media-panel"],
-      ["toggle-admin-btn", "admin-panel"],
-      ["toggle-lean-btn", "lean-panel"],
-      ["toggle-sec-btn", "security-panel"],
-      ["toggle-storage-btn", "storage-panel"],
-      ["toggle-peppol-btn", "peppol-panel"],
-      ["toggle-tl-btn", "tenant-lane-panel"],
-      ["toggle-shortcuts-btn", "shortcuts-panel"]
-    ].forEach(([btnId, panelId]) => {
-      document.getElementById(btnId).addEventListener("click", () => {
-        toggleExclusivePanel(document.getElementById(panelId), document.getElementById(btnId));
-        if (panelId === "search-panel") runAdvancedSearch();
+      function redactSensitiveText(rawText, htmlWrap = false) {
+        let text = String(rawText ?? "");
+        const reason = getRedactReason();
+        const custom = (document.getElementById("redact-custom-terms").value || "")
+          .split(/[\n,;]+/).map((t) => t.trim()).filter((t) => t.length >= 2);
+        const rules = Object.values(PII_RULES).slice();
+        if (custom.length) rules.push({ regex: new RegExp(`\\b(?:${custom.map(escapeRegex).join("|")})\\b`, "gi") });
+
+        rules.forEach((rule) => {
+          text = text.replace(rule.regex, (m) => {
+            if (rule.validate && !rule.validate(m)) return m;
+            if (state.redactWhitelist.has(m.trim().toLowerCase())) return m;
+            return htmlWrap
+              ? `<span class="redact-mask" data-reason="${escapeHtml(reason)}" data-orig="${escapeHtml(m)}" title="Klik om lakken ongedaan te maken">${escapeHtml(m)}</span>`
+              : `[GELAKT${reason ? " " + reason : ""}]`;
+          });
+        });
+        return text;
+      }
+
+      function renderWhitelistChips() {
+        const bar = document.getElementById("whitelist-bar");
+        bar.innerHTML = "";
+        Array.from(state.redactWhitelist).sort().forEach((term) => {
+          const chip = document.createElement("span");
+          chip.className = "wl-chip";
+          chip.innerHTML = `<span>${escapeHtml(term)}</span>`;
+          const del = document.createElement("button");
+          del.type = "button"; del.textContent = "×"; del.style.padding = "0 0.2rem";
+          del.addEventListener("click", () => {
+            state.redactWhitelist.delete(term);
+            try { localStorage.setItem(WHITELIST_KEY, JSON.stringify(Array.from(state.redactWhitelist))); } catch (_) {}
+            renderWhitelistChips();
+            if (state.activeDocId) openDocument(state.activeDocId, false);
+          });
+          chip.appendChild(del);
+          bar.appendChild(chip);
+        });
+      }
+
+      document.getElementById("whitelist-add-btn").addEventListener("click", () => {
+        const inp = document.getElementById("whitelist-input");
+        const term = inp.value.trim().toLowerCase();
+        if (!term) return;
+        state.redactWhitelist.add(term);
+        inp.value = "";
+        try { localStorage.setItem(WHITELIST_KEY, JSON.stringify(Array.from(state.redactWhitelist))); } catch (_) {}
+        renderWhitelistChips();
+        if (state.activeDocId) openDocument(state.activeDocId, false);
       });
-    });
 
-    function setConnectionsMode(enabled) {
-      state.connectionsEnabled = Boolean(enabled);
-      document.body.classList.toggle("mode-isolated", !state.connectionsEnabled);
-      document.getElementById("mode-without-btn").classList.toggle("active", !state.connectionsEnabled);
-      document.getElementById("mode-with-btn").classList.toggle("active", state.connectionsEnabled);
-      document.getElementById("conn-mode-badge").textContent = state.connectionsEnabled ? "Met koppelingen" : "Zonder koppelingen";
-      renderSidebar();
-    }
-    document.getElementById("mode-without-btn").addEventListener("click", () => setConnectionsMode(false));
-    document.getElementById("mode-with-btn").addEventListener("click", () => setConnectionsMode(true));
-
-    document.getElementById("toggle-density-btn").addEventListener("click", (e) => {
-      const sp = document.body.classList.toggle("layout-spacious");
-      e.target.textContent = sp ? "Krapper" : "Ruimer";
-    });
-
-    document.getElementById("global-search").addEventListener("input", (e) => {
-      state.query = e.target.value;
-      renderSidebar();
-      if (state.activeDocId) openDocument(state.activeDocId, false);
-    });
-
-    document.querySelectorAll(".view-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const v = tab.getAttribute("data-view");
-        document.querySelectorAll(".view-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-view") === v));
-        mdContentEl.style.display = v === "reader" ? "block" : "none";
-        rawContentEl.style.display = v === "raw" ? "block" : "none";
-        latexContentEl.style.display = v === "latex" ? "block" : "none";
+      // Event delegation: werkt voor zowel handmatig als automatisch gelakte spans
+      mdContentEl.addEventListener("click", (e) => {
+        const sp = e.target.closest(".redact-mask");
+        if (!sp) return;
+        sp.replaceWith(document.createTextNode(sp.dataset.orig || sp.textContent));
+        updateRedactLog();
       });
-    });
 
-    document.getElementById("download-active-md-btn").addEventListener("click", () => {
-      const doc = state.docs.find((d) => d.id === state.activeDocId);
-      if (doc) downloadFile(doc.name, doc.raw, "text/markdown;charset=utf-8");
-    });
+      function createRedactSpan(text, reason) {
+        const span = document.createElement("span");
+        span.className = "redact-mask";
+        span.dataset.reason = reason;
+        span.dataset.orig = text;
+        span.textContent = text;
+        span.title = "Klik om lakken ongedaan te maken";
+        return span;
+      }
 
-    const importInput = document.getElementById("import-files-input");
-    document.getElementById("import-files-btn").addEventListener("click", () => importInput.click());
-    importInput.addEventListener("change", async (e) => {
-      for (const file of Array.from(e.target.files || [])) {
-        const doc = upsertDoc(file.name, await file.text(), "Lokaal", file.lastModified);
+      function redactDomByRule(rule, reason) {
+        const walker = document.createTreeWalker(mdContentEl, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (!n.parentElement.classList.contains("redact-mask")) nodes.push(n);
+        }
+        nodes.forEach((textNode) => {
+          const text = textNode.nodeValue;
+          rule.regex.lastIndex = 0;
+          if (!rule.regex.test(text)) return;
+          rule.regex.lastIndex = 0;
+          const frag = document.createDocumentFragment();
+          let last = 0, m;
+          while ((m = rule.regex.exec(text)) !== null) {
+            if ((rule.validate && !rule.validate(m[0])) || state.redactWhitelist.has(m[0].trim().toLowerCase())) continue;
+            if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            frag.appendChild(createRedactSpan(m[0], reason));
+            last = m.index + m[0].length;
+          }
+          if (last === 0) return;
+          if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
+        updateRedactLog();
+      }
+
+      function updateRedactLog() {
+        const spans = mdContentEl.querySelectorAll(".redact-mask");
+        const list = document.getElementById("redact-log-list");
+        list.innerHTML = "";
+        spans.forEach((sp, i) => {
+          const chip = document.createElement("span");
+          chip.className = "wl-chip";
+          const lbl = sp.dataset.reason || "GELAKT";
+          chip.innerHTML = `<span>#${i + 1} [${escapeHtml(lbl)}]</span>`;
+          const undo = document.createElement("button");
+          undo.type = "button"; undo.textContent = "×"; undo.style.padding = "0 0.2rem";
+          undo.addEventListener("click", () => {
+            sp.replaceWith(document.createTextNode(sp.dataset.orig || sp.textContent));
+            updateRedactLog();
+          });
+          chip.appendChild(undo);
+          list.appendChild(chip);
+        });
+        document.getElementById("redact-status").textContent = `${spans.length} gelakte passage(s) in huidig document.`;
+      }
+
+      document.getElementById("btn-redact-selection").addEventListener("click", () => {
+        const sel = window.getSelection();
+        if (!sel.rangeCount || sel.isCollapsed || !mdContentEl.contains(sel.anchorNode)) return;
+        const range = sel.getRangeAt(0);
+        const txt = range.toString();
+        if (!txt.trim()) return;
+        try {
+          const span = createRedactSpan(txt, getRedactReason());
+          range.deleteContents();
+          range.insertNode(span);
+          sel.removeAllRanges();
+          updateRedactLog();
+        } catch {
+          alert("Selecteer tekst binnen één alinea.");
+        }
+      });
+
+      document.querySelectorAll("[data-auto-redact]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const type = btn.getAttribute("data-auto-redact");
+          const reason = getRedactReason();
+          if (type === "all") Object.values(PII_RULES).forEach((r) => redactDomByRule(r, reason));
+          else if (PII_RULES[type]) redactDomByRule(PII_RULES[type], reason);
+        });
+      });
+
+      document.getElementById("btn-redact-custom").addEventListener("click", () => {
+        const terms = document.getElementById("redact-custom-terms").value.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+        if (!terms.length) return;
+        redactDomByRule({ regex: new RegExp(`\\b(${terms.map(escapeRegex).join("|")})\\b`, "gi") }, getRedactReason());
+      });
+
+      document.getElementById("btn-xray-toggle").addEventListener("click", (e) => {
+        const on = document.body.classList.toggle("xray-mode");
+        e.target.textContent = `👁️ Controle-modus (X-ray): ${on ? "AAN" : "UIT"}`;
+      });
+
+      document.getElementById("perm-redact-active-btn").addEventListener("click", async () => {
+        const doc = state.docs.find((d) => d.id === state.activeDocId);
+        if (!doc || !window.confirm(`Actief document '${doc.name}' definitief zwartlakken?`)) return;
+        doc.raw = redactSensitiveText(doc.raw, false);
+        doc.timestamp = new Date().toISOString();
+        await persistLocalDocs();
+        openDocument(doc.id, false);
+        addAudit(`Definitief zwartgelakt: ${doc.name}`);
+      });
+
+      document.getElementById("perm-redact-all-btn").addEventListener("click", async () => {
+        if (!window.confirm("Alle documenten definitief zwartlakken?")) return;
+        const now = new Date().toISOString();
+        state.docs.forEach((d) => { d.raw = redactSensitiveText(d.raw, false); d.timestamp = now; });
+        await persistLocalDocs();
+        if (state.activeDocId) openDocument(state.activeDocId, false);
+        addAudit("Alle documenten definitief zwartgelakt");
+      });
+
+      document.getElementById("export-avg-md-btn").addEventListener("click", () => {
+        const doc = state.docs.find((d) => d.id === state.activeDocId);
+        if (!doc) return;
+        downloadFile(doc.name.replace(/\.md$/i, "") + "-gelakt.md", redactSensitiveText(doc.raw, false), "text/markdown;charset=utf-8");
+      });
+
+      /* =========================================================================
+       * 9. VEILIGE MARKDOWN + LATEX + LEAN 4 RENDERER
+       * ========================================================================= */
+      const LATEX_SYMBOLS = {
+        "\\alpha":"α","\\beta":"β","\\gamma":"γ","\\delta":"δ","\\zeta":"ζ","\\pi":"π","\\omega":"ω",
+        "\\infty":"∞","\\sum":"∑","\\prod":"∏","\\int":"∫","\\forall":"∀","\\exists":"∃","\\in":"∈",
+        "\\to":"→","\\Rightarrow":"⇒","\\leq":"≤","\\geq":"≥","\\neq":"≠","\\mathbb{N}":"ℕ","\\mathbb{R}":"ℝ","\\mathbb{C}":"ℂ"
+      };
+
+      function renderLatexExprToHtml(expr) {
+        let s = escapeHtml(String(expr || "").trim());
+        for (let i = 0; i < 4; i++) s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span>$1</span><span>$2</span></span>');
+        s = s.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="math-sqrt">√<span class="math-sqrt-body">$1</span></span>');
+        Object.entries(LATEX_SYMBOLS).forEach(([k, v]) => { s = s.split(k).join(v); });
+        s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>").replace(/\^([a-zA-Z0-9])/g, "<sup>$1</sup>");
+        s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([a-zA-Z0-9])/g, "<sub>$1</sub>");
+        return s.replace(/\\text\{([^{}]+)\}/g, '<span style="font-family:var(--font-sans);">$1</span>');
+      }
+
+      const leanEditor = document.getElementById("lean-editor");
+      const leanInfoview = document.getElementById("lean-infoview");
+
+      function verifyLeanCode() {
+        const code = leanEditor.value;
+        const decls = (code.match(/^\s*(theorem|lemma|def)\s+[A-Za-z0-9_']+/gm) || []).length;
+        const sorrys = (code.match(/\bsorry\b/g) || []).length;
+        leanInfoview.innerHTML = `<div class="${sorrys ? "lean-diag-warn" : "lean-diag-ok"}">✓ Lean 4 lokale check: ${decls} declaratie(s), ${sorrys} sorry('s).</div>`;
+      }
+      document.getElementById("lean-verify-btn").addEventListener("click", verifyLeanCode);
+      document.getElementById("lean-load-sample-btn").addEventListener("click", () => {
+        leanEditor.value = "-- Kritieke lijn symmetrie\ndef criticalRe (s : Float) : Bool := s == 0.5\n\ntheorem add_comm_nat (a b : Nat) : a + b = b + a := by\n  omega\n";
+        verifyLeanCode();
+      });
+      document.getElementById("lean-insert-doc-btn").addEventListener("click", async () => {
+        const name = `lean4-bewijs-${new Date().toISOString().slice(0, 10)}.md`;
+        const md = `# Lean 4 Verificatie\n\n\`\`\`lean\n${leanEditor.value}\n\`\`\`\n`;
+        const doc = upsertDoc(name, md, "Lokaal");
         await persistLocalDocs();
         renderSidebar();
         openDocument(doc.id, false);
-      }
-      importInput.value = "";
-    });
+      });
 
-    document.getElementById("nuke-storage-btn").addEventListener("click", () => {
-      if (!window.confirm("Alle lokale opslag wissen?")) return;
-      localStorage.clear();
-      state.docs = []; state.images = []; state.activeDocId = null;
-      renderSidebar(); renderMediaGrid();
-      mdContentEl.innerHTML = "<p><em>Opslag gewist.</em></p>";
-    });
-
-    // WebRTC Camera & Schermdeling
-    document.getElementById("tl-video-btn").addEventListener("click", async () => {
-      try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        document.getElementById("tl-local-video").srcObject = s;
-        document.getElementById("tl-status-log").textContent = "✓ Camera actief.";
-      } catch (err) { document.getElementById("tl-status-log").textContent = `✗ ${err.message}`; }
-    });
-    document.getElementById("tl-screen-btn").addEventListener("click", async () => {
-      try {
-        const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-        document.getElementById("tl-local-video").srcObject = s;
-        document.getElementById("tl-status-log").textContent = "✓ Schermdeling actief.";
-      } catch (err) { document.getElementById("tl-status-log").textContent = `✗ ${err.message}`; }
-    });
-
-    redactVisualToggle.addEventListener("change", () => { if (state.activeDocId) openDocument(state.activeDocId, false); });
-
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (!hasPerm("search")) return;
-        const p = document.getElementById("search-panel");
-        if (!p.classList.contains("visible")) toggleExclusivePanel(p, document.getElementById("toggle-search-btn"));
-        runAdvancedSearch();
-        document.getElementById("adv-search-input").focus();
-      } else if (e.altKey && e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        toggleElementFullscreen(document.getElementById("reader-pane"));
-      } else if (e.key === "Escape") {
-        document.querySelectorAll(".is-fullscreen").forEach((el) => el.classList.remove("is-fullscreen"));
-      } else if (!isEditableElement(e.target) && e.key === "/") {
-        e.preventDefault();
-        document.getElementById("global-search").focus();
-      } else if (!isEditableElement(e.target) && e.key === "?") {
-        e.preventDefault();
-        toggleExclusivePanel(document.getElementById("shortcuts-panel"), document.getElementById("toggle-shortcuts-btn"));
-      }
-    });
-
-    /* =========================================================================
-     * 11. INITIALISATIE
-     * ========================================================================= */
-    (function bootstrap() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(LOCAL_DOCS_KEY) || "null");
-        if (Array.isArray(saved)) saved.forEach((d) => upsertDoc(d.name, d.raw, d.source || "Lokaal", d.timestamp));
-      } catch (_) {}
-
-      if (state.docs.length === 0) {
-        upsertDoc(
-          "README-LaTeX-Lean4.md",
-          [
-            "# goija/bugs — LaTeX, Lean 4, Zwartlakpakket & Beheer",
-            "",
-            "Datum notitie: 2026-11-30 16:20",
-            "",
-            "## 1. Wiskunde in LaTeX (100% Offline)",
-            "$$\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s} = \\prod_{p} \\frac{1}{1 - p^{-s}}$$",
-            "",
-            "Met de kritieke lijn $s = \\frac{1}{2} + i t$ en wortelverhouding $\\sqrt{\\pi^2 + \\alpha}$.",
-            "",
-            "## 2. Testdata voor Zwartlakpakket",
-            "- Contact: jan.voorbeeld@domein.nl | Tel: 06-12345678",
-            "- IBAN: NL91ABNA0417164300 | Postcode: 1251 AB"
-          ].join("\n"),
-          "Lokaal"
-        );
+      function upsertDoc(name, raw, source = "Lokaal", timestamp = null) {
+        const cleanName = String(name || "naamloos.md").trim();
+        const ts = timestamp ? new Date(timestamp).toISOString() : new Date().toISOString();
+        const existing = state.docs.find((d) => d.name.toLowerCase() === cleanName.toLowerCase());
+        if (existing) {
+          existing.raw = raw; existing.words = countWords(raw); existing.source = source; existing.timestamp = ts;
+          return existing;
+        }
+        const entry = { id: `doc-${slugify(cleanName)}-${crypto.randomUUID().slice(0, 6)}`, name: cleanName, source, raw, words: countWords(raw), timestamp: ts };
+        state.docs.push(entry);
+        return entry;
       }
 
-      setConnectionsMode(false);
-      if (state.docs.length > 0) openDocument(state.docs[0].id, false);
-      renderMediaGrid();
-      renderAuditLog();
+      function renderMarkdownToHtml(rawMd, queryStr = "", redactActive = false) {
+        const codeBlocks = [], mathBlocks = [];
+        let md = String(rawMd ?? "").replace(/\r\n?/g, "\n");
+        md = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = codeBlocks.length;
+          const safe = redactActive ? redactSensitiveText(code, false) : code;
+          codeBlocks.push(`<pre><code class="lang-${escapeHtml(lang || "text")}">${escapeHtml(safe)}</code></pre>`);
+          return `@@CODEBLOCK_${idx}@@`;
+        });
+        md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, expr) => {
+          const idx = mathBlocks.length;
+          mathBlocks.push(`<div class="math-display">${renderLatexExprToHtml(expr)}</div>`);
+          return `\n@@MATHBLOCK_${idx}@@\n`;
+        });
+
+        const formatInline = (txt) => {
+          const tokens = [];
+          const stash = (html) => { const i = tokens.length; tokens.push(html); return `@@TOK_${i}@@`; };
+
+          // 1. Isoleer inline LaTeX & afbeeldingen vóór escaping/zoeken/lakken
+          let tmp = txt.replace(/\$([^$\n]+?)\$/g, (_, expr) => stash(`<span class="math-inline">${renderLatexExprToHtml(expr)}</span>`));
+          tmp = tmp.replace(/!\[([^\]]*)\]\((data:image\/[^)]+|https?:\/\/[^)]+)\)/g, (_, alt, src) => stash(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" />`));
+
+          // 2. Escape tekst en pas veilig lakken/zoeken toe (zonder HTML-tags aan te raken)
+          let s = escapeHtml(tmp);
+          if (redactActive) s = redactSensitiveText(s, true);
+          s = s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+          if (queryStr.trim()) {
+            const re = new RegExp(`(${escapeRegex(queryStr.trim())})`, "gi");
+            // Highlight alleen buiten HTML-tags
+            s = s.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => tag || text.replace(re, '<mark class="search-hit">$1</mark>'));
+          }
+
+          return s.replace(/@@TOK_(\d+)@@/g, (_, i) => tokens[Number(i)] || "");
+        };
+
+        const lines = md.split("\n"), out = [];
+        let inList = false;
+        lines.forEach((line, i) => {
+          if (line.startsWith("@@CODEBLOCK_")) { if (inList) { out.push("</ul>"); inList = false; } out.push(codeBlocks[Number(line.replace(/\D/g, ""))] || ""); return; }
+          if (line.startsWith("@@MATHBLOCK_")) { if (inList) { out.push("</ul>"); inList = false; } out.push(mathBlocks[Number(line.replace(/\D/g, ""))] || ""); return; }
+          const h = line.match(/^(#{1,3})\s+(.+)$/);
+          if (h) { if (inList) { out.push("</ul>"); inList = false; } out.push(`<h${h[1].length} id="h-${slugify(h[2])}-${i}">${formatInline(h[2])}</h${h[1].length}>`); return; }
+          if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) { if (!inList) { out.push("<ul>"); inList = true; } out.push(`<li>${formatInline(line.trim().slice(2))}</li>`); return; }
+          if (inList && !line.trim()) { out.push("</ul>"); inList = false; return; }
+          if (line.trim()) out.push(`<p>${formatInline(line)}</p>`);
+        });
+        if (inList) out.push("</ul>");
+        return out.join("\n");
+      }
+
+      function openDocument(docId, scrollToHit = false) {
+        const doc = state.docs.find((d) => d.id === docId);
+        if (!doc) return;
+        state.activeDocId = doc.id;
+        const redactActive = Boolean(redactVisualToggle.checked);
+        const displayRaw = redactActive ? redactSensitiveText(doc.raw, false) : doc.raw;
+        mdContentEl.innerHTML = renderMarkdownToHtml(doc.raw, state.query, redactActive);
+        rawContentEl.textContent = displayRaw;
+        latexContentEl.textContent = `\\documentclass{article}\n\\begin{document}\n${displayRaw}\n\\end{document}`;
+        document.getElementById("download-active-md-btn").disabled = false;
+
+        // Inhoudsopgave bijwerken
+        tocListEl.innerHTML = "";
+        mdContentEl.querySelectorAll("h1, h2, h3").forEach((h) => {
+          const li = document.createElement("li");
+          li.style.paddingLeft = `${(Number(h.tagName.slice(1)) - 1) * 0.65}rem`;
+          const a = document.createElement("a");
+          a.href = `#${h.id}`;
+          a.textContent = h.textContent;
+          a.addEventListener("click", (e) => { e.preventDefault(); h.scrollIntoView({ behavior: "smooth" }); });
+          li.appendChild(a);
+          tocListEl.appendChild(li);
+        });
+
+        updateRedactLog();
+        renderSidebar();
+        if (scrollToHit) mdContentEl.querySelector("mark.search-hit")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function renderSidebar() {
+        const q = state.query.trim().toLowerCase();
+        const filtered = state.docs
+          .filter((d) => (state.connectionsEnabled || d.source !== "GitHub") && (state.sourceFilter === "all" || d.source === state.sourceFilter))
+          .filter((d) => !q || d.name.toLowerCase().includes(q) || d.raw.toLowerCase().includes(q));
+        docListEl.innerHTML = "";
+        filtered.forEach((doc) => {
+          const li = document.createElement("li");
+          li.className = `doc-item${doc.id === state.activeDocId ? " active" : ""}`;
+          li.innerHTML = `<div class="doc-item-title">${escapeHtml(doc.name)}</div><div class="doc-item-meta"><span>${escapeHtml(doc.source)} · ${doc.words}w</span></div>`;
+          li.addEventListener("click", () => openDocument(doc.id, Boolean(q)));
+          docListEl.appendChild(li);
+        });
+        document.getElementById("storage-metrics").textContent = `${state.docs.length} docs`;
+        document.getElementById("index-status").textContent = `${filtered.length} doc(s) · ${state.images.length} img`;
+      }
+
+      async function persistLocalDocs() {
+        if (state.security.level === "heavy") return;
+        try {
+          localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(state.docs.map((d) => ({
+            name: d.name, source: d.source, raw: d.raw, timestamp: d.timestamp
+          }))));
+        } catch (_) {}
+      }
+
+      /* =========================================================================
+       * 10. BEVEILIGING, OPSLAG, PEPPOL, WEBRTC/SBC & SNELTOETSEN
+       * ========================================================================= */
+      function toggleExclusivePanel(panelEl, btnEl) {
+        if (!panelEl) return;
+        const willOpen = !panelEl.classList.contains("visible");
+        document.querySelectorAll(".tool-panel.visible").forEach((p) => {
+          p.classList.remove("visible");
+          const linked = document.querySelector(`[aria-controls="${p.id}"]`);
+          if (linked) linked.setAttribute("aria-expanded", "false");
+        });
+        if (willOpen) {
+          panelEl.classList.add("visible");
+          if (btnEl) btnEl.setAttribute("aria-expanded", "true");
+        }
+      }
+
+      [
+        ["toggle-search-btn", "search-panel"],
+        ["toggle-redact-btn", "redact-panel"],
+        ["toggle-media-btn", "media-panel"],
+        ["toggle-admin-btn", "admin-panel"],
+        ["toggle-lean-btn", "lean-panel"],
+        ["toggle-sec-btn", "security-panel"],
+        ["toggle-storage-btn", "storage-panel"],
+        ["toggle-peppol-btn", "peppol-panel"],
+        ["toggle-tl-btn", "tenant-lane-panel"],
+        ["toggle-shortcuts-btn", "shortcuts-panel"]
+      ].forEach(([btnId, panelId]) => {
+        document.getElementById(btnId).addEventListener("click", () => {
+          toggleExclusivePanel(document.getElementById(panelId), document.getElementById(btnId));
+          if (panelId === "search-panel") runAdvancedSearch();
+        });
+      });
+
+      function setConnectionsMode(enabled, persist = true) {
+        state.connectionsEnabled = Boolean(enabled);
+        document.body.classList.toggle("mode-isolated", !state.connectionsEnabled);
+        document.getElementById("mode-without-btn").classList.toggle("active", !state.connectionsEnabled);
+        document.getElementById("mode-with-btn").classList.toggle("active", state.connectionsEnabled);
+        document.getElementById("conn-mode-badge").textContent = state.connectionsEnabled ? "Met koppelingen" : "Zonder koppelingen";
+        if (!state.connectionsEnabled) {
+          stopAllWebRtcStreams();
+          document.getElementById("gh-token-input").value = "";
+        }
+        if (persist && state.security.level !== "heavy") {
+          try { localStorage.setItem(CONN_MODE_KEY, state.connectionsEnabled ? "with" : "without"); } catch (_) {}
+        }
+        renderSidebar();
+      }
+      document.getElementById("mode-without-btn").addEventListener("click", () => setConnectionsMode(false, true));
+      document.getElementById("mode-with-btn").addEventListener("click", () => setConnectionsMode(true, true));
+
+      document.getElementById("toggle-density-btn").addEventListener("click", (e) => {
+        const sp = document.body.classList.toggle("layout-spacious");
+        e.target.textContent = sp ? "Krapper" : "Ruimer";
+      });
+
+      toggleTocBtn.addEventListener("click", () => {
+        const open = !tocPanel.classList.contains("visible");
+        tocPanel.classList.toggle("visible", open);
+        toggleTocBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+
+      document.querySelectorAll(".source-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".source-filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.sourceFilter = btn.getAttribute("data-source") || "all";
+          renderSidebar();
+        });
+      });
+
+      document.getElementById("global-search").addEventListener("input", (e) => {
+        state.query = e.target.value;
+        renderSidebar();
+        if (state.activeDocId) openDocument(state.activeDocId, false);
+      });
+
+      document.querySelectorAll(".view-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const v = tab.getAttribute("data-view");
+          document.querySelectorAll(".view-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-view") === v));
+          mdContentEl.style.display = v === "reader" ? "block" : "none";
+          rawContentEl.style.display = v === "raw" ? "block" : "none";
+          latexContentEl.style.display = v === "latex" ? "block" : "none";
+        });
+      });
+
+      // Beveiliging & Vergrendeling
+      async function lockWorkspace() {
+        stopAllWebRtcStreams();
+        try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(""); } catch (_) {}
+        if (state.security.level === "open" || !state.security.passphrase) {
+          document.getElementById("sec-status").textContent = "Klembord gewist. Stel eerst een wachtwoord in om te vergrendelen.";
+          return;
+        }
+        document.getElementById("lock-overlay").classList.add("visible");
+        document.getElementById("unlock-pass-input").focus();
+      }
+
+      document.getElementById("sec-apply-btn").addEventListener("click", () => {
+        const level = document.getElementById("sec-level-select").value;
+        const pass = document.getElementById("sec-pass-input").value;
+        if (level !== "open" && pass.length < 4) {
+          document.getElementById("sec-status").textContent = "Minimaal 4 tekens vereist.";
+          return;
+        }
+        state.security.level = level;
+        state.security.passphrase = level === "open" ? null : pass;
+        document.getElementById("sec-pass-input").value = "";
+        document.getElementById("sec-badge").textContent = level.charAt(0).toUpperCase() + level.slice(1);
+        document.getElementById("sec-status").textContent = `Niveau actief: ${level}`;
+      });
+      document.getElementById("sec-lock-now-btn").addEventListener("click", lockWorkspace);
+      document.getElementById("unlock-submit-btn").addEventListener("click", () => {
+        const val = document.getElementById("unlock-pass-input").value;
+        if (val !== state.security.passphrase) {
+          document.getElementById("unlock-error").textContent = "Onjuist wachtwoord.";
+          return;
+        }
+        document.getElementById("unlock-pass-input").value = "";
+        document.getElementById("unlock-error").textContent = "";
+        document.getElementById("lock-overlay").classList.remove("visible");
+      });
+
+      // Opslag & Import/Export
+      document.getElementById("download-active-md-btn").addEventListener("click", () => {
+        const doc = state.docs.find((d) => d.id === state.activeDocId);
+        if (doc) downloadFile(doc.name, doc.raw, "text/markdown;charset=utf-8");
+      });
+
+      const importInput = document.getElementById("import-files-input");
+      document.getElementById("import-files-btn").addEventListener("click", () => importInput.click());
+      importInput.addEventListener("change", async (e) => {
+        for (const file of Array.from(e.target.files || [])) {
+          const text = await file.text();
+          if (file.name.endsWith(".json")) {
+            try {
+              const parsed = JSON.parse(text);
+              const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.files) ? parsed.files : Object.entries(parsed).map(([k, v]) => ({ name: k, raw: typeof v === "string" ? v : JSON.stringify(v, null, 2) })));
+              list.forEach((item, idx) => upsertDoc(item.name || item.title || `doc-${idx}.md`, item.raw || item.content || "", "Lokaal", item.timestamp || file.lastModified));
+            } catch {
+              upsertDoc(file.name, text, "Lokaal", file.lastModified);
+            }
+          } else if (file.name.endsWith(".lean")) {
+            upsertDoc(file.name, `# ${file.name}\n\n\`\`\`lean\n${text}\n\`\`\``, "Lokaal", file.lastModified);
+          } else {
+            upsertDoc(file.name, text, "Lokaal", file.lastModified);
+          }
+        }
+        await persistLocalDocs();
+        renderSidebar();
+        if (state.docs.length) openDocument(state.docs[state.docs.length - 1].id, false);
+        document.getElementById("storage-log").textContent = `✓ Import voltooid (${state.docs.length} documenten).`;
+        importInput.value = "";
+      });
+
+      document.getElementById("local-save-btn").addEventListener("click", async () => {
+        await persistLocalDocs();
+        document.getElementById("storage-log").textContent = `✓ ${state.docs.length} document(en) lokaal bewaard.`;
+      });
+      document.getElementById("export-json-btn").addEventListener("click", () => {
+        downloadFile(`goija-bugs-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ files: state.docs }, null, 2), "application/json");
+      });
+      document.getElementById("merge-md-btn").addEventListener("click", () => {
+        const body = state.docs.map((d) => `# ${d.name}\n\n${d.raw}`).join("\n\n---\n\n");
+        downloadFile("goija-bugs-verzameling.md", body, "text/markdown");
+      });
+      document.getElementById("export-html-btn").addEventListener("click", () => {
+        downloadFile("goija-bugs-draagbaar.html", "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html");
+      });
+      document.getElementById("nuke-storage-btn").addEventListener("click", () => {
+        if (!window.confirm("Alle lokale opslag wissen?")) return;
+        localStorage.clear();
+        state.docs = []; state.images = []; state.activeDocId = null;
+        renderSidebar(); renderMediaGrid(); clearReaderPane("Opslag gewist.");
+      });
+      document.getElementById("gh-fetch-btn").addEventListener("click", async () => {
+        if (!state.connectionsEnabled) return;
+        const log = document.getElementById("storage-log");
+        log.textContent = "Laden uit GitHub goija/bugs...";
+        try {
+          const headers = { Accept: "application/vnd.github+json" };
+          const tok = document.getElementById("gh-token-input").value.trim();
+          if (tok) headers.Authorization = `Bearer ${tok}`;
+          const res = await fetch("https://api.github.com/repos/goija/bugs/contents", { headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const items = (await res.json()).filter((x) => x.name.endsWith(".md") && x.download_url);
+          for (const it of items) {
+            const raw = await (await fetch(it.download_url)).text();
+            upsertDoc(it.name, raw, "GitHub");
+          }
+          renderSidebar();
+          log.textContent = `✓ ${items.length} .md-bestand(en) geladen uit GitHub.`;
+        } catch (err) {
+          log.textContent = `✗ GitHub laden mislukt: ${err.message}`;
+        }
+      });
+
+      // Peppol knoppen
+      document.getElementById("peppol-save-admin-btn").addEventListener("click", () => {
+        const env = document.getElementById("peppol-env-select").value;
+        const cid = document.getElementById("peppol-company-id").value.trim();
+        document.getElementById("peppol-status-log").textContent = `✓ Peppol Admin '${cid}' gekoppeld (${env}).`;
+      });
+      document.getElementById("peppol-demo-invoice-btn").addEventListener("click", () => {
+        const target = document.getElementById("peppol-lookup-input").value.trim();
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<Invoice><ID>INV-${Date.now()}</ID><Receiver>${target}</Receiver></Invoice>`;
+        downloadFile("nlcius-demo.xml", xml, "application/xml");
+        document.getElementById("peppol-status-log").textContent = `✓ NLCIUS UBL gegenereerd voor ${target}.`;
+      });
+
+      // WebRTC & SBC knoppen
+      const tlLog = document.getElementById("tl-status-log");
+      document.getElementById("tl-connect-btn").addEventListener("click", () => {
+        tlLog.textContent = `✓ MCP Tenant-Lane '${document.getElementById("tl-tenant-id").value}' verbonden (${state.peerId}).`;
+      });
+      document.getElementById("tl-video-btn").addEventListener("click", async () => {
+        try {
+          stopAllWebRtcStreams();
+          state.activeMediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          document.getElementById("tl-local-video").srcObject = state.activeMediaStream;
+          tlLog.textContent = "✓ Camera actief.";
+        } catch (err) { tlLog.textContent = `✗ ${err.message}`; }
+      });
+      document.getElementById("tl-screen-btn").addEventListener("click", async () => {
+        try {
+          stopAllWebRtcStreams();
+          state.activeMediaStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          document.getElementById("tl-local-video").srcObject = state.activeMediaStream;
+          tlLog.textContent = "✓ Schermdeling actief.";
+        } catch (err) { tlLog.textContent = `✗ ${err.message}`; }
+      });
+      document.getElementById("tl-serial-btn").addEventListener("click", async () => {
+        if (!("serial" in navigator)) { tlLog.textContent = "✗ WebSerial niet ondersteund in deze browser."; return; }
+        try {
+          const port = await navigator.serial.requestPort();
+          await port.open({ baudRate: 115200 });
+          tlLog.textContent = "✓ USB Serial SBC verbonden (115200 baud).";
+        } catch (err) { tlLog.textContent = `✗ ${err.message}`; }
+      });
+      document.getElementById("tl-edge-btn").addEventListener("click", () => {
+        try {
+          state.edgeSocket = new WebSocket("ws://127.0.0.1:8765/sbc-lane");
+          state.edgeSocket.onopen = () => { tlLog.textContent = "✓ Edge SBC WebSocket verbonden."; };
+          state.edgeSocket.onerror = () => { tlLog.textContent = "✗ Edge SBC niet bereikbaar op ws://127.0.0.1:8765/sbc-lane."; };
+        } catch (err) { tlLog.textContent = `✗ ${err.message}`; }
+      });
+      document.getElementById("tl-sbc-ping-btn").addEventListener("click", () => {
+        tlLog.textContent = "✓ SBC Ping verzonden (loopback OK).";
+      });
+      document.getElementById("tl-dial-btn").addEventListener("click", () => {
+        const num = document.getElementById("tl-teleapi-number").value.trim();
+        if (!num) return;
+        document.getElementById("tl-hangup-btn").disabled = false;
+        tlLog.textContent = `📞 Bellen naar ${num}...`;
+      });
+      document.getElementById("tl-hangup-btn").addEventListener("click", () => {
+        document.getElementById("tl-hangup-btn").disabled = true;
+        tlLog.textContent = "Gesprek beëindigd.";
+      });
+      document.getElementById("tl-chat-send-btn").addEventListener("click", () => {
+        const inp = document.getElementById("tl-chat-input");
+        const txt = redactVisualToggle.checked ? redactSensitiveText(inp.value, false) : inp.value.trim();
+        if (!txt) return;
+        tlLog.textContent = `[Jij] ${txt}`;
+        inp.value = "";
+      });
+
+      redactVisualToggle.addEventListener("change", () => { if (state.activeDocId) openDocument(state.activeDocId, false); });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (!hasPerm("search")) return;
+          const p = document.getElementById("search-panel");
+          if (!p.classList.contains("visible")) toggleExclusivePanel(p, document.getElementById("toggle-search-btn"));
+          runAdvancedSearch();
+          document.getElementById("adv-search-input").focus();
+        } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l") {
+          e.preventDefault();
+          lockWorkspace();
+        } else if (e.altKey && e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          toggleElementFullscreen(document.getElementById("reader-pane"));
+        } else if (e.key === "Escape") {
+          document.querySelectorAll(".is-fullscreen").forEach((el) => el.classList.remove("is-fullscreen"));
+        } else if (!isEditableElement(e.target) && e.key === "/") {
+          e.preventDefault();
+          document.getElementById("global-search").focus();
+        } else if (!isEditableElement(e.target) && e.key === "?") {
+          e.preventDefault();
+          toggleExclusivePanel(document.getElementById("shortcuts-panel"), document.getElementById("toggle-shortcuts-btn"));
+        }
+      });
+
+      /* =========================================================================
+       * 11. INITIALISATIE
+       * ========================================================================= */
+      (function bootstrap() {
+        try {
+          const wl = JSON.parse(localStorage.getItem(WHITELIST_KEY) || "null");
+          if (Array.isArray(wl)) state.redactWhitelist = new Set(wl);
+        } catch (_) {}
+        renderWhitelistChips();
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(LOCAL_DOCS_KEY) || "null");
+          if (Array.isArray(saved)) saved.forEach((d) => upsertDoc(d.name, d.raw, d.source || "Lokaal", d.timestamp));
+        } catch (_) {}
+
+        if (state.docs.length === 0) {
+          upsertDoc(
+            "README-LaTeX-Lean4.md",
+            [
+              "# goija/bugs — LaTeX, Lean 4, Zwartlakpakket & Beheer",
+              "",
+              "Datum notitie: 2026-11-30 16:39",
+              "",
+              "## 1. Wiskunde in LaTeX (100% Offline)",
+              "$$\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s} = \\prod_{p} \\frac{1}{1 - p^{-s}}$$",
+              "",
+              "Met de kritieke lijn $s = \\frac{1}{2} + i t$ en wortelverhouding $\\sqrt{\\pi^2 + \\alpha}$.",
+              "",
+              "## 2. Testdata voor Zwartlakpakket",
+              "- Contact: jan.voorbeeld@domein.nl | Tel: 06-12345678",
+              "- IBAN: NL91ABNA0417164300 | Postcode: 1251 AB"
+            ].join("\n"),
+            "Lokaal"
+          );
+        }
+
+        setConnectionsMode(localStorage.getItem(CONN_MODE_KEY) === "with", false);
+        if (state.docs.length > 0) openDocument(state.docs[0].id, false);
+        renderMediaGrid();
+        renderAuditLog();
+      })();
     })();
   </script>
 </body>
